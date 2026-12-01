@@ -1,0 +1,50 @@
+import Foundation
+import RxCocoa
+import RxSwift
+import UIKit
+
+struct StockDetailHeaderViewModel: Equatable {
+    let symbol: String
+    let companyName: String
+    let sector: String
+    let priceDecimal: Decimal
+    let priceText: String
+    let deltaText: String
+    let isPositive: Bool
+    let statusBadgeText: String
+    let accessibilityPriceLabel: String
+}
+
+struct StockPositionSummaryViewModel: Equatable {
+    let sharesText: String
+    let avgCostText: String
+    let marketValueText: String
+    let totalPnLText: String
+    let isPositive: Bool
+}
+
+protocol StockDetailViewProtocol: AnyObject {}
+
+protocol StockDetailInteractorProtocol: AnyObject {
+    var ticker: Ticker? { get }
+    var quote: Observable<Quote> { get }
+    var position: Observable<PositionRecord?> { get }
+    func candles(for range: ChartRange) -> Observable<[Candle]>
+}
+
+protocol StockDetailPresenterProtocol: AnyObject {
+    var headerDriver: Driver<StockDetailHeaderViewModel> { get }
+    var candlesDriver: Driver<[Candle]> { get }
+    var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> { get }
+    var canSellDriver: Driver<Bool> { get }
+    var sellHintDriver: Driver<String?> { get }
+
+    func selectRange(_ range: ChartRange)
+    func scrub(candle: Candle?)
+    func didTapBuy()
+    func didTapSell()
+}
+
+protocol StockDetailRouterProtocol: AnyObject {
+    func presentTradeSheet(symbol: String, side: TradeSide)
+}

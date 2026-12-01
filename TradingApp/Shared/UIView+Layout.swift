@@ -18,6 +18,23 @@ extension UIView {
         return constraints
     }
 
+    /// Pins all four edges of the receiver to a `UILayoutGuide` with optional insets.
+    @discardableResult
+    func pinEdges(
+        to guide: UILayoutGuide,
+        insets: UIEdgeInsets = .zero
+    ) -> [NSLayoutConstraint] {
+        translatesAutoresizingMaskIntoConstraints = false
+        let constraints = [
+            topAnchor.constraint(equalTo: guide.topAnchor, constant: insets.top),
+            leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: insets.left),
+            trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -insets.right),
+            bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -insets.bottom)
+        ]
+        NSLayoutConstraint.activate(constraints)
+        return constraints
+    }
+
     /// Pins all four edges of the receiver to `view.safeAreaLayoutGuide` with optional insets.
     @discardableResult
     func pinToSafeArea(
