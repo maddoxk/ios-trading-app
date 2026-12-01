@@ -20,6 +20,16 @@ final class PortfolioPositionCell: UICollectionViewCell {
         setup()
     }
 
+    override var isHighlighted: Bool {
+        didSet {
+            guard isHighlighted != oldValue else { return }
+            if isHighlighted {
+                TactileFeedback.prepareSelection()
+            }
+            panel.animateTactilePress(isPressed: isHighlighted, pressedScale: 0.975, pressedAlpha: 0.94)
+        }
+    }
+
     private func setup() {
         contentView.addSubview(panel)
         panel.pinEdges(to: contentView)

@@ -5,8 +5,6 @@ final class KeypadView: UIView {
 
     var onKeyTap: ((KeypadInput) -> Void)?
 
-    private let feedback = UIImpactFeedbackGenerator(style: .light)
-
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -51,7 +49,6 @@ final class KeypadView: UIView {
     }
 
     @objc private func didTapKey(_ sender: KeypadKeyButton) {
-        feedback.impactOccurred()
         onKeyTap?(sender.input)
     }
 }
@@ -81,9 +78,21 @@ private final class KeypadKeyButton: UIButton {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        TactilePhysics.expandedHitBounds(for: bounds).contains(point)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        TactileFeedback.prepareImpact(.light)
+        TactileFeedback.impact(.light, intensity: 0.75)
+        super.touchesBegan(touches, with: event)
+    }
+
     override var isHighlighted: Bool {
         didSet {
+            guard isHighlighted != oldValue else { return }
             backgroundColor = isHighlighted ? Theme.Color.surfacePressed : Theme.Color.surfaceRaised
+            animateTactilePress(isPressed: isHighlighted, pressedScale: 0.955, pressedAlpha: 0.96)
         }
     }
 }

@@ -197,12 +197,65 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         stack.alignment = .center
         stack.spacing = Theme.Space.s3
 
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(handleSuccessCardPan(_:)))
+        successPanel.addGestureRecognizer(pan)
+
         successPanel.addSubview(stack)
         stack.pinEdges(
             to: successPanel,
             insets: UIEdgeInsets(top: Theme.Space.s6, left: Theme.Space.s4, bottom: Theme.Space.s6, right: Theme.Space.s4)
         )
         doneButton.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
+
+    @objc private func handleSuccessCardPan(_ gesture: UIPanGestureRecognizer) {
+        let translation = gesture.translation(in: view)
+        let velocity = gesture.velocity(in: view)
+
+        switch gesture.state {
+        case .changed:
+            let yOffset = translation.y < 0
+                ? TactilePhysics.rubberBand(offset: translation.y, limit: 48)
+                : translation.y
+            successPanel.transform = CGAffineTransform(translationX: 0, y: yOffset)
+            let progress = min(max(yOffset / 220, 0), 1)
+            successPanel.alpha = 1.0 - progress * 0.35
+
+        case .ended, .cancelled:
+            let shouldDismiss = translation.y > 90 || velocity.y > 550
+            if shouldDismiss {
+                let remaining = max(view.bounds.height - successPanel.frame.minY, 120)
+                let normalizedY = min(max(velocity.y / remaining, 0), 12)
+                TactileFeedback.impact(.light)
+                TactilePhysics.spring(
+                    duration: 0.32,
+                    dampingRatio: 0.85,
+                    initialVelocity: CGVector(dx: 0, dy: normalizedY),
+                    animations: {
+                        self.successPanel.transform = CGAffineTransform(translationX: 0, y: remaining)
+                        self.successPanel.alpha = 0
+                    },
+                    completion: { _ in
+                        self.presenter.dismiss()
+                    }
+                )
+            } else {
+                let dist = max(abs(translation.y), 1)
+                let normalizedY = min(max(-velocity.y / dist, -6), 6)
+                TactilePhysics.spring(
+                    duration: 0.35,
+                    dampingRatio: 0.82,
+                    initialVelocity: CGVector(dx: 0, dy: normalizedY),
+                    animations: {
+                        self.successPanel.transform = .identity
+                        self.successPanel.alpha = 1
+                    }
+                )
+            }
+
+        default:
+            break
+        }
     }
 
     private func bind() {
@@ -224,12 +277,17 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
 
             let activeError = submissionError ?? vm.validationMessage
             if let activeError {
+                let wasHidden = self.errorCallout.isHidden
                 self.errorCallout.configure(
                     severity: .danger,
                     title: "Cannot place order",
                     message: activeError
                 )
                 self.errorCallout.isHidden = false
+                if wasHidden || submissionError != nil {
+                    TactileFeedback.notify(.error)
+                    self.errorCallout.animateTactileErrorShake()
+                }
             } else {
                 self.errorCallout.isHidden = true
             }
@@ -258,15 +316,18 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         successPanel.isHidden = false
         navigationItem.leftBarButtonItem?.isEnabled = false
 
-        let animator = UIViewPropertyAnimator(duration: 0.45, dampingRatio: 0.78) {
-            self.orderFormContainer.alpha = 0
-            self.successPanel.alpha = 1
-            self.successPanel.transform = .identity
-        }
-        animator.addCompletion { _ in
-            self.orderFormContainer.isHidden = true
-        }
-        animator.startAnimation()
+        TactilePhysics.spring(
+            duration: 0.42,
+            dampingRatio: 0.82,
+            animations: {
+                self.orderFormContainer.alpha = 0
+                self.successPanel.alpha = 1
+                self.successPanel.transform = .identity
+            },
+            completion: { _ in
+                self.orderFormContainer.isHidden = true
+            }
+        )
     }
 
     @objc private func didTapClose() {

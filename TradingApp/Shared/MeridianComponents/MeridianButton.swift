@@ -51,7 +51,22 @@ final class MeridianButton: UIButton {
     }
 
     override var isHighlighted: Bool {
-        didSet { applyStyle() }
+        didSet {
+            guard isHighlighted != oldValue else { return }
+            applyStyle()
+            animateTactilePress(isPressed: isHighlighted, pressedScale: 0.97, pressedAlpha: 0.93)
+        }
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        TactilePhysics.expandedHitBounds(for: bounds).contains(point)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if isEnabled {
+            TactileFeedback.prepareImpact(variant == .danger ? .medium : .light)
+        }
+        super.touchesBegan(touches, with: event)
     }
 
     override func setTitle(_ title: String?, for state: UIControl.State) {
@@ -77,11 +92,17 @@ final class MeridianButton: UIButton {
         addSubview(activityIndicator)
         activityIndicator.center(in: self)
 
+        addTarget(self, action: #selector(didTapFireHaptic), for: .touchUpInside)
+
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: MeridianButton, _) in
             self.applyStyle()
         }
 
         applyStyle()
+    }
+
+    @objc private func didTapFireHaptic() {
+        TactileFeedback.impact(variant == .danger ? .medium : .light)
     }
 
     private func applyDisplayState() {
@@ -113,9 +134,9 @@ final class MeridianButton: UIButton {
     }
 
     private func applyStyle() {
-        UIView.animate(withDuration: Theme.Motion.stateChange) {
+        TactilePhysics.spring(duration: 0.24, dampingRatio: 0.85, animations: {
             self.updateColors()
-        }
+        })
     }
 
     private func updateColors() {

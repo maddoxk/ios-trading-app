@@ -48,6 +48,7 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
 
         addButton.rx.tap
             .subscribe(onNext: { [weak self] in
+                TactileFeedback.impact(.light)
                 self?.presenter.didTapAddButton()
             })
             .disposed(by: disposeBag)
@@ -128,6 +129,7 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
 
         refreshControl.rx.controlEvent(.valueChanged)
             .subscribe(onNext: { [weak self] in
+                TactileFeedback.impact(.light)
                 self?.presenter.didPullToRefresh()
                 self?.refreshControl.endRefreshing()
             })
@@ -163,6 +165,7 @@ extension WatchlistViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard let symbol = dataSource.itemIdentifier(for: indexPath) else { return }
+        TactileFeedback.selection()
         presenter.didSelectTicker(symbol: symbol)
     }
 
@@ -172,6 +175,7 @@ extension WatchlistViewController: UITableViewDelegate {
     ) -> UISwipeActionsConfiguration? {
         guard let symbol = dataSource.itemIdentifier(for: indexPath) else { return nil }
         let removeAction = UIContextualAction(style: .destructive, title: "Remove") { [weak self] _, _, completion in
+            TactileFeedback.impact(.medium)
             self?.presenter.didRemoveTicker(symbol: symbol)
             completion(true)
         }

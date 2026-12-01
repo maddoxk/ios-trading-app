@@ -24,7 +24,7 @@ final class CandlestickChartView: UIView {
     private var plotRect: CGRect = .zero
 
     private var scrubbedIndex: Int?
-    private let selectionFeedback = UISelectionFeedbackGenerator()
+    private let stepHaptic = TactileStepHaptic(minimumInterval: 0.045)
 
     private let tooltipView = UIView()
     private let tooltipLabel = UILabel()
@@ -257,14 +257,20 @@ final class CandlestickChartView: UIView {
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
         switch gesture.state {
         case .began:
-            selectionFeedback.prepare()
+            stepHaptic.reset()
+            stepHaptic.prepare()
+            TactileFeedback.impact(.light, intensity: 0.65)
             updateScrub(at: gesture.location(in: self))
         case .changed:
             updateScrub(at: gesture.location(in: self))
         case .ended, .cancelled, .failed:
             scrubbedIndex = nil
+            stepHaptic.reset()
             tooltipView.isHidden = true
             onScrubChanged?(nil)
+            TactilePhysics.spring(duration: 0.35, dampingRatio: 0.82, animations: {
+                self.transform = .identity
+            })
             setNeedsDisplay()
         default:
             break
@@ -273,14 +279,25 @@ final class CandlestickChartView: UIView {
 
     private func updateScrub(at point: CGPoint) {
         guard !cachedGeometry.isEmpty, plotRect.width > 0 else { return }
+
+        // Rubber-band edge resistance when dragging past left/right chart bounds
+        if point.x < plotRect.minX {
+            let overscroll = point.x - plotRect.minX
+            transform = CGAffineTransform(translationX: TactilePhysics.rubberBand(offset: overscroll, limit: 18), y: 0)
+        } else if point.x > plotRect.maxX {
+            let overscroll = point.x - plotRect.maxX
+            transform = CGAffineTransform(translationX: TactilePhysics.rubberBand(offset: overscroll, limit: 18), y: 0)
+        } else if transform != .identity {
+            transform = .identity
+        }
+
         let clampedX = min(max(point.x, plotRect.minX), plotRect.maxX)
         let ratio = (clampedX - plotRect.minX) / plotRect.width
         let index = min(max(Int(ratio * CGFloat(cachedGeometry.count)), 0), cachedGeometry.count - 1)
 
         if scrubbedIndex != index {
             scrubbedIndex = index
-            selectionFeedback.selectionChanged()
-            selectionFeedback.prepare()
+            stepHaptic.stepChanged(to: index)
 
             let candle = cachedGeometry[index].candle
             let o = Formatters.currency(candle.open)
