@@ -18,6 +18,13 @@ def rel_path(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
 
+def pbx_quote(value: str) -> str:
+    if value and all(c.isalnum() or c in "_." for c in value):
+        return value
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
 def main() -> None:
     XCODEPROJ_DIR.mkdir(parents=True, exist_ok=True)
     schemes_dir = XCODEPROJ_DIR / "xcshareddata" / "xcschemes"
@@ -50,8 +57,9 @@ def main() -> None:
             if entry.is_dir():
                 if entry.name.endswith(".xcassets"):
                     ref_id = make_id(f"ref:{rpath}")
+                    qname = pbx_quote(entry.name)
                     pbx_file_refs.append(
-                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = {entry.name}; path = {entry.name}; sourceTree = \"<group>\"; }};"
+                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = {qname}; path = {qname}; sourceTree = \"<group>\"; }};"
                     )
                     add_build_file(ref_id, entry.name, app_resources)
                     children.append((ref_id, entry.name))
@@ -62,8 +70,9 @@ def main() -> None:
                     current_id = None
                     for md in model_dirs:
                         md_id = make_id(f"ref:{rel_path(md)}")
+                        qmd = pbx_quote(md.name)
                         pbx_file_refs.append(
-                            f"\t\t{md_id} /* {md.name} */ = {{isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = {md.name}; sourceTree = \"<group>\"; }};"
+                            f"\t\t{md_id} /* {md.name} */ = {{isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = {qmd}; sourceTree = \"<group>\"; }};"
                         )
                         vg_children.append((md_id, md.name))
                         current_id = md_id
@@ -74,7 +83,7 @@ def main() -> None:
                         f"\t\t\tisa = XCVersionGroup;\n"
                         f"\t\t\tchildren = (\n{vg_children_str}\n\t\t\t);\n"
                         f"{current_line}\n"
-                        f"\t\t\tpath = {entry.name};\n"
+                        f"\t\t\tpath = {pbx_quote(entry.name)};\n"
                         f"\t\t\tsourceTree = \"<group>\";\n"
                         f"\t\t\tversionGroupType = wrapper.xcdatamodel;\n"
                         f"\t\t}};"
@@ -90,7 +99,7 @@ def main() -> None:
                             f"\t\t{grp_id} /* {entry.name} */ = {{\n"
                             f"\t\t\tisa = PBXGroup;\n"
                             f"\t\t\tchildren = (\n{sub_str}\n\t\t\t);\n"
-                            f"\t\t\tpath = {entry.name};\n"
+                            f"\t\t\tpath = {pbx_quote(entry.name)};\n"
                             f"\t\t\tsourceTree = \"<group>\";\n"
                             f"\t\t}};"
                         )
@@ -99,14 +108,14 @@ def main() -> None:
                 if entry.suffix == ".swift":
                     ref_id = make_id(f"ref:{rpath}")
                     pbx_file_refs.append(
-                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {entry.name}; sourceTree = \"<group>\"; }};"
+                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {pbx_quote(entry.name)}; sourceTree = \"<group>\"; }};"
                     )
                     add_build_file(ref_id, entry.name, target_bucket)
                     children.append((ref_id, entry.name))
                 elif entry.name == "Info.plist":
                     ref_id = make_id(f"ref:{rpath}")
                     pbx_file_refs.append(
-                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = {entry.name}; sourceTree = \"<group>\"; }};"
+                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = {pbx_quote(entry.name)}; sourceTree = \"<group>\"; }};"
                     )
                     children.append((ref_id, entry.name))
         return children

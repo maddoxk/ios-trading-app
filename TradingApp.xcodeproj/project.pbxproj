@@ -74,9 +74,9 @@
 		682AB2198870673287AEA102 /* MeridianPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianPanelView.swift; sourceTree = "<group>"; };
 		DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianSectionHeaderView.swift; sourceTree = "<group>"; };
 		7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianTagView.swift; sourceTree = "<group>"; };
-		192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decimal+Helpers.swift; sourceTree = "<group>"; };
+		192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+Helpers.swift"; sourceTree = "<group>"; };
 		13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
-		3D8262E26524AD8EBB365708 /* UIView+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIView+Layout.swift; sourceTree = "<group>"; };
+		3D8262E26524AD8EBB365708 /* UIView+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Layout.swift"; sourceTree = "<group>"; };
 		7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleAggregatorTests.swift; sourceTree = "<group>"; };
 		75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketSimulatorTests.swift; sourceTree = "<group>"; };
 		20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededGeneratorTests.swift; sourceTree = "<group>"; };
