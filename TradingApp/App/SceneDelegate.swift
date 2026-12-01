@@ -16,11 +16,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.dependencies = deps
         deps.marketSimulator.start()
 
-        let watchlistPlaceholder = makePlaceholderController(
-            title: "Watchlist",
-            subtitle: "Live simulated market feed running."
-        )
-        let watchlistNav = UINavigationController(rootViewController: watchlistPlaceholder)
+        let watchlistVC = WatchlistBuilder.build(dependencies: deps)
+        let watchlistNav = UINavigationController(rootViewController: watchlistVC)
         watchlistNav.tabBarItem = UITabBarItem(
             title: "Watchlist",
             image: UIImage(systemName: "chart.line.uptrend.xyaxis"),
