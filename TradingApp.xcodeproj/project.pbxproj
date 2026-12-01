@@ -12,38 +12,48 @@
 		21013AEA861C280E8088E42D /* AppDependencies.swift */ = {isa = PBXBuildFile; fileRef = 6FC4E6E42BEC80F3C412E5F6 /* AppDependencies.swift */; };
 		A2E59AD04661F832D4A7041C /* SceneDelegate.swift */ = {isa = PBXBuildFile; fileRef = 1E7A842B1BAC510F6047C71D /* SceneDelegate.swift */; };
 		C2AB46CAED8FB68595BA2FCB /* Theme.swift */ = {isa = PBXBuildFile; fileRef = BCBD10A9CE711AFE3FD6FFB0 /* Theme.swift */; };
-		BACFE617E53D5172CCDAB957 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
-		4E61C1150464089C31A57124 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
-		FE1125094FA3284F871493B0 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
-		C8FEC1B1B16A5163722B252B /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
-		21DD6EFA8800B9CD2E14C1A2 /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
-		8BD31A049A7D867AE2BF7F46 /* WatchlistPresenter.swift */ = {isa = PBXBuildFile; fileRef = E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */; };
-		C82239AD74D56377620F489D /* WatchlistProtocols.swift */ = {isa = PBXBuildFile; fileRef = BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */; };
-		C996AD35EE7D9FE2E031C449 /* WatchlistRouter.swift */ = {isa = PBXBuildFile; fileRef = 2099A380E4925501B80F67AC /* WatchlistRouter.swift */; };
-		4302FF5BA5FFF24DC08AF57F /* WatchlistViewController.swift */ = {isa = PBXBuildFile; fileRef = 8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */; };
-		3D0C307D9D7D10951C08BBAB /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
-		8A99D4337B7BB5FBC5E52476 /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
-		FF0E363B6083DCA9780D5F40 /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
-		B1ECDF5EF8F3F2F7BF857616 /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
-		5922C89FA4B11BBB2CFA3002 /* InMemoryPortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */; };
-		C3F669CD69CAD2CE123DBBE7 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
-		7EFE02AA1A1D58D027F18414 /* MeridianButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* MeridianButton.swift */; };
-		76ACE3A39E018A670269BDCB /* MeridianCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */; };
-		C369E0B6B30B16E21F5C76C2 /* MeridianEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */; };
-		D0F5AA05559C7C1733BFDE4D /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
-		832E8900ADE6848B171A0B54 /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
-		4E1763C4C353BF8DECDE430C /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
-		7328107502A2249C0CECB6FE /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
-		F61F4E6DEDE61DBE92831018 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
-		2EF68C3F3F2E7EB785BC6251 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
+		42F06EB092051E996ADDC91B /* CandlestickChartView.swift */ = {isa = PBXBuildFile; fileRef = 3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */; };
+		EE0D3EEDA82D6B90FADFEBD3 /* RollingPriceLabel.swift */ = {isa = PBXBuildFile; fileRef = E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */; };
+		12F6B726A6A2A88DF60AA61B /* StockDetailBuilder.swift */ = {isa = PBXBuildFile; fileRef = 2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */; };
+		AA56189A99ECF2F5AC05D74E /* StockDetailInteractor.swift */ = {isa = PBXBuildFile; fileRef = 5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */; };
+		5ABB912790FD5B83AED51DBF /* StockDetailPresenter.swift */ = {isa = PBXBuildFile; fileRef = 19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */; };
+		F47190EE021D41100A304029 /* StockDetailProtocols.swift */ = {isa = PBXBuildFile; fileRef = CE2973B403FC0355A4BF8793 /* StockDetailProtocols.swift */; };
+		F547A0337FC5641048BE10EE /* StockDetailRouter.swift */ = {isa = PBXBuildFile; fileRef = 90A844726F73CE59BEB500A4 /* StockDetailRouter.swift */; };
+		C632E667B47136B6A483768A /* StockDetailViewController.swift */ = {isa = PBXBuildFile; fileRef = CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */; };
+		44B2BB89A4BFF2326FD88193 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
+		DF0E3A9E19FFB879E47C762F /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
+		2491B450149B59BECECA7173 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
+		9644BF747BF497EE4CA3FCE8 /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
+		5E933D4C67903E5BB1C5C9DE /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
+		CFF6A48BEEBDCE2761B13EFD /* WatchlistPresenter.swift */ = {isa = PBXBuildFile; fileRef = E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */; };
+		ACDF8A8129ED431C2EED479C /* WatchlistProtocols.swift */ = {isa = PBXBuildFile; fileRef = BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */; };
+		30F23483B9C52E323D8E01B5 /* WatchlistRouter.swift */ = {isa = PBXBuildFile; fileRef = 2099A380E4925501B80F67AC /* WatchlistRouter.swift */; };
+		43B7E23DD9B74CA9AFA4823D /* WatchlistViewController.swift */ = {isa = PBXBuildFile; fileRef = 8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */; };
+		BC0DB2B3BE0821178D4804C7 /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
+		575A9618A344778296AC4A81 /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
+		E5D4216533AB184715F9272F /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
+		8D677BBE51A742A666766A1D /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
+		CD01DFBBC17DCC17804FDED6 /* InMemoryPortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */; };
+		5527C5140EEF2CC944428057 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
+		E8C2CF1D61D2218886C1D946 /* MeridianButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* MeridianButton.swift */; };
+		472D922DB30E473B61CF5574 /* MeridianCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */; };
+		A79C88C12A9189FC647CE964 /* MeridianEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */; };
+		E65025252DE9C35AE82D2553 /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
+		207A90D05565C8C97B26ED01 /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
+		C49CB7C63A6E3A6AFBA96BF5 /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
+		6EE87EC9336ACD7E9A8C65D5 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
+		155F98064D126695002894C8 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
+		BC2F09136A1A990D4D24D6B5 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
 		17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = 9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */; };
 		CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */; };
-		0791ADA71E7A8A591C96317B /* WatchlistInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */; };
-		0BB088D7E351236031EBCF3D /* WatchlistPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */; };
-		C8364657BAE0802658337B2F /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
-		C7FE81EB867FC8CE57543B68 /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
-		70248BD3F0AB9D4212F34672 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
-		3AB999491FB4FA4BC7564A28 /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
+		482F1BD01ADEEBC8341BD521 /* StockDetailInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */; };
+		43205E8E698AD76416403CEA /* StockDetailPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = D94654709F960F437844C866 /* StockDetailPresenterTests.swift */; };
+		02CBF753A2D1B2A213141870 /* WatchlistInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */; };
+		047F2061A7DE3481BC5D859C /* WatchlistPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */; };
+		581C9874D47A95AFC8BFEFDE /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
+		E0BF90DE3C5D19058CB7C37A /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
+		3CA7282E3F0BDC21A7AAE1A6 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
+		9A6A50C5DB6BC3B030A2D967 /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
 		F2065C0932E8B09D846F679F /* TradingAppUITests.swift */ = {isa = PBXBuildFile; fileRef = 3DFB393BB08CD3FEB8CB7B4F /* TradingAppUITests.swift */; };
 		B270AE11129183DC3EAF3441 /* RxSwift */ = {isa = PBXBuildFile; productRef = 5E9481E1593B4B45CA912C89 /* RxSwift */; };
 		C23E9E14CF4DAC65A833B60C /* RxCocoa */ = {isa = PBXBuildFile; productRef = FD454B7ED5AD41622CE532F6 /* RxCocoa */; };
@@ -79,6 +89,14 @@
 		F09A9E179701FF43B4258682 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1E7A842B1BAC510F6047C71D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		BCBD10A9CE711AFE3FD6FFB0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandlestickChartView.swift; sourceTree = "<group>"; };
+		E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RollingPriceLabel.swift; sourceTree = "<group>"; };
+		2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailBuilder.swift; sourceTree = "<group>"; };
+		5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailInteractor.swift; sourceTree = "<group>"; };
+		19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailPresenter.swift; sourceTree = "<group>"; };
+		CE2973B403FC0355A4BF8793 /* StockDetailProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailProtocols.swift; sourceTree = "<group>"; };
+		90A844726F73CE59BEB500A4 /* StockDetailRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailRouter.swift; sourceTree = "<group>"; };
+		CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailViewController.swift; sourceTree = "<group>"; };
 		3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparklineView.swift; sourceTree = "<group>"; };
 		783189CD05113E4F5B340C9E /* WatchlistCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistCell.swift; sourceTree = "<group>"; };
 		AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistAddViewController.swift; sourceTree = "<group>"; };
@@ -105,6 +123,8 @@
 		3D8262E26524AD8EBB365708 /* UIView+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Layout.swift"; sourceTree = "<group>"; };
 		9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMarketSimulator.swift; sourceTree = "<group>"; };
 		DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakePortfolioRepository.swift; sourceTree = "<group>"; };
+		5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailInteractorTests.swift; sourceTree = "<group>"; };
+		D94654709F960F437844C866 /* StockDetailPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailPresenterTests.swift; sourceTree = "<group>"; };
 		A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistInteractorTests.swift; sourceTree = "<group>"; };
 		1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistPresenterTests.swift; sourceTree = "<group>"; };
 		7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleAggregatorTests.swift; sourceTree = "<group>"; };
@@ -163,6 +183,21 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		870F2052469958A52FE5359A /* StockDetail */ = {
+			isa = PBXGroup;
+			children = (
+				3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */,
+				E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */,
+				2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */,
+				5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */,
+				19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */,
+				CE2973B403FC0355A4BF8793 /* StockDetailProtocols.swift */,
+				90A844726F73CE59BEB500A4 /* StockDetailRouter.swift */,
+				CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */,
+			);
+			path = StockDetail;
+			sourceTree = "<group>";
+		};
 		AE6F373C5289168B08FF605F /* Cells */ = {
 			isa = PBXGroup;
 			children = (
@@ -190,6 +225,7 @@
 		3733BA5F7915321282BB6856 /* Modules */ = {
 			isa = PBXGroup;
 			children = (
+				870F2052469958A52FE5359A /* StockDetail */,
 				8AC52EA182CD511658DCC6A9 /* Watchlist */,
 			);
 			path = Modules;
@@ -260,6 +296,8 @@
 		51C7BD33A933F7A49811F3FD /* Modules */ = {
 			isa = PBXGroup;
 			children = (
+				5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */,
+				D94654709F960F437844C866 /* StockDetailPresenterTests.swift */,
 				A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */,
 				1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */,
 			);
@@ -482,30 +520,38 @@
 				21013AEA861C280E8088E42D /* AppDependencies.swift */,
 				A2E59AD04661F832D4A7041C /* SceneDelegate.swift */,
 				C2AB46CAED8FB68595BA2FCB /* Theme.swift */,
-				BACFE617E53D5172CCDAB957 /* SparklineView.swift */,
-				4E61C1150464089C31A57124 /* WatchlistCell.swift */,
-				FE1125094FA3284F871493B0 /* WatchlistAddViewController.swift */,
-				C8FEC1B1B16A5163722B252B /* WatchlistBuilder.swift */,
-				21DD6EFA8800B9CD2E14C1A2 /* WatchlistInteractor.swift */,
-				8BD31A049A7D867AE2BF7F46 /* WatchlistPresenter.swift */,
-				C82239AD74D56377620F489D /* WatchlistProtocols.swift */,
-				C996AD35EE7D9FE2E031C449 /* WatchlistRouter.swift */,
-				4302FF5BA5FFF24DC08AF57F /* WatchlistViewController.swift */,
-				3D0C307D9D7D10951C08BBAB /* CandleAggregator.swift */,
-				8A99D4337B7BB5FBC5E52476 /* MarketModels.swift */,
-				FF0E363B6083DCA9780D5F40 /* MarketSimulator.swift */,
-				B1ECDF5EF8F3F2F7BF857616 /* SeededGenerator.swift */,
-				5922C89FA4B11BBB2CFA3002 /* InMemoryPortfolioRepository.swift */,
-				C3F669CD69CAD2CE123DBBE7 /* PortfolioRepositoryProtocol.swift */,
-				7EFE02AA1A1D58D027F18414 /* MeridianButton.swift */,
-				76ACE3A39E018A670269BDCB /* MeridianCalloutView.swift */,
-				C369E0B6B30B16E21F5C76C2 /* MeridianEmptyStateView.swift */,
-				D0F5AA05559C7C1733BFDE4D /* MeridianPanelView.swift */,
-				832E8900ADE6848B171A0B54 /* MeridianSectionHeaderView.swift */,
-				4E1763C4C353BF8DECDE430C /* MeridianTagView.swift */,
-				7328107502A2249C0CECB6FE /* Decimal+Helpers.swift */,
-				F61F4E6DEDE61DBE92831018 /* Formatters.swift */,
-				2EF68C3F3F2E7EB785BC6251 /* UIView+Layout.swift */,
+				42F06EB092051E996ADDC91B /* CandlestickChartView.swift */,
+				EE0D3EEDA82D6B90FADFEBD3 /* RollingPriceLabel.swift */,
+				12F6B726A6A2A88DF60AA61B /* StockDetailBuilder.swift */,
+				AA56189A99ECF2F5AC05D74E /* StockDetailInteractor.swift */,
+				5ABB912790FD5B83AED51DBF /* StockDetailPresenter.swift */,
+				F47190EE021D41100A304029 /* StockDetailProtocols.swift */,
+				F547A0337FC5641048BE10EE /* StockDetailRouter.swift */,
+				C632E667B47136B6A483768A /* StockDetailViewController.swift */,
+				44B2BB89A4BFF2326FD88193 /* SparklineView.swift */,
+				DF0E3A9E19FFB879E47C762F /* WatchlistCell.swift */,
+				2491B450149B59BECECA7173 /* WatchlistAddViewController.swift */,
+				9644BF747BF497EE4CA3FCE8 /* WatchlistBuilder.swift */,
+				5E933D4C67903E5BB1C5C9DE /* WatchlistInteractor.swift */,
+				CFF6A48BEEBDCE2761B13EFD /* WatchlistPresenter.swift */,
+				ACDF8A8129ED431C2EED479C /* WatchlistProtocols.swift */,
+				30F23483B9C52E323D8E01B5 /* WatchlistRouter.swift */,
+				43B7E23DD9B74CA9AFA4823D /* WatchlistViewController.swift */,
+				BC0DB2B3BE0821178D4804C7 /* CandleAggregator.swift */,
+				575A9618A344778296AC4A81 /* MarketModels.swift */,
+				E5D4216533AB184715F9272F /* MarketSimulator.swift */,
+				8D677BBE51A742A666766A1D /* SeededGenerator.swift */,
+				CD01DFBBC17DCC17804FDED6 /* InMemoryPortfolioRepository.swift */,
+				5527C5140EEF2CC944428057 /* PortfolioRepositoryProtocol.swift */,
+				E8C2CF1D61D2218886C1D946 /* MeridianButton.swift */,
+				472D922DB30E473B61CF5574 /* MeridianCalloutView.swift */,
+				A79C88C12A9189FC647CE964 /* MeridianEmptyStateView.swift */,
+				E65025252DE9C35AE82D2553 /* MeridianPanelView.swift */,
+				207A90D05565C8C97B26ED01 /* MeridianSectionHeaderView.swift */,
+				C49CB7C63A6E3A6AFBA96BF5 /* MeridianTagView.swift */,
+				6EE87EC9336ACD7E9A8C65D5 /* Decimal+Helpers.swift */,
+				155F98064D126695002894C8 /* Formatters.swift */,
+				BC2F09136A1A990D4D24D6B5 /* UIView+Layout.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,12 +561,14 @@
 			files = (
 				17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */,
 				CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */,
-				0791ADA71E7A8A591C96317B /* WatchlistInteractorTests.swift */,
-				0BB088D7E351236031EBCF3D /* WatchlistPresenterTests.swift */,
-				C8364657BAE0802658337B2F /* CandleAggregatorTests.swift */,
-				C7FE81EB867FC8CE57543B68 /* MarketSimulatorTests.swift */,
-				70248BD3F0AB9D4212F34672 /* SeededGeneratorTests.swift */,
-				3AB999491FB4FA4BC7564A28 /* FormattersAndDecimalTests.swift */,
+				482F1BD01ADEEBC8341BD521 /* StockDetailInteractorTests.swift */,
+				43205E8E698AD76416403CEA /* StockDetailPresenterTests.swift */,
+				02CBF753A2D1B2A213141870 /* WatchlistInteractorTests.swift */,
+				047F2061A7DE3481BC5D859C /* WatchlistPresenterTests.swift */,
+				581C9874D47A95AFC8BFEFDE /* CandleAggregatorTests.swift */,
+				E0BF90DE3C5D19058CB7C37A /* MarketSimulatorTests.swift */,
+				3CA7282E3F0BDC21A7AAE1A6 /* SeededGeneratorTests.swift */,
+				9A6A50C5DB6BC3B030A2D967 /* FormattersAndDecimalTests.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
