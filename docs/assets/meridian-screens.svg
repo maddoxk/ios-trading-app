@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="Four iOS screens built with the Meridian Design System">
+  <defs>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="470" rx="6" fill="#0e1116" stroke="#2e3844" stroke-width="1"/>
+  <text x="24" y="30" class="sans" font-size="11" font-weight="600" letter-spacing="0.8" fill="#9aa6b2">SCREEN FLOW  ·  FOUR VIPER MODULES IN MERIDIAN DARK THEME</text>
+
+  <!-- Screen 1: Watchlist -->
+  <g transform="translate(24, 48)">
+    <rect width="272" height="400" rx="14" fill="#0e1116" stroke="#2e3844" stroke-width="1.5"/>
+    <path d="M1 14A13 13 0 0 1 14 1h244a13 13 0 0 1 13 13v26H1V14z" fill="#660033"/>
+    <text x="16" y="26" class="sans" font-size="13" font-weight="600" fill="#fbeef4">Watchlist</text>
+    <text x="246" y="27" class="sans" font-size="16" font-weight="600" fill="#fbeef4">+</text>
+
+    <rect x="14" y="52" width="114" height="18" rx="2" fill="#2aa58a" fill-opacity="0.2"/>
+    <circle cx="24" cy="61" r="2.5" fill="#2aa58a"/>
+    <text x="32" y="65" class="mono" font-size="10" fill="#5fd6bd">Simulated · Live</text>
+
+    <!-- Row 1 AAPL -->
+    <rect x="12" y="82" width="248" height="58" rx="4" fill="#151a21" stroke="#222a34" stroke-width="1"/>
+    <text x="22" y="104" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">AAPL</text>
+    <text x="22" y="122" class="sans" font-size="11" fill="#9aa6b2">Apple Inc.</text>
+    <polyline points="118,120 130,115 142,117 154,106 166,102" fill="none" stroke="#5fae2a" stroke-width="1.5"/>
+    <text x="204" y="104" class="mono" font-size="12" font-weight="500" fill="#f4f6f8">$189.40</text>
+    <rect x="204" y="112" width="46" height="18" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="208" y="125" class="mono" font-size="10" font-weight="500" fill="#9bd36a">+1.84%</text>
+
+    <!-- Row 2 MSFT -->
+    <rect x="12" y="148" width="248" height="58" rx="4" fill="#151a21" stroke="#222a34" stroke-width="1"/>
+    <text x="22" y="170" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">MSFT</text>
+    <text x="22" y="188" class="sans" font-size="11" fill="#9aa6b2">Microsoft Corp.</text>
+    <polyline points="118,182 130,178 142,180 154,174 166,168" fill="none" stroke="#5fae2a" stroke-width="1.5"/>
+    <text x="204" y="170" class="mono" font-size="12" font-weight="500" fill="#f4f6f8">$418.25</text>
+    <rect x="204" y="178" width="46" height="18" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="208" y="191" class="mono" font-size="10" font-weight="500" fill="#9bd36a">+0.92%</text>
+
+    <!-- Row 3 NVDA -->
+    <rect x="12" y="214" width="248" height="58" rx="4" fill="#151a21" stroke="#222a34" stroke-width="1"/>
+    <text x="22" y="236" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">NVDA</text>
+    <text x="22" y="254" class="sans" font-size="11" fill="#9aa6b2">NVIDIA Corp.</text>
+    <polyline points="118,236 130,242 142,240 154,248 166,252" fill="none" stroke="#c93a33" stroke-width="1.5"/>
+    <text x="204" y="236" class="mono" font-size="12" font-weight="500" fill="#f4f6f8">$136.80</text>
+    <rect x="204" y="244" width="46" height="18" rx="2" fill="#c93a33" fill-opacity="0.22"/>
+    <text x="209" y="257" class="mono" font-size="10" font-weight="500" fill="#ff8a80">-1.15%</text>
+
+    <!-- Row 4 TSLA -->
+    <rect x="12" y="280" width="248" height="58" rx="4" fill="#151a21" stroke="#222a34" stroke-width="1"/>
+    <text x="22" y="302" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">TSLA</text>
+    <text x="22" y="320" class="sans" font-size="11" fill="#9aa6b2">Tesla Inc.</text>
+    <polyline points="118,314 130,308 142,312 154,302 166,298" fill="none" stroke="#5fae2a" stroke-width="1.5"/>
+    <text x="204" y="302" class="mono" font-size="12" font-weight="500" fill="#f4f6f8">$248.90</text>
+    <rect x="204" y="310" width="46" height="18" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="208" y="323" class="mono" font-size="10" font-weight="500" fill="#9bd36a">+2.40%</text>
+
+    <!-- Tab Bar -->
+    <line x1="1" y1="358" x2="271" y2="358" stroke="#2e3844" stroke-width="1"/>
+    <text x="44" y="384" class="sans" font-size="11" font-weight="600" fill="#e673ac">Watchlist</text>
+    <text x="178" y="384" class="sans" font-size="11" fill="#9aa6b2">Portfolio</text>
+  </g>
+
+  <!-- Screen 2: Stock Detail -->
+  <g transform="translate(318, 48)">
+    <rect width="272" height="400" rx="14" fill="#0e1116" stroke="#2e3844" stroke-width="1.5"/>
+    <path d="M1 14A13 13 0 0 1 14 1h244a13 13 0 0 1 13 13v26H1V14z" fill="#660033"/>
+    <text x="16" y="26" class="sans" font-size="13" font-weight="600" fill="#fbeef4">&lt; AAPL</text>
+
+    <!-- Header panel -->
+    <rect x="12" y="52" width="248" height="86" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <text x="22" y="72" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">Apple Inc.</text>
+    <text x="22" y="102" class="mono" font-size="22" font-weight="600" fill="#f4f6f8">$189.40</text>
+    <rect x="22" y="112" width="112" height="18" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="28" y="124" class="mono" font-size="10" font-weight="500" fill="#9bd36a">+$3.42 (+1.84%)</text>
+
+    <!-- Chart panel -->
+    <rect x="12" y="146" width="248" height="148" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <line x1="20" y1="180" x2="220" y2="180" stroke="#222a34" stroke-width="1"/>
+    <line x1="20" y1="216" x2="220" y2="216" stroke="#222a34" stroke-width="1"/>
+    <line x1="20" y1="252" x2="220" y2="252" stroke="#222a34" stroke-width="1"/>
+    <rect x="34" y="220" width="8" height="24" fill="#c93a33"/>
+    <rect x="52" y="212" width="8" height="20" fill="#5fae2a"/>
+    <rect x="70" y="198" width="8" height="22" fill="#5fae2a"/>
+    <rect x="88" y="204" width="8" height="16" fill="#c93a33"/>
+    <rect x="106" y="186" width="8" height="24" fill="#5fae2a"/>
+    <rect x="124" y="176" width="8" height="18" fill="#5fae2a"/>
+    <rect x="142" y="182" width="8" height="14" fill="#c93a33"/>
+    <rect x="160" y="170" width="8" height="20" fill="#5fae2a"/>
+    <rect x="178" y="162" width="8" height="16" fill="#5fae2a"/>
+    <line x1="164" y1="154" x2="164" y2="282" stroke="#e673ac" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <circle cx="164" cy="170" r="3" fill="#e673ac"/>
+
+    <!-- Range Picker -->
+    <rect x="12" y="304" width="248" height="28" rx="4" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+    <rect x="14" y="306" width="80" height="24" rx="2" fill="#3a7a0d"/>
+    <text x="46" y="322" class="mono" font-size="11" font-weight="600" fill="#ffffff">1D</text>
+    <text x="128" y="322" class="mono" font-size="11" fill="#9aa6b2">1W</text>
+    <text x="210" y="322" class="mono" font-size="11" fill="#9aa6b2">1M</text>
+
+    <!-- Action Bar -->
+    <rect x="12" y="346" width="118" height="36" rx="2" fill="#c93a33"/>
+    <text x="40" y="368" class="sans" font-size="12" font-weight="600" fill="#ffffff">Sell AAPL</text>
+    <rect x="142" y="346" width="118" height="36" rx="2" fill="#3a7a0d"/>
+    <text x="170" y="368" class="sans" font-size="12" font-weight="600" fill="#ffffff">Buy AAPL</text>
+  </g>
+
+  <!-- Screen 3: Trade Sheet -->
+  <g transform="translate(612, 48)">
+    <rect width="272" height="400" rx="14" fill="#0e1116" stroke="#2e3844" stroke-width="1.5"/>
+    <rect x="116" y="10" width="40" height="4" rx="2" fill="#6b7885"/>
+    <text x="16" y="36" class="sans" font-size="12" fill="#9bd36a">Cancel</text>
+    <text x="104" y="36" class="sans" font-size="13" font-weight="600" fill="#f4f6f8">Buy AAPL</text>
+    <rect x="176" y="23" width="82" height="18" rx="2" fill="#26303b"/>
+    <text x="183" y="35" class="sans" font-size="10" font-weight="500" fill="#f4f6f8">Market Order</text>
+
+    <rect x="14" y="54" width="244" height="84" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <text x="24" y="78" class="sans" font-size="11" fill="#9aa6b2">Shares</text>
+    <text x="232" y="84" class="mono" font-size="22" font-weight="600" fill="#f4f6f8">5</text>
+    <text x="24" y="106" class="sans" font-size="11" fill="#9aa6b2">Estimated Total</text>
+    <text x="192" y="106" class="mono" font-size="12" font-weight="500" fill="#f4f6f8">$947.00</text>
+    <text x="24" y="126" class="sans" font-size="10" fill="#9aa6b2">Buying power $10,000.00</text>
+    <text x="186" y="126" class="mono" font-size="10" fill="#9aa6b2">Mkt $189.40</text>
+
+    <!-- 4x3 Keypad -->
+    <g transform="translate(14, 150)">
+      <rect x="0" y="0" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="34" y="26" class="mono" font-size="16" fill="#f4f6f8">1</text>
+      <rect x="83" y="0" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="117" y="26" class="mono" font-size="16" fill="#f4f6f8">2</text>
+      <rect x="166" y="0" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="200" y="26" class="mono" font-size="16" fill="#f4f6f8">3</text>
+
+      <rect x="0" y="46" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="34" y="72" class="mono" font-size="16" fill="#f4f6f8">4</text>
+      <rect x="83" y="46" width="78" height="40" rx="2" fill="#26303b" stroke="#e673ac" stroke-width="1"/>
+      <text x="117" y="72" class="mono" font-size="16" fill="#f4f6f8">5</text>
+      <rect x="166" y="46" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="200" y="72" class="mono" font-size="16" fill="#f4f6f8">6</text>
+
+      <rect x="0" y="92" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="34" y="118" class="mono" font-size="16" fill="#f4f6f8">7</text>
+      <rect x="83" y="92" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="117" y="118" class="mono" font-size="16" fill="#f4f6f8">8</text>
+      <rect x="166" y="92" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="200" y="118" class="mono" font-size="16" fill="#f4f6f8">9</text>
+
+      <rect x="0" y="138" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="36" y="164" class="mono" font-size="16" fill="#f4f6f8">.</text>
+      <rect x="83" y="138" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="117" y="164" class="mono" font-size="16" fill="#f4f6f8">0</text>
+      <rect x="166" y="138" width="78" height="40" rx="2" fill="#1c232c" stroke="#2e3844" stroke-width="1"/>
+      <text x="197" y="164" class="mono" font-size="14" fill="#f4f6f8">&lt;-</text>
+    </g>
+
+    <!-- Hold to confirm -->
+    <rect x="14" y="344" width="244" height="40" rx="2" fill="#3a7a0d"/>
+    <circle cx="62" cy="364" r="8" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M62 356 A8 8 0 1 1 54 364" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <text x="80" y="368" class="sans" font-size="12" font-weight="600" fill="#ffffff">Hold to Buy AAPL</text>
+  </g>
+
+  <!-- Screen 4: Portfolio -->
+  <g transform="translate(906, 48)">
+    <rect width="270" height="400" rx="14" fill="#0e1116" stroke="#2e3844" stroke-width="1.5"/>
+    <path d="M1 14A13 13 0 0 1 14 1h242a13 13 0 0 1 13 13v26H1V14z" fill="#660033"/>
+    <text x="16" y="26" class="sans" font-size="13" font-weight="600" fill="#fbeef4">Portfolio</text>
+
+    <!-- Portfolio header card -->
+    <rect x="12" y="52" width="246" height="162" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <text x="22" y="70" class="sans" font-size="9" font-weight="600" letter-spacing="0.6" fill="#9aa6b2">TOTAL PORTFOLIO VALUE</text>
+    <text x="22" y="94" class="mono" font-size="20" font-weight="600" fill="#f4f6f8">$10,184.20</text>
+    <rect x="22" y="102" width="114" height="18" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="28" y="114" class="mono" font-size="10" font-weight="500" fill="#9bd36a">+$184.20 (+1.84%)</text>
+    <polyline points="22,160 54,158 86,154 118,159 150,146 182,140 214,132 244,126" fill="none" stroke="#5fae2a" stroke-width="2"/>
+    <line x1="22" y1="176" x2="246" y2="176" stroke="#222a34" stroke-width="1"/>
+    <text x="22" y="192" class="sans" font-size="10" fill="#9aa6b2">Cash</text>
+    <text x="184" y="192" class="mono" font-size="10" font-weight="500" fill="#f4f6f8">$9,053.00</text>
+    <text x="22" y="206" class="sans" font-size="10" fill="#9aa6b2">Buying Power</text>
+    <text x="184" y="206" class="mono" font-size="10" font-weight="500" fill="#f4f6f8">$9,053.00</text>
+
+    <!-- Position -->
+    <text x="14" y="232" class="sans" font-size="9" font-weight="600" letter-spacing="0.6" fill="#9aa6b2">POSITIONS · 1</text>
+    <rect x="12" y="240" width="246" height="48" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <text x="22" y="260" class="sans" font-size="12" font-weight="600" fill="#f4f6f8">AAPL</text>
+    <text x="22" y="276" class="sans" font-size="10" fill="#9aa6b2">5 shares · Avg $189.40</text>
+    <text x="196" y="260" class="mono" font-size="11" font-weight="500" fill="#f4f6f8">$1,131.20</text>
+    <text x="196" y="276" class="mono" font-size="10" fill="#9bd36a">+$184.20</text>
+
+    <!-- Order History -->
+    <text x="14" y="306" class="sans" font-size="9" font-weight="600" letter-spacing="0.6" fill="#9aa6b2">ORDER HISTORY · 1</text>
+    <rect x="12" y="314" width="246" height="36" rx="4" fill="#151a21" stroke="#2e3844" stroke-width="1"/>
+    <rect x="20" y="324" width="32" height="16" rx="2" fill="#469110" fill-opacity="0.24"/>
+    <text x="26" y="335" class="mono" font-size="9" font-weight="600" fill="#9bd36a">BUY</text>
+    <text x="60" y="336" class="sans" font-size="11" font-weight="600" fill="#f4f6f8">AAPL · 5 shares</text>
+    <text x="198" y="336" class="mono" font-size="10" fill="#f4f6f8">$947.00</text>
+
+    <!-- Tab Bar -->
+    <line x1="1" y1="358" x2="269" y2="358" stroke="#2e3844" stroke-width="1"/>
+    <text x="44" y="384" class="sans" font-size="11" fill="#9aa6b2">Watchlist</text>
+    <text x="178" y="384" class="sans" font-size="11" font-weight="600" fill="#e673ac">Portfolio</text>
+  </g>
+</svg>
