@@ -10,26 +10,11 @@ final class StockDetailRouter: StockDetailRouterProtocol {
     }
 
     func presentTradeSheet(symbol: String, side: TradeSide) {
-        let placeholder = UIViewController()
-        placeholder.title = "\(side == .buy ? "Buy" : "Sell") \(symbol)"
-        placeholder.view.backgroundColor = Theme.Color.surfaceGround
-        let callout = MeridianCalloutView()
-        callout.configure(
-            severity: .info,
-            title: "Order Entry",
-            message: "Trade sheet and Core Data execution arrive in Milestone 4."
-        )
-        placeholder.view.addSubview(callout)
-        callout.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            callout.topAnchor.constraint(equalTo: placeholder.view.safeAreaLayoutGuide.topAnchor, constant: Theme.Space.s4),
-            callout.leadingAnchor.constraint(equalTo: placeholder.view.leadingAnchor, constant: Theme.Space.s4),
-            callout.trailingAnchor.constraint(equalTo: placeholder.view.trailingAnchor, constant: -Theme.Space.s4)
-        ])
-
-        let nav = UINavigationController(rootViewController: placeholder)
+        let tradeVC = TradeBuilder.build(symbol: symbol, side: side, dependencies: dependencies)
+        let nav = UINavigationController(rootViewController: tradeVC)
         if let sheet = nav.sheetPresentationController {
-            sheet.detents = [.medium()]
+            sheet.detents = [.medium(), .large()]
+            sheet.selectedDetentIdentifier = .medium
             sheet.prefersGrabberVisible = true
         }
         viewController?.present(nav, animated: true)

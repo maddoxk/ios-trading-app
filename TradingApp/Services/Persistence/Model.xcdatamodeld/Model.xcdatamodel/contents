@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22758" systemVersion="23F79" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
+    <entity name="Account" representedClassName="AccountEntity" syncable="YES">
+        <attribute name="cash" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="startingCash" attributeType="Decimal" defaultValueString="10000"/>
+    </entity>
+    <entity name="Order" representedClassName="OrderEntity" syncable="YES">
+        <attribute name="filledAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="price" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="shares" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="side" attributeType="String"/>
+        <attribute name="symbol" attributeType="String"/>
+        <relationship name="position" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Position" inverseName="orders" inverseEntity="Position"/>
+    </entity>
+    <entity name="Position" representedClassName="PositionEntity" syncable="YES">
+        <attribute name="avgCost" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="shares" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="symbol" attributeType="String"/>
+        <relationship name="orders" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Order" inverseName="position" inverseEntity="Order"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="symbol"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="WatchlistItem" representedClassName="WatchlistItemEntity" syncable="YES">
+        <attribute name="addedAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="symbol" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="symbol"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+</model>
