@@ -1,0 +1,156 @@
+<!-- @dsCard group="Mockups" height=700 width=1200 page subtitle="Full analyst console assembled from Meridian components" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.ws{width:1200px;height:700px;display:flex;flex-direction:column;background:var(--surface-ground);overflow:hidden}
+.ws-body{flex:1;display:grid;grid-template-columns:48px 1fr 320px;min-height:0}
+.ws-rail{background:var(--surface-chrome);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--chrome-hover)}
+.ws-rail button{width:36px;height:36px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text-on-chrome);opacity:.72;display:grid;place-items:center;cursor:pointer}
+.ws-rail button:hover,.ws-rail button[aria-current="page"]{opacity:1;background:var(--chrome-hover)}
+.ws-rail button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--focus-ring)}
+.ws-rail svg{width:20px;height:20px}
+.ws-main{display:flex;flex-direction:column;min-width:0;padding:8px;gap:8px}
+.ws-toolbar{display:flex;align-items:center;gap:8px;padding:0 8px;height:44px}
+.ws-map{position:relative;flex:1;min-height:0}
+.ws-map svg.map{position:absolute;inset:0;width:100%;height:100%}
+.ws-float{position:absolute;display:flex;gap:4px;padding:4px;background:var(--surface-panel);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--elevation-1)}
+.ws-legend{position:absolute;left:12px;bottom:12px;padding:8px 10px;background:var(--surface-panel);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--elevation-1);display:flex;flex-direction:column;gap:4px;font-size:12px}
+.ws-legend span{display:flex;gap:6px;align-items:center}
+.ws-inspector{background:var(--surface-panel);border-left:1px solid var(--border-default);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ws-inspector .mer-disclosure:last-of-type{border-bottom:1px solid var(--border-default)}
+.ws-sec{padding:12px;border-bottom:1px solid var(--border-default)}
+.map-water{fill:var(--surface-ground)}
+.map-land{fill:var(--surface-raised);stroke:var(--border-default);stroke-width:1}
+.map-grid{stroke:var(--border-subtle);stroke-width:1}
+.map-route{fill:none;stroke:var(--viz-1);stroke-width:1.5;stroke-dasharray:4 3}
+.map-route2{fill:none;stroke:var(--viz-3);stroke-width:1.5;stroke-dasharray:4 3}
+.pt-1{fill:var(--viz-1)}.pt-2{fill:var(--viz-2)}.pt-3{fill:var(--viz-3)}.pt-4{fill:var(--viz-4)}
+.pt-sel{fill:none;stroke:var(--focus-ring);stroke-width:2}
+.pt-label{fill:var(--text-primary);font:500 11px var(--font-sans)}
+.pt-cluster{fill:var(--selection-bg);stroke:var(--viz-1);stroke-width:1}
+.pt-ctext{fill:var(--text-primary);font:600 11px var(--font-mono);text-anchor:middle}
+.hist-bar{fill:var(--accent)}
+.hist-bar.dim{fill:var(--surface-pressed)}
+.hist-axis{fill:var(--text-secondary);font:400 10px var(--font-mono)}
+</style>
+<div class="ws">
+  <nav class="mer-navbar">
+    <span class="mer-navbar__brand"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="7"/><path d="M9 2v14M2 9h14"/></svg>Meridian</span>
+    <span class="mer-navbar__divider"></span>
+    <nav class="mer-navbar__crumbs" aria-label="Breadcrumb">Investigations / Port logistics review</nav>
+    <span class="mer-tag mer-tag--warning" style="margin-left:4px">Draft</span>
+    <span class="mer-navbar__spacer"></span>
+    <span class="mer-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input class="mer-input" style="width:280px;height:28px" placeholder="Search objects, IDs, places"></span>
+    <button class="mer-btn mer-btn--minimal mer-btn--sm">Share</button>
+    <button class="mer-btn mer-btn--primary mer-btn--sm">Save</button>
+  </nav>
+  <div class="ws-body">
+    <div class="ws-rail">
+      <button aria-current="page" aria-label="Map" title="Map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M7 3v12M13 5v12"/></svg></button>
+      <button aria-label="Graph" title="Graph"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="15" r="2"/><path d="M7 5.5l6 1.2M6 7l1.5 6M13.6 8.6l-4.2 4.8"/></svg></button>
+      <button aria-label="Objects" title="Objects"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h14M3 8h14M3 12h14M3 16h14"/></svg></button>
+      <button aria-label="Timeline" title="Timeline"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16V9M7 16V5M11 16v-4M15 16V7"/></svg></button>
+      <button aria-label="Alerts" title="Alerts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3a5 5 0 015 5v3l1.5 3h-13L5 11V8a5 5 0 015-5zM8 17h4"/></svg></button>
+    </div>
+    <div class="ws-main">
+      <div class="mer-panel" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="mer-tabs" role="tablist">
+          <button class="mer-tab" aria-selected="true">Map</button>
+          <button class="mer-tab">Graph <span class="mer-count">38</span></button>
+          <button class="mer-tab">Objects <span class="mer-count">1,204</span></button>
+          <button class="mer-tab">Timeline</button>
+        </div>
+        <div class="ws-map">
+          <svg class="map" role="img" aria-label="Map of the Westhaven approach with 214 objects" viewBox="0 0 820 380" preserveAspectRatio="xMidYMid slice">
+            <rect class="map-water" width="820" height="380"/>
+            <g class="map-grid">
+              <path d="M0 76H820M0 152H820M0 228H820M0 304H820M164 0V380M328 0V380M492 0V380M656 0V380"/>
+            </g>
+            <path class="map-land" d="M0 0H820V60C760 70 720 110 690 140C650 180 600 170 560 200C520 230 470 220 430 250C390 280 360 330 300 340C240 350 190 380 160 380H0Z"/>
+            <path class="map-land" d="M620 380C640 330 690 300 740 290C780 282 800 260 820 250V380Z"/>
+            <path class="map-route" d="M120 300C220 290 300 250 380 200S520 120 610 110"/>
+            <path class="map-route2" d="M760 330C700 320 620 300 560 260S470 210 420 160"/>
+            <circle class="pt-cluster" cx="380" cy="200" r="18"/><text class="pt-ctext" x="380" y="204">24</text>
+            <circle class="pt-cluster" cx="540" cy="250" r="14"/><text class="pt-ctext" x="540" y="254">9</text>
+            <circle class="pt-1" cx="610" cy="110" r="5"/>
+            <circle class="pt-sel" cx="610" cy="110" r="10"/>
+            <text class="pt-label" x="624" y="106">MV Corran Bay</text>
+            <circle class="pt-3" cx="420" cy="160" r="5"/><text class="pt-label" x="432" y="156">MV Halden Reach</text>
+            <circle class="pt-2" cx="300" cy="230" r="4"/>
+            <circle class="pt-2" cx="470" cy="290" r="4"/>
+            <circle class="pt-4" cx="250" cy="275" r="5"/><text class="pt-label" x="262" y="279">Berth 14</text>
+            <circle class="pt-1" cx="700" cy="180" r="4"/>
+            <circle class="pt-1" cx="200" cy="320" r="4"/>
+          </svg>
+          <div class="ws-float" style="top:12px;left:12px">
+            <div class="mer-btn-group"><button class="mer-btn mer-btn--sm" aria-pressed="true">Points</button><button class="mer-btn mer-btn--sm">Heat</button><button class="mer-btn mer-btn--sm">Tracks</button></div>
+            <button class="mer-btn mer-btn--sm mer-btn--minimal">Draw area</button>
+          </div>
+          <div class="ws-float" style="top:12px;right:12px;flex-direction:column">
+            <button class="mer-btn mer-btn--sm mer-btn--icon mer-btn--minimal" aria-label="Zoom in">+</button><button class="mer-btn mer-btn--sm mer-btn--icon mer-btn--minimal" aria-label="Zoom out">−</button>
+          </div>
+          <div class="ws-legend">
+            <span class="mer-label">Layers</span>
+            <span><span class="mer-dot" style="background:var(--viz-1)"></span>Vessels · 812</span>
+            <span><span class="mer-dot" style="background:var(--viz-2)"></span>Containers · 341</span>
+            <span><span class="mer-dot" style="background:var(--viz-3)"></span>Watchlist · 12</span>
+            <span><span class="mer-dot" style="background:var(--viz-4)"></span>Facilities · 39</span>
+          </div>
+        </div>
+      </div>
+      <div class="mer-panel" style="height:206px;flex:none;overflow:hidden">
+        <div class="mer-panel__header"><span class="mer-label">Objects in view</span><span class="mer-muted mer-mono">214 / 1,204</span><span style="flex:1"></span><button class="mer-btn mer-btn--sm">Columns</button><button class="mer-btn mer-btn--sm is-loading" aria-busy="true">Export</button></div>
+        <table class="mer-table">
+          <thead><tr><th scope="col">Object</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Last position</th><th scope="col" class="num">Cargo</th><th scope="col">Updated</th></tr></thead>
+          <tbody>
+            <tr aria-selected="true"><td><a class="mer-link" href="#">MV Corran Bay</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--success">Live</span></td><td class="mono">51.9071, 4.4870</td><td class="num mono">12,480 t</td><td class="mono mer-muted">08:42Z</td></tr>
+            <tr><td><a class="mer-link" href="#">MV Halden Reach</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--warning">Delayed</span></td><td class="mono">53.5461, 9.9661</td><td class="num mono">8,215 t</td><td class="mono mer-muted">07:10Z</td></tr>
+            <tr><td><a class="mer-link" href="#">Berth 14 · Westhaven</a></td><td>Facility</td><td><span class="mer-tag">Idle</span></td><td class="mono">51.4420, 3.5960</td><td class="num mono">—</td><td class="mono mer-muted">06:55Z</td></tr>
+            <tr><td><a class="mer-link" href="#">Container ORX 4471902</a></td><td>Asset</td><td><span class="mer-tag mer-tag--danger">Flagged</span></td><td class="mono">51.9035, 4.4512</td><td class="num mono">24.1 t</td><td class="mono mer-muted">05:18Z</td></tr>
+            <tr><td><a class="mer-link" href="#">Tug Pell 3</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--success">Live</span></td><td class="mono">51.9102, 4.4021</td><td class="num mono">—</td><td class="mono mer-muted">08:40Z</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <aside class="ws-inspector" aria-label="Object inspector">
+      <div class="ws-sec">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="mer-tag">Vessel</span><span class="mer-tag mer-tag--success">Live</span><span style="flex:1"></span><span class="mer-tip"><button class="mer-btn mer-btn--sm mer-btn--icon mer-btn--minimal" aria-label="Close inspector" aria-describedby="tclose"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><span class="mer-tip__bubble" id="tclose" role="tooltip">Close · Esc</span></span></div>
+        <div style="font:600 18px/24px var(--font-sans)">MV Corran Bay</div>
+        <div class="mer-mono mer-muted">IMO 9312047 · obj-7f3a21</div>
+      </div>
+      <div class="ws-sec">
+        <div class="mer-callout mer-callout--warning" role="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2l6.5 12h-13z"/><path d="M8 7v3M8 12v.01"/></svg><div class="mer-callout__body"><p class="mer-callout__title">Route deviation</p>12 nm off filed route since 06:30Z.</div></div>
+      </div>
+      <div class="ws-sec">
+        <dl class="mer-props">
+          <dt>Position</dt><dd class="mer-mono">51.9071, 4.4870</dd>
+          <dt>Speed</dt><dd class="mer-mono">11.4 kn</dd>
+          <dt>Destination</dt><dd>Westhaven, Berth 14</dd>
+          <dt>ETA</dt><dd class="mer-mono">2026-11-30 14:20Z</dd>
+          <dt>Cargo</dt><dd class="mer-mono">12,480 t</dd>
+        </dl>
+      </div>
+      <div style="padding:10px 12px 12px">
+        <div style="display:flex;align-items:center;margin-bottom:8px"><span class="mer-label">Events · 7 days</span><span style="flex:1"></span><span class="mer-mono mer-muted">31</span></div>
+        <svg width="296" height="56" viewBox="0 0 296 56" role="img" aria-label="Events per day, peak on 27 November">
+          <rect class="hist-bar dim" x="0" y="34" width="34" height="10"/>
+          <rect class="hist-bar dim" x="42" y="28" width="34" height="16"/>
+          <rect class="hist-bar" x="84" y="16" width="34" height="28"/>
+          <rect class="hist-bar" x="126" y="4" width="34" height="40"/>
+          <rect class="hist-bar" x="168" y="20" width="34" height="24"/>
+          <rect class="hist-bar dim" x="210" y="30" width="34" height="14"/>
+          <rect class="hist-bar dim" x="252" y="26" width="34" height="18"/>
+          <text class="hist-axis" x="0" y="55">24 Nov</text><text class="hist-axis" x="252" y="55">30 Nov</text>
+        </svg>
+      </div>
+      <details class="mer-disclosure"><summary><span class="mer-label">Registration</span><span class="mer-muted mer-mono" style="margin-left:auto">6</span></summary><div class="mer-disclosure__body">…</div></details>
+      <details class="mer-disclosure"><summary><span class="mer-label">Linked objects</span><span class="mer-muted mer-mono" style="margin-left:auto">14</span></summary><div class="mer-disclosure__body">…</div></details>
+      <div style="flex:1"></div>
+      <div class="ws-sec mer-actions" style="border-top:1px solid var(--border-default);border-bottom:0">
+        <button class="mer-btn mer-btn--sm mer-btn--minimal" style="color:var(--status-danger-text)">Remove</button>
+        <span class="mer-actions__spacer"></span>
+        <button class="mer-btn mer-btn--sm">Follow</button>
+        <button class="mer-btn mer-btn--sm mer-btn--primary">Add to investigation</button>
+      </div>
+    </aside>
+  </div>
+</div>

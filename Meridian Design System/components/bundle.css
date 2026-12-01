@@ -1,0 +1,141 @@
+/* Meridian components. Load after tokens.css. Components reference semantic tokens only, never primitives. */
+body{margin:0;background:var(--surface-ground);color:var(--text-primary);font-family:var(--font-sans);font-size:13px;line-height:18px;-webkit-font-smoothing:antialiased}
+.mer-mono{font-family:var(--font-mono);font-size:12px;line-height:16px}
+.mer-muted{color:var(--text-secondary)}
+.mer-label{font:600 11px/14px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
+.mer-link{color:var(--text-link);text-decoration:none;cursor:pointer;border-radius:var(--radius-sm)}
+.mer-link:hover{text-decoration:underline}
+.mer-link:focus-visible{outline:none;box-shadow:0 0 0 1px var(--surface-ground),0 0 0 3px var(--focus-ring)}
+.mer-prose{max-width:60ch}
+
+/* Shared focus treatment: 1px gap in the ground colour, then a 2px ring. Never removed without this replacement. */
+.mer-focusable:focus-visible,.mer-btn:focus-visible,.mer-tab:focus-visible,.mer-disclosure>summary:focus-visible{outline:none;box-shadow:0 0 0 1px var(--surface-ground),0 0 0 3px var(--focus-ring)}
+
+/* Button: default, hover, active, focus, disabled, loading, success, error, selected */
+.mer-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:32px;padding:0 var(--space-3);border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface-raised);color:var(--text-primary);font:500 13px/18px var(--font-sans);cursor:pointer;white-space:nowrap;transition:background-color 80ms linear}
+.mer-btn:hover{background:var(--surface-pressed)}
+.mer-btn:active{background:var(--surface-pressed);transform:translateY(1px)}
+.mer-btn svg{width:16px;height:16px;flex:none}
+.mer-btn--primary{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-action)}
+.mer-btn--primary:hover{background:var(--action-primary-hover);border-color:var(--action-primary-hover)}
+.mer-btn--primary:active{background:var(--action-primary-active);border-color:var(--action-primary-active)}
+.mer-btn--danger{background:var(--action-danger);border-color:var(--action-danger);color:var(--text-on-action)}
+.mer-btn--danger:hover{background:var(--action-danger-hover);border-color:var(--action-danger-hover)}
+.mer-btn--minimal{background:transparent;border-color:transparent}
+.mer-btn--minimal:hover{background:var(--surface-raised)}
+.mer-btn--sm{height:24px;padding:0 var(--space-2);font-size:12px;line-height:16px}
+.mer-btn--icon{width:32px;padding:0}
+.mer-btn--sm.mer-btn--icon{width:24px}
+.mer-btn[disabled],.mer-btn[aria-disabled="true"]{background:var(--surface-disabled);border-color:var(--border-disabled);color:var(--text-disabled);cursor:not-allowed;transform:none}
+.mer-btn.is-loading{color:transparent;pointer-events:none}
+.mer-btn.is-loading::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid var(--text-on-action);border-right-color:transparent;animation:mer-spin .7s linear infinite}
+.mer-btn:not(.mer-btn--primary):not(.mer-btn--danger).is-loading::after{border-color:var(--text-primary);border-right-color:transparent}
+.mer-btn.is-success{background:var(--status-success-bg);border-color:var(--status-success);color:var(--status-success-text)}
+.mer-btn.is-error{background:var(--status-danger-bg);border-color:var(--status-danger);color:var(--status-danger-text)}
+.mer-btn[aria-pressed="true"],.mer-btn.is-selected{background:var(--selection-bg);border-color:var(--action-primary);color:var(--text-link)}
+@keyframes mer-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mer-btn{transition:none}.mer-btn.is-loading::after{animation-duration:2.4s}}
+.mer-btn-group{display:inline-flex}
+.mer-btn-group .mer-btn{border-radius:0;margin-left:-1px}
+.mer-btn-group .mer-btn:first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm);margin-left:0}
+.mer-btn-group .mer-btn:last-child{border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.mer-btn-group .mer-btn[aria-pressed="true"]{position:relative;z-index:1}
+.mer-actions{display:flex;align-items:center;gap:var(--space-2)}
+.mer-actions__spacer{flex:1}
+
+/* Tag and status dot */
+.mer-tag{display:inline-flex;align-items:center;gap:var(--space-1);height:20px;padding:0 6px;border-radius:var(--radius-sm);background:var(--surface-pressed);color:var(--text-primary);font:500 12px/16px var(--font-sans);white-space:nowrap}
+.mer-tag--primary{background:var(--selection-bg);color:var(--text-link)}
+.mer-tag--success{background:var(--status-success-bg);color:var(--status-success-text)}
+.mer-tag--warning{background:var(--status-warning-bg);color:var(--status-warning-text)}
+.mer-tag--danger{background:var(--status-danger-bg);color:var(--status-danger-text)}
+.mer-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:var(--text-secondary)}
+.mer-dot--success{background:var(--status-success)}
+.mer-dot--warning{background:var(--status-warning)}
+.mer-dot--danger{background:var(--status-danger)}
+.mer-dot--accent{background:var(--accent)}
+
+/* Input */
+.mer-field{display:flex;flex-direction:column;gap:var(--space-1)}
+.mer-input{height:32px;box-sizing:border-box;padding:0 var(--space-2);border:1px solid var(--border-control);border-radius:var(--radius-sm);background:var(--surface-field);color:var(--text-primary);font:400 13px/18px var(--font-sans);outline:none;min-width:0}
+.mer-input::placeholder{color:var(--text-secondary)}
+.mer-input:hover{border-color:var(--text-secondary)}
+.mer-input:focus{border-color:var(--action-primary);box-shadow:0 0 0 1px var(--surface-ground),0 0 0 3px var(--focus-ring)}
+.mer-input[disabled]{background:var(--surface-disabled);border-color:var(--border-disabled);color:var(--text-disabled);cursor:not-allowed}
+.mer-input[aria-invalid="true"]{border-color:var(--status-danger);background:var(--status-danger-bg)}
+.mer-help{font-size:12px;line-height:16px;color:var(--text-secondary);max-width:60ch}
+.mer-help--danger{color:var(--status-danger-text)}
+.mer-search{position:relative;display:inline-flex;align-items:center}
+.mer-search svg{position:absolute;left:8px;width:16px;height:16px;color:var(--text-secondary);pointer-events:none}
+.mer-search .mer-input{padding-left:30px}
+
+/* Table */
+.mer-table{width:100%;border-collapse:collapse;font-size:13px}
+.mer-table th{height:28px;padding:0 var(--space-2);background:var(--surface-raised);color:var(--text-secondary);font:600 11px/14px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border-default);white-space:nowrap}
+.mer-table td{height:28px;padding:0 var(--space-2);border-bottom:1px solid var(--border-subtle);white-space:nowrap}
+.mer-table td.num,.mer-table th.num{text-align:right}
+.mer-table td.mono{font-family:var(--font-mono);font-size:12px}
+.mer-table tbody tr:hover{background:var(--surface-raised)}
+.mer-table tbody tr[aria-selected="true"]{background:var(--selection-bg)}
+.mer-empty{padding:var(--space-6) var(--space-4);text-align:center;color:var(--text-secondary)}
+.mer-empty strong{display:block;color:var(--text-primary);font-weight:600;margin-bottom:2px}
+
+/* Navbar */
+.mer-navbar{display:flex;align-items:center;gap:var(--space-3);height:40px;padding:0 var(--space-3);background:var(--surface-chrome);color:var(--text-on-chrome);box-sizing:border-box}
+.mer-navbar__brand{display:flex;align-items:center;gap:var(--space-2);font:600 14px/20px var(--font-sans)}
+.mer-navbar__divider{width:1px;height:20px;background:var(--chrome-hover)}
+.mer-navbar__crumbs{font-size:13px}
+.mer-navbar__spacer{flex:1}
+.mer-navbar .mer-btn--minimal{color:var(--text-on-chrome)}
+.mer-navbar .mer-btn--minimal:hover{background:var(--chrome-hover)}
+.mer-navbar .mer-input{background:var(--surface-field);border-color:var(--border-default)}
+
+/* Tabs */
+.mer-tabs{display:flex;gap:var(--space-4);border-bottom:1px solid var(--border-default);padding:0 var(--space-3)}
+.mer-tab{height:32px;display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);font:500 13px/18px var(--font-sans);border:0;border-bottom:2px solid transparent;background:none;padding:0;cursor:pointer;margin-bottom:-1px;border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+.mer-tab:hover{color:var(--text-primary)}
+.mer-tab[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--action-primary)}
+.mer-tab .mer-count{font:500 11px/14px var(--font-mono);color:var(--text-secondary);background:var(--surface-pressed);padding:1px 5px;border-radius:var(--radius-sm)}
+
+/* Panel */
+.mer-panel{background:var(--surface-panel);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden}
+.mer-panel__header{display:flex;align-items:center;gap:var(--space-2);height:36px;padding:0 var(--space-3);border-bottom:1px solid var(--border-default)}
+.mer-panel__body{padding:var(--space-3)}
+
+/* Callout */
+.mer-callout{display:flex;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface-raised)}
+.mer-callout svg{width:16px;height:16px;flex:none;margin-top:1px}
+.mer-callout__title{font-weight:600;margin:0 0 2px}
+.mer-callout__body{max-width:60ch}
+.mer-callout--primary{background:var(--selection-bg)}.mer-callout--primary svg,.mer-callout--primary .mer-callout__title{color:var(--text-link)}
+.mer-callout--success{background:var(--status-success-bg)}.mer-callout--success svg,.mer-callout--success .mer-callout__title{color:var(--status-success-text)}
+.mer-callout--warning{background:var(--status-warning-bg)}.mer-callout--warning svg,.mer-callout--warning .mer-callout__title{color:var(--status-warning-text)}
+.mer-callout--danger{background:var(--status-danger-bg)}.mer-callout--danger svg,.mer-callout--danger .mer-callout__title{color:var(--status-danger-text)}
+
+/* Property list */
+.mer-props{display:grid;grid-template-columns:112px 1fr;row-gap:6px;column-gap:var(--space-2);margin:0}
+.mer-props dt{color:var(--text-secondary);font-size:12px}
+.mer-props dd{margin:0;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Tooltip: wrap the trigger. Shows on hover and on keyboard focus. */
+.mer-tip{position:relative;display:inline-flex}
+.mer-tip__bubble{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);max-width:240px;width:max-content;padding:6px var(--space-2);border-radius:var(--radius-sm);background:var(--surface-tooltip);color:var(--text-on-tooltip);font:400 12px/16px var(--font-sans);box-shadow:var(--elevation-2);opacity:0;pointer-events:none;transition:opacity 80ms linear;z-index:10}
+.mer-tip:hover .mer-tip__bubble,.mer-tip:focus-within .mer-tip__bubble,.mer-tip.is-open .mer-tip__bubble{opacity:1}
+
+/* Disclosure: progressive disclosure for secondary detail. Built on native details/summary. */
+.mer-disclosure{border-top:1px solid var(--border-default)}
+.mer-disclosure>summary{list-style:none;display:flex;align-items:center;gap:var(--space-2);height:36px;padding:0 var(--space-3);cursor:pointer;border-radius:var(--radius-sm)}
+.mer-disclosure>summary::-webkit-details-marker{display:none}
+.mer-disclosure>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--text-secondary);border-bottom:1.5px solid var(--text-secondary);transform:rotate(-45deg);margin:0 2px 0 0;transition:transform 80ms linear}
+.mer-disclosure[open]>summary::before{transform:rotate(45deg)}
+.mer-disclosure>summary:hover{background:var(--surface-raised)}
+.mer-disclosure__body{padding:0 var(--space-3) var(--space-3)}
+
+/* Steps: tells people where they are in a multi-step flow */
+.mer-steps{display:flex;align-items:center;gap:var(--space-2);margin:0;padding:0;list-style:none;font-size:12px;color:var(--text-secondary)}
+.mer-steps li{display:flex;align-items:center;gap:6px}
+.mer-steps li+li::before{content:"";width:24px;height:1px;background:var(--border-default);margin-right:var(--space-1)}
+.mer-steps__n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border-control);font:600 11px/1 var(--font-mono);color:var(--text-secondary)}
+.mer-steps .is-done .mer-steps__n{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-action)}
+.mer-steps [aria-current="step"]{color:var(--text-primary);font-weight:600}
+.mer-steps [aria-current="step"] .mer-steps__n{border-color:var(--action-primary);color:var(--text-link)}

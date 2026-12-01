@@ -1,0 +1,8 @@
+<!-- @dsCard group="Forms" height=160 subtitle="Default, search, disabled, invalid" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<div style="padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+  <div class="mer-field"><label class="mer-label" for="i1">Object name</label><input id="i1" class="mer-input" value="MV Corran Bay" aria-describedby="h1"><span id="h1" class="mer-help">Shown in tables and on the map.</span></div>
+  <div class="mer-field"><label class="mer-label" for="i2">Search</label><span class="mer-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="i2" class="mer-input" style="width:100%" placeholder="Objects, IDs, places"></span><span class="mer-help">Press / to focus.</span></div>
+  <div class="mer-field"><label class="mer-label" for="i3">Source feed</label><input id="i3" class="mer-input" value="Westhaven AIS" disabled aria-describedby="h3"><span id="h3" class="mer-help">Set by your admin.</span></div>
+  <div class="mer-field"><label class="mer-label" for="i4">IMO number</label><input id="i4" class="mer-input" value="93120" aria-invalid="true" aria-describedby="h4"><span id="h4" class="mer-help mer-help--danger">Must be 7 digits. You entered 5.</span></div>
+</div>

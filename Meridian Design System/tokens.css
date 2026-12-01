@@ -1,0 +1,219 @@
+/* Meridian Design System — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --gray-0: #ffffff; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-50: #f4f6f8; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-100: #eef1f4; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-150: #e5e9ed; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-200: #e1e6eb; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-300: #d3dae1; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-400: #9aa6b2; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-500: #6b7885; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-600: #56636f; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-700: #2e3844; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-750: #26303b; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-800: #222a34; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-850: #1c232c; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-900: #151a21; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-950: #0e1116; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-975: #0b0e12; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --gray-990: #11161c; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --wine-50: #fbeef4; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --wine-400: #c25a8c; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --wine-700: #660033; /* Primitive. Brand wine #660033. Do not use in components. Reference it through a semantic token. */
+  --pink-400: #e673ac; /* Primitive. Brand pink #E673AC. Do not use in components. Reference it through a semantic token. */
+  --pink-600: #c2447f; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --green-300: #9bd36a; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --green-400: #5fae2a; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --green-500: #469110; /* Primitive. Brand green #469110. Do not use in components. Reference it through a semantic token. */
+  --green-600: #3a7a0d; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --green-700: #2f650a; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --green-800: #24500a; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --forest-600: #0a6b14; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --forest-700: #00520a; /* Primitive. Brand forest #00520A. Do not use in components. Reference it through a semantic token. */
+  --forest-800: #003d07; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --teal-300: #5fd6bd; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --teal-500: #2aa58a; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --teal-600: #0f7a66; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --teal-700: #0b6b59; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --amber-300: #f0b155; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --amber-500: #d98e1f; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --amber-600: #b06b00; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --amber-700: #8a5400; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --red-300: #ff8a80; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --red-600: #c93a33; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --red-650: #c0322b; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --red-700: #a8261f; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --blue-400: #4a9af0; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --blue-600: #1f6fd1; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --lavender-300: #b4a2f2; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --lavender-600: #6a55c7; /* Primitive. Do not use in components. Reference it through a semantic token. */
+  --surface-ground: var(--gray-950); /* App ground behind panels. Map and graph canvases sit on it. */
+  --surface-panel: var(--gray-900); /* Panels, cards, table bodies, inspector. */
+  --surface-raised: var(--gray-850); /* Table headers, secondary buttons, row hover. */
+  --surface-pressed: var(--gray-750); /* Pressed secondary buttons, neutral tags, active rail items. */
+  --surface-field: var(--gray-975); /* Text inputs, selects and search fields. */
+  --surface-chrome: var(--wine-700); /* Navbar and rail. Wine in both themes so the frame never shifts. */
+  --surface-disabled: var(--gray-850); /* Fill of disabled controls. */
+  --surface-tooltip: var(--gray-50); /* Tooltip fill. Inverted from the theme so it reads as an overlay. */
+  --text-primary: var(--gray-50); /* Body text, values, headings on every surface. */
+  --text-secondary: var(--gray-400); /* Metadata, column headers, helper text. 4.5:1 or better on panel and raised surfaces. */
+  --text-disabled: var(--gray-500); /* Labels of disabled controls. Exempt from contrast rules, so never use it for anything readable. */
+  --text-on-chrome: var(--wine-50); /* Text and glyphs on surface-chrome. */
+  --text-on-action: var(--gray-0); /* Text on action-primary and action-danger fills. */
+  --text-on-tooltip: var(--gray-990); /* Text on surface-tooltip. */
+  --text-link: var(--green-300); /* Links and object references. */
+  --border-default: var(--gray-700); /* Panel and control borders, table header rule. Controls need 3:1 against their surface, so inputs also use text-secondary on hover. */
+  --border-subtle: var(--gray-800); /* Row dividers and grid lines inside dense views. */
+  --border-control: var(--gray-500); /* Borders of inputs, checkboxes and other controls whose edge must be found. 3:1 or better against fields and panels. */
+  --border-disabled: var(--gray-800); /* Border of disabled controls. */
+  --action-primary: var(--green-600); /* Primary button fill, active tab underline, checked controls. */
+  --action-primary-hover: var(--green-700); /* Primary hover. A slight shift in the same hue. Darker in dark mode because white on brand green fails contrast. */
+  --action-primary-active: var(--green-800); /* Primary pressed. Darker than default to mimic a press. */
+  --action-danger: var(--red-600); /* Destructive button fill. */
+  --action-danger-hover: var(--red-650); /* Destructive hover. */
+  --focus-ring: var(--pink-400); /* 2px outer focus ring with a 1px surface-ground gap. Pink in dark, wine in light. 3:1 or better against the ground. */
+  --accent: var(--pink-400); /* Identity accent. Event marks, timeline bars, highlights. Never a status. */
+  --status-success: var(--teal-500); /* Success dots and fills. Teal so state is never confused with the brand green. */
+  --status-success-text: var(--teal-300); /* Success text on status-success-bg or panels. */
+  --status-warning: var(--amber-500); /* Warning dots and fills. Use text-primary on it in dark, never white. */
+  --status-warning-text: var(--amber-300); /* Warning text on status-warning-bg or panels. */
+  --status-danger: var(--red-600); /* Error dots and fills. */
+  --status-danger-text: var(--red-300); /* Error text on status-danger-bg or panels. */
+  --viz-1: var(--green-400); /* Categorical series 1. */
+  --viz-2: var(--pink-400); /* Categorical series 2. */
+  --viz-3: var(--amber-500); /* Categorical series 3. */
+  --viz-4: var(--blue-400); /* Categorical series 4. */
+  --viz-5: var(--wine-400); /* Categorical series 5. */
+  --viz-6: var(--lavender-300); /* Categorical series 6. */
+  --selection-bg: rgba(70,145,16,0.24); /* Selected rows, selected toggles, primary tags and info callouts. */
+  --status-success-bg: rgba(42,165,138,0.2); /* Success tags and callouts. */
+  --status-warning-bg: rgba(217,142,31,0.2); /* Warning tags and callouts. */
+  --status-danger-bg: rgba(201,58,51,0.22); /* Error tags, error callouts, invalid fields. */
+  --chrome-hover: rgba(251,238,244,0.12); /* Hover and active fill on surface-chrome. */
+  --elevation-1: 0 1px 2px rgba(0,0,0,0.45); /* Floating toolbars and legends over the map. */
+  --elevation-2: 0 8px 24px rgba(0,0,0,0.55); /* Popovers, menus, dialogs. */
+}
+[data-theme="light"] {
+  --surface-ground: var(--gray-50);
+  --surface-panel: var(--gray-0);
+  --surface-raised: var(--gray-100);
+  --surface-pressed: var(--gray-200);
+  --surface-field: var(--gray-0);
+  --surface-chrome: var(--wine-700);
+  --surface-disabled: var(--gray-100);
+  --surface-tooltip: var(--gray-990);
+  --text-primary: var(--gray-990);
+  --text-secondary: var(--gray-600);
+  --text-disabled: var(--gray-500);
+  --text-on-chrome: var(--wine-50);
+  --text-on-action: var(--gray-0);
+  --text-on-tooltip: var(--gray-50);
+  --text-link: var(--forest-700);
+  --border-default: var(--gray-300);
+  --border-subtle: var(--gray-150);
+  --border-control: var(--gray-500);
+  --border-disabled: var(--gray-200);
+  --action-primary: var(--forest-700);
+  --action-primary-hover: var(--forest-600);
+  --action-primary-active: var(--forest-800);
+  --action-danger: var(--red-650);
+  --action-danger-hover: var(--red-700);
+  --focus-ring: var(--wine-700);
+  --accent: var(--wine-700);
+  --status-success: var(--teal-600);
+  --status-success-text: var(--teal-700);
+  --status-warning: var(--amber-600);
+  --status-warning-text: var(--amber-700);
+  --status-danger: var(--red-650);
+  --status-danger-text: var(--red-700);
+  --viz-1: var(--green-600);
+  --viz-2: var(--pink-600);
+  --viz-3: var(--amber-600);
+  --viz-4: var(--blue-600);
+  --viz-5: var(--wine-700);
+  --viz-6: var(--lavender-600);
+  --selection-bg: rgba(0,82,10,0.10);
+  --status-success-bg: rgba(15,122,102,0.12);
+  --status-warning-bg: rgba(176,107,0,0.12);
+  --status-danger-bg: rgba(192,50,43,0.12);
+  --chrome-hover: rgba(251,238,244,0.12);
+  --elevation-1: 0 1px 2px rgba(17,22,28,0.12);
+  --elevation-2: 0 8px 24px rgba(17,22,28,0.18);
+}
+:root {
+  --space-1: 4px; /* Icon to label gap, tag padding. */
+  --space-2: 8px; /* Cell padding, gap between controls. */
+  --space-3: 12px; /* Panel header and button padding. */
+  --space-4: 16px; /* Panel body padding. */
+  --space-6: 24px; /* Gap between panel groups. */
+  --space-8: 32px; /* Page margins on overview screens. */
+  --radius-sm: 2px; /* Buttons, inputs, tags. Near-square on purpose. */
+  --radius-md: 4px; /* Panels, callouts, popovers. */
+  --radius-lg: 6px; /* Dialogs only. */
+  --font-sans: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-display: 600 28px/34px var(--font-sans); /* Page titles on overview screens. Rare. */
+  --text-heading: 600 18px/24px var(--font-sans); /* Panel and dialog titles. */
+  --text-title: 600 14px/20px var(--font-sans); /* Object names, card titles. */
+  --text-body: 400 13px/18px var(--font-sans); /* Default UI text. Dense by design. */
+  --text-small: 400 12px/16px var(--font-sans); /* Metadata, helper text, tags. */
+  --text-label: 600 11px/14px var(--font-sans); /* Uppercase section labels and table headers. */
+  --text-data: 400 12px/16px var(--font-mono); /* IDs, coordinates, timestamps, numeric columns. */
+  --text-data-strong: 500 12px/16px var(--font-mono); /* Key figures inside tables and stat rows. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.data {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.data-strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

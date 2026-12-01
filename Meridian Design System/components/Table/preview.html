@@ -1,0 +1,20 @@
+<!-- @dsCard group="Data" height=330 subtitle="Dense object table, selection, empty state" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<div style="padding:16px;display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start">
+<div class="mer-panel">
+<table class="mer-table">
+  <thead><tr><th scope="col">Object</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Last position</th><th scope="col" class="num">Cargo</th><th scope="col">Updated</th></tr></thead>
+  <tbody>
+    <tr><td><a class="mer-link" href="#">MV Corran Bay</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--success">Live</span></td><td class="mono">51.9071, 4.4870</td><td class="num mono">12,480 t</td><td class="mono mer-muted">08:42Z</td></tr>
+    <tr aria-selected="true"><td><a class="mer-link" href="#">MV Halden Reach</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--warning">Delayed</span></td><td class="mono">53.5461, 9.9661</td><td class="num mono">8,215 t</td><td class="mono mer-muted">07:10Z</td></tr>
+    <tr><td><a class="mer-link" href="#">Berth 14 · Westhaven</a></td><td>Facility</td><td><span class="mer-tag">Idle</span></td><td class="mono">51.4420, 3.5960</td><td class="num mono">—</td><td class="mono mer-muted">06:55Z</td></tr>
+    <tr><td><a class="mer-link" href="#">Container ORX 4471902</a></td><td>Asset</td><td><span class="mer-tag mer-tag--danger">Flagged</span></td><td class="mono">51.9035, 4.4512</td><td class="num mono">24.1 t</td><td class="mono mer-muted">05:18Z</td></tr>
+    <tr><td><a class="mer-link" href="#">Tug Pell 3</a></td><td>Vessel</td><td><span class="mer-tag mer-tag--success">Live</span></td><td class="mono">51.9102, 4.4021</td><td class="num mono">—</td><td class="mono mer-muted">08:40Z</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="mer-panel">
+<table class="mer-table"><thead><tr><th scope="col">Object</th><th scope="col">Status</th></tr></thead></table>
+<div class="mer-empty"><strong>No objects in this area</strong>Zoom out or clear the time filter.<div style="margin-top:12px"><button class="mer-btn mer-btn--sm">Clear filters</button></div></div>
+</div>
+</div>

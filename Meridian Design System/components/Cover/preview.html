@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cv{position:relative;width:960px;height:288px;background:var(--surface-ground);overflow:hidden}
+.cv svg{position:absolute;left:480px;top:0}
+.b-wine{fill:var(--wine-700)}
+.b-pink{fill:var(--pink-400)}
+.b-green{fill:var(--green-500)}
+.b-forest{fill:var(--forest-700)}
+.blk{rx:var(--radius-sm)}
+.plus{stroke:var(--pink-400);stroke-width:1.5}
+.cv-text{position:absolute;left:var(--space-8);bottom:var(--space-8);max-width:440px}
+.cv-name{font:600 88px/.92 var(--font-sans);letter-spacing:-0.02em;color:var(--text-primary);margin:0}
+.cv-tag{font:400 13px/18px var(--font-sans);color:var(--text-secondary);margin:12px 0 0}
+</style>
+<div class="cv">
+  <svg width="480" height="288" viewBox="0 0 480 288">
+    <!-- blocks: brand-wine 276x180, brand-pink 144x128, brand-green 128x100, brand-forest 144x48 (space-8/space-4 multiples)
+         arrangement: flush modular grid, wine slab bleeding off top and right, green bleeding off bottom
+         pattern: precise, mono, 4px grid -> plus grid in brand-pink over the wine slab; README says "dense by default" and "near-square"
+         scales: pitch 32 (space-8), gaps 16 (space-4), corners radius-sm -->
+    <rect class="b-wine blk" x="208" y="-4" width="276" height="180"/>
+    <rect class="b-pink blk" x="48" y="48" width="144" height="128"/>
+    <rect class="b-forest blk" x="48" y="192" width="144" height="48"/>
+    <rect class="b-green blk" x="208" y="192" width="128" height="100"/>
+    <g class="plus">
+      <path d="M236 24h8M240 20v8M268 24h8M272 20v8M300 24h8M304 20v8M332 24h8M336 20v8M364 24h8M368 20v8M396 24h8M400 20v8M428 24h8M432 20v8M460 24h8M464 20v8"/>
+      <path d="M236 56h8M240 52v8M268 56h8M272 52v8M300 56h8M304 52v8M332 56h8M336 52v8M364 56h8M368 52v8M396 56h8M400 52v8M428 56h8M432 52v8M460 56h8M464 52v8"/>
+      <path d="M236 88h8M240 84v8M268 88h8M272 84v8M300 88h8M304 84v8M332 88h8M336 84v8M364 88h8M368 84v8M396 88h8M400 84v8M428 88h8M432 84v8M460 88h8M464 84v8"/>
+      <path d="M236 120h8M240 116v8M268 120h8M272 116v8M300 120h8M304 116v8M332 120h8M336 116v8M364 120h8M368 116v8M396 120h8M400 116v8M428 120h8M432 116v8M460 120h8M464 116v8"/>
+      <path d="M236 152h8M240 148v8M268 152h8M272 148v8M300 152h8M304 148v8M332 152h8M336 148v8M364 152h8M368 148v8M396 152h8M400 148v8M428 152h8M432 148v8M460 152h8M464 148v8"/>
+    </g>
+  </svg>
+  <div class="cv-text">
+    <p class="cv-name">Meridian</p>
+    <p class="cv-tag">Dense, dark-first interface system for operational analytics.</p>
+  </div>
+</div>

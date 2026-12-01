@@ -1,0 +1,35 @@
+<!-- @dsCard group="Actions" height=236 subtitle="Variants, the nine states, sizes, toggle group" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+  <div class="mer-actions">
+    <button class="mer-btn mer-btn--primary"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>Add to investigation</button>
+    <button class="mer-btn">Export</button>
+    <button class="mer-btn mer-btn--minimal">Cancel</button>
+    <span class="mer-actions__spacer"></span>
+    <button class="mer-btn mer-btn--danger">Remove object</button>
+  </div>
+  <div>
+    <div class="mer-label" style="margin-bottom:6px">States</div>
+    <div class="mer-actions" style="flex-wrap:wrap">
+      <button class="mer-btn mer-btn--primary">Default</button>
+      <button class="mer-btn mer-btn--primary" style="background:var(--action-primary-hover);border-color:var(--action-primary-hover)">Hover</button>
+      <button class="mer-btn mer-btn--primary" style="background:var(--action-primary-active);border-color:var(--action-primary-active)">Active</button>
+      <button class="mer-btn mer-btn--primary" style="box-shadow:0 0 0 1px var(--surface-ground),0 0 0 3px var(--focus-ring)">Focus</button>
+      <span class="mer-tip" tabindex="0"><button class="mer-btn mer-btn--primary" aria-disabled="true" aria-describedby="why-disabled">Disabled</button><span class="mer-tip__bubble" id="why-disabled" role="tooltip">Select at least one object to export.</span></span>
+      <button class="mer-btn mer-btn--primary is-loading" aria-busy="true">Saving</button>
+      <button class="mer-btn is-success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.5l3 3 7-7"/></svg>Saved</button>
+      <button class="mer-btn is-error"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6.5 12h-13z"/><path d="M8 7v3M8 12v.01"/></svg>Retry export</button>
+      <button class="mer-btn" aria-pressed="true">Selected</button>
+    </div>
+  </div>
+  <div class="mer-actions">
+    <button class="mer-btn mer-btn--sm mer-btn--primary">Apply</button>
+    <button class="mer-btn mer-btn--sm">Reset</button>
+    <button class="mer-btn mer-btn--sm mer-btn--icon mer-btn--minimal" aria-label="Zoom in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg></button>
+    <div class="mer-btn-group" role="group" aria-label="View">
+      <button class="mer-btn mer-btn--sm" aria-pressed="true">Map</button>
+      <button class="mer-btn mer-btn--sm" aria-pressed="false">Graph</button>
+      <button class="mer-btn mer-btn--sm" aria-pressed="false">Table</button>
+    </div>
+  </div>
+</div>

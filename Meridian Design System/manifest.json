@@ -1,0 +1,78 @@
+{
+  "manifestVersion": 3,
+  "name": "Meridian Design System",
+  "namespace": "Meridian",
+  "files": [
+    "components/Button/README.md",
+    "components/Callout/README.md",
+    "components/Disclosure/README.md",
+    "components/Input/README.md",
+    "components/Navbar/README.md",
+    "components/Steps/README.md",
+    "components/Table/README.md",
+    "components/Tabs/README.md",
+    "components/Tag/README.md",
+    "components/Tooltip/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Buttons trigger an action and are labelled with the verb that says what happens."
+    },
+    {
+      "name": "Callout",
+      "group": "Feedback",
+      "summary": "Callouts explain the state of a view in a tinted block with an icon, a bold title and one or two sentences."
+    },
+    {
+      "name": "Disclosure",
+      "group": "Layout",
+      "summary": "Disclosures tuck secondary detail behind a labelled row so the most important facts stay visible first."
+    },
+    {
+      "name": "Input",
+      "group": "Forms",
+      "summary": "Inputs collect short values on surface-field with a border-control edge that meets 3:1."
+    },
+    {
+      "name": "Navbar",
+      "group": "Navigation",
+      "summary": "The navbar is the fixed 40px top frame on surface-chrome, identical in both themes so the workspace never shifts."
+    },
+    {
+      "name": "Steps",
+      "group": "Navigation",
+      "summary": "Steps show where someone is in a short multi-step flow and how much is left."
+    },
+    {
+      "name": "Table",
+      "group": "Data",
+      "summary": "Tables list objects in 28px rows so analysts can scan, compare and select many at once."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "Tabs switch between views of the same data, marked by a 2px action-primary underline."
+    },
+    {
+      "name": "Tag",
+      "group": "Status",
+      "summary": "Tags label object types and states in 20px chips."
+    },
+    {
+      "name": "Tooltip",
+      "group": "Feedback",
+      "summary": "Tooltips give a short label or reason on hover and keyboard focus, inverted from the theme on surface-tooltip."
+    },
+    {
+      "name": "Workspace",
+      "group": "Mockups",
+      "page": true
+    }
+  ],
+  "assetGroups": []
+}
