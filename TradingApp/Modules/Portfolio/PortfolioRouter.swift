@@ -1,0 +1,20 @@
+import UIKit
+
+final class PortfolioRouter: PortfolioRouterProtocol {
+
+    weak var viewController: UIViewController?
+    private let dependencies: AppDependencies
+
+    init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
+    }
+
+    func showStockDetail(for symbol: String) {
+        let detailVC = StockDetailBuilder.build(symbol: symbol, dependencies: dependencies)
+        viewController?.navigationController?.pushViewController(detailVC, animated: true)
+    }
+
+    func switchToWatchlistTab() {
+        viewController?.tabBarController?.selectedIndex = 0
+    }
+}

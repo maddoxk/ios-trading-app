@@ -24,11 +24,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             tag: 0
         )
 
-        let portfolioPlaceholder = makePlaceholderController(
-            title: "Portfolio",
-            subtitle: "Account ledger and positions."
-        )
-        let portfolioNav = UINavigationController(rootViewController: portfolioPlaceholder)
+        let portfolioVC = PortfolioBuilder.build(dependencies: deps)
+        let portfolioNav = UINavigationController(rootViewController: portfolioVC)
         portfolioNav.tabBarItem = UITabBarItem(
             title: "Portfolio",
             image: UIImage(systemName: "briefcase"),
@@ -46,16 +43,5 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidDisconnect(_ scene: UIScene) {
         dependencies?.marketSimulator.stop()
-    }
-
-    private func makePlaceholderController(title: String, subtitle: String) -> UIViewController {
-        let vc = UIViewController()
-        vc.title = title
-        vc.view.backgroundColor = Theme.Color.surfaceGround
-        let empty = MeridianEmptyStateView()
-        empty.configure(title: title, message: subtitle)
-        vc.view.addSubview(empty)
-        empty.pinToSafeArea(of: vc.view)
-        return vc
     }
 }
