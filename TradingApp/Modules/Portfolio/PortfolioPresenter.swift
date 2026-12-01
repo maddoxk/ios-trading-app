@@ -1,0 +1,130 @@
+import Foundation
+import RxCocoa
+import RxSwift
+
+final class PortfolioPresenter: PortfolioPresenterProtocol {
+
+    weak var view: PortfolioViewProtocol?
+    private let interactor: PortfolioInteractorProtocol
+    private let router: PortfolioRouterProtocol
+
+    init(
+        interactor: PortfolioInteractorProtocol,
+        router: PortfolioRouterProtocol
+    ) {
+        self.interactor = interactor
+        self.router = router
+    }
+
+    private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
+        interactor.portfolioSnapshot.share(replay: 1, scope: .whileConnected)
+    }()
+
+    lazy var summaryDriver: Driver<PortfolioSummaryViewModel> = {
+        var equityHistory: [Double] = []
+
+        return sharedSnapshot
+            .map { snapshot in
+                let totalEquity = PortfolioMath.totalEquity(
+                    cash: snapshot.account.cash,
+                    positions: snapshot.positions,
+                    quotesBySymbol: snapshot.quotesBySymbol
+                )
+                let totalPnL = (totalEquity - snapshot.account.startingCash).rounded(scale: 2)
+                let pnlRatio = snapshot.account.startingCash > .zero
+                    ? totalPnL / snapshot.account.startingCash
+                    : .zero
+
+                if equityHistory.isEmpty {
+                    equityHistory.append(snapshot.account.startingCash.doubleValue)
+                }
+                let latestValue = totalEquity.doubleValue
+                if equityHistory.last != latestValue || equityHistory.count < 2 {
+                    equityHistory.append(latestValue)
+                }
+                if equityHistory.count > 90 {
+                    equityHistory.removeFirst(equityHistory.count - 90)
+                }
+
+                let totalText = Formatters.currency(totalEquity)
+                let pnlText = Formatters.signedDeltaAndPercent(delta: totalPnL, percentRatio: pnlRatio)
+
+                return PortfolioSummaryViewModel(
+                    totalValueDecimal: totalEquity,
+                    totalValueText: totalText,
+                    totalPnLText: pnlText,
+                    isPositive: totalPnL >= .zero,
+                    cashText: Formatters.currency(snapshot.account.cash),
+                    buyingPowerText: Formatters.currency(snapshot.account.cash),
+                    equitySeries: equityHistory,
+                    accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))"
+                )
+            }
+            .asDriver(onErrorDriveWith: .empty())
+    }()
+
+    lazy var positionsDriver: Driver<[PortfolioPositionViewModel]> = {
+        sharedSnapshot
+            .map { snapshot in
+                snapshot.positions.map { position in
+                    let quote = snapshot.quotesBySymbol[position.symbol]
+                    let currentPrice = quote?.price ?? position.avgCost
+                    let marketValue = PortfolioMath.positionMarketValue(
+                        shares: position.shares,
+                        currentPrice: currentPrice
+                    )
+                    let pnl = PortfolioMath.positionUnrealizedPnL(
+                        shares: position.shares,
+                        avgCost: position.avgCost,
+                        currentPrice: currentPrice
+                    )
+                    let pnlRatio = PortfolioMath.positionUnrealizedPnLPercent(
+                        avgCost: position.avgCost,
+                        currentPrice: currentPrice
+                    )
+
+                    let sharesText = Formatters.sharesLabel(position.shares)
+                    let avgText = Formatters.currency(position.avgCost)
+                    let valueText = Formatters.currency(marketValue)
+                    let pnlText = Formatters.signedDeltaAndPercent(delta: pnl, percentRatio: pnlRatio)
+
+                    return PortfolioPositionViewModel(
+                        symbol: position.symbol,
+                        sharesAndCostText: "\(sharesText) · Avg \(avgText)",
+                        marketValueText: valueText,
+                        pnlText: pnlText,
+                        isPositive: pnl >= .zero,
+                        accessibilityLabel: "\(position.symbol), \(sharesText), market value \(valueText), P and L \(pnlText)"
+                    )
+                }
+            }
+            .asDriver(onErrorJustReturn: [])
+    }()
+
+    lazy var ordersDriver: Driver<[PortfolioOrderViewModel]> = {
+        sharedSnapshot
+            .map { snapshot in
+                snapshot.orders.map { order in
+                    let total = PortfolioMath.estimatedOrderTotal(shares: order.shares, price: order.price)
+                    return PortfolioOrderViewModel(
+                        id: order.id,
+                        symbol: order.symbol,
+                        side: order.side,
+                        sideBadgeText: order.side == .buy ? "BUY" : "SELL",
+                        detailText: "\(Formatters.sharesLabel(order.shares)) @ \(Formatters.currency(order.price))",
+                        totalText: Formatters.currency(total),
+                        timestampText: Formatters.dateTime(order.filledAt)
+                    )
+                }
+            }
+            .asDriver(onErrorJustReturn: [])
+    }()
+
+    func didSelectPosition(symbol: String) {
+        router.showStockDetail(for: symbol)
+    }
+
+    func didTapBrowseWatchlist() {
+        router.switchToWatchlistTab()
+    }
+}
