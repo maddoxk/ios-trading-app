@@ -50,7 +50,7 @@ final class PortfolioRepositoryTests: XCTestCase {
         XCTAssertEqual(positions[0].shares, Decimal(5))
         XCTAssertEqual(positions[0].avgCost, Decimal(125))
 
-        // Sell remaining 5 AAPL @ $160 -> cash $10,280, Position deleted, 3 Orders preserved
+        // Sell remaining 5 AAPL @ $160 -> cash $10,280, Position deleted, all 4 Orders preserved
         _ = try repository.executeTrade(
             TradeRequest(symbol: "AAPL", side: .sell, shares: Decimal(5), price: Decimal(160))
         ).toBlocking().single()
@@ -60,7 +60,7 @@ final class PortfolioRepositoryTests: XCTestCase {
         orders = try repository.orders.toBlocking().first() ?? []
         XCTAssertEqual(account?.cash, Decimal(10_280))
         XCTAssertTrue(positions.isEmpty)
-        XCTAssertEqual(orders.count, 3)
+        XCTAssertEqual(orders.count, 4)
     }
 
     func testFailedTradeRollsBackWithoutMutatingAccountOrOrders() throws {

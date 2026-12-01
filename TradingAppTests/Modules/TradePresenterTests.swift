@@ -93,7 +93,9 @@ final class TradePresenterTests: XCTestCase {
 
         let vmExp = expectation(description: "View model ready")
         presenter.viewModelDriver
-            .drive(onNext: { _ in vmExp.fulfill() })
+            .asObservable()
+            .take(1)
+            .subscribe(onNext: { _ in vmExp.fulfill() })
             .disposed(by: disposeBag)
         wait(for: [vmExp], timeout: 1.0)
 
