@@ -8,7 +8,9 @@ struct AppDependencies {
 
     static func live() -> AppDependencies {
         let simulator = MarketSimulator()
-        let repository = InMemoryPortfolioRepository()
+        let inMemory = ProcessInfo.processInfo.arguments.contains("-inMemoryPersistence")
+        let persistence = PersistenceController(inMemory: inMemory)
+        let repository = PortfolioRepository(persistenceController: persistence)
         repository.seedInitialWatchlistIfNeeded(defaultSymbols: MarketUniverse.defaultWatchlistSymbols)
         return AppDependencies(
             marketSimulator: simulator,
