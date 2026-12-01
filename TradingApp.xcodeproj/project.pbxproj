@@ -12,23 +12,38 @@
 		21013AEA861C280E8088E42D /* AppDependencies.swift */ = {isa = PBXBuildFile; fileRef = 6FC4E6E42BEC80F3C412E5F6 /* AppDependencies.swift */; };
 		A2E59AD04661F832D4A7041C /* SceneDelegate.swift */ = {isa = PBXBuildFile; fileRef = 1E7A842B1BAC510F6047C71D /* SceneDelegate.swift */; };
 		C2AB46CAED8FB68595BA2FCB /* Theme.swift */ = {isa = PBXBuildFile; fileRef = BCBD10A9CE711AFE3FD6FFB0 /* Theme.swift */; };
-		8323354C6B73D14E6053D94F /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
-		C83D92BFA5776CFC76269F32 /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
-		6AC6747877A2B3ED6053D182 /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
-		538B65D39BD7D605BBD90074 /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
-		D5209378AA5F004821BD9C31 /* MeridianButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* MeridianButton.swift */; };
-		292EBC1FD43C1A13379FF431 /* MeridianCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */; };
-		389C616E246AD48F11B2973E /* MeridianEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */; };
-		9E2B2E2BBB752D9D5B7E9E1E /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
-		B3EA6F980819817EC37504AE /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
-		F03772399296B540CFE491B0 /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
-		29C988291A29A8B5E997ACF8 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
-		D58108F110C90B6499FDEBF1 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
-		0212094FBCE7721BBB048C71 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
-		8AF9389A259CB8C517C38D09 /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
-		C7FFECBF9F317753223F8B33 /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
-		264E679273633ECD2AF87DA2 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
-		2581CB9FBF605A141E7885B9 /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
+		BACFE617E53D5172CCDAB957 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
+		4E61C1150464089C31A57124 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
+		FE1125094FA3284F871493B0 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
+		C8FEC1B1B16A5163722B252B /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
+		21DD6EFA8800B9CD2E14C1A2 /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
+		8BD31A049A7D867AE2BF7F46 /* WatchlistPresenter.swift */ = {isa = PBXBuildFile; fileRef = E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */; };
+		C82239AD74D56377620F489D /* WatchlistProtocols.swift */ = {isa = PBXBuildFile; fileRef = BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */; };
+		C996AD35EE7D9FE2E031C449 /* WatchlistRouter.swift */ = {isa = PBXBuildFile; fileRef = 2099A380E4925501B80F67AC /* WatchlistRouter.swift */; };
+		4302FF5BA5FFF24DC08AF57F /* WatchlistViewController.swift */ = {isa = PBXBuildFile; fileRef = 8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */; };
+		3D0C307D9D7D10951C08BBAB /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
+		8A99D4337B7BB5FBC5E52476 /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
+		FF0E363B6083DCA9780D5F40 /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
+		B1ECDF5EF8F3F2F7BF857616 /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
+		5922C89FA4B11BBB2CFA3002 /* InMemoryPortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */; };
+		C3F669CD69CAD2CE123DBBE7 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
+		7EFE02AA1A1D58D027F18414 /* MeridianButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* MeridianButton.swift */; };
+		76ACE3A39E018A670269BDCB /* MeridianCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */; };
+		C369E0B6B30B16E21F5C76C2 /* MeridianEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */; };
+		D0F5AA05559C7C1733BFDE4D /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
+		832E8900ADE6848B171A0B54 /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
+		4E1763C4C353BF8DECDE430C /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
+		7328107502A2249C0CECB6FE /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
+		F61F4E6DEDE61DBE92831018 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
+		2EF68C3F3F2E7EB785BC6251 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
+		17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = 9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */; };
+		CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */; };
+		0791ADA71E7A8A591C96317B /* WatchlistInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */; };
+		0BB088D7E351236031EBCF3D /* WatchlistPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */; };
+		C8364657BAE0802658337B2F /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
+		C7FE81EB867FC8CE57543B68 /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
+		70248BD3F0AB9D4212F34672 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
+		3AB999491FB4FA4BC7564A28 /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
 		F2065C0932E8B09D846F679F /* TradingAppUITests.swift */ = {isa = PBXBuildFile; fileRef = 3DFB393BB08CD3FEB8CB7B4F /* TradingAppUITests.swift */; };
 		B270AE11129183DC3EAF3441 /* RxSwift */ = {isa = PBXBuildFile; productRef = 5E9481E1593B4B45CA912C89 /* RxSwift */; };
 		C23E9E14CF4DAC65A833B60C /* RxCocoa */ = {isa = PBXBuildFile; productRef = FD454B7ED5AD41622CE532F6 /* RxCocoa */; };
@@ -64,10 +79,21 @@
 		F09A9E179701FF43B4258682 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1E7A842B1BAC510F6047C71D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		BCBD10A9CE711AFE3FD6FFB0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparklineView.swift; sourceTree = "<group>"; };
+		783189CD05113E4F5B340C9E /* WatchlistCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistCell.swift; sourceTree = "<group>"; };
+		AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistAddViewController.swift; sourceTree = "<group>"; };
+		48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistBuilder.swift; sourceTree = "<group>"; };
+		C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistInteractor.swift; sourceTree = "<group>"; };
+		E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistPresenter.swift; sourceTree = "<group>"; };
+		BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistProtocols.swift; sourceTree = "<group>"; };
+		2099A380E4925501B80F67AC /* WatchlistRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistRouter.swift; sourceTree = "<group>"; };
+		8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistViewController.swift; sourceTree = "<group>"; };
 		75E6602491EC52156AAD8F5C /* CandleAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleAggregator.swift; sourceTree = "<group>"; };
 		E537BE02F56BE2DBF4851A27 /* MarketModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketModels.swift; sourceTree = "<group>"; };
 		C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketSimulator.swift; sourceTree = "<group>"; };
 		881BBCD86D52D2608EF73257 /* SeededGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededGenerator.swift; sourceTree = "<group>"; };
+		D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryPortfolioRepository.swift; sourceTree = "<group>"; };
+		E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioRepositoryProtocol.swift; sourceTree = "<group>"; };
 		9E87A4EC0A0B4381147805DF /* MeridianButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianButton.swift; sourceTree = "<group>"; };
 		1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianCalloutView.swift; sourceTree = "<group>"; };
 		B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianEmptyStateView.swift; sourceTree = "<group>"; };
@@ -77,6 +103,10 @@
 		192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+Helpers.swift"; sourceTree = "<group>"; };
 		13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		3D8262E26524AD8EBB365708 /* UIView+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Layout.swift"; sourceTree = "<group>"; };
+		9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeMarketSimulator.swift; sourceTree = "<group>"; };
+		DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakePortfolioRepository.swift; sourceTree = "<group>"; };
+		A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistInteractorTests.swift; sourceTree = "<group>"; };
+		1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistPresenterTests.swift; sourceTree = "<group>"; };
 		7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleAggregatorTests.swift; sourceTree = "<group>"; };
 		75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketSimulatorTests.swift; sourceTree = "<group>"; };
 		20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededGeneratorTests.swift; sourceTree = "<group>"; };
@@ -133,6 +163,38 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		AE6F373C5289168B08FF605F /* Cells */ = {
+			isa = PBXGroup;
+			children = (
+				3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */,
+				783189CD05113E4F5B340C9E /* WatchlistCell.swift */,
+			);
+			path = Cells;
+			sourceTree = "<group>";
+		};
+		8AC52EA182CD511658DCC6A9 /* Watchlist */ = {
+			isa = PBXGroup;
+			children = (
+				AE6F373C5289168B08FF605F /* Cells */,
+				AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */,
+				48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */,
+				C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */,
+				E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */,
+				BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */,
+				2099A380E4925501B80F67AC /* WatchlistRouter.swift */,
+				8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */,
+			);
+			path = Watchlist;
+			sourceTree = "<group>";
+		};
+		3733BA5F7915321282BB6856 /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+				8AC52EA182CD511658DCC6A9 /* Watchlist */,
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
 		14AB65DF4ACD2B29D18CEE39 /* Market */ = {
 			isa = PBXGroup;
 			children = (
@@ -144,10 +206,20 @@
 			path = Market;
 			sourceTree = "<group>";
 		};
+		D7A89D173919DF044F1CC229 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */,
+				E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
 		0074CDE093EED444780B8382 /* Services */ = {
 			isa = PBXGroup;
 			children = (
 				14AB65DF4ACD2B29D18CEE39 /* Market */,
+				D7A89D173919DF044F1CC229 /* Persistence */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -176,6 +248,24 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		50F49EA5ACD293636CD7B3DD /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */,
+				DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */,
+			);
+			path = Helpers;
+			sourceTree = "<group>";
+		};
+		51C7BD33A933F7A49811F3FD /* Modules */ = {
+			isa = PBXGroup;
+			children = (
+				A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */,
+				1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */,
+			);
+			path = Modules;
+			sourceTree = "<group>";
+		};
 		9FA8763821873FE9EA6A5E9D /* Services */ = {
 			isa = PBXGroup;
 			children = (
@@ -198,6 +288,7 @@
 			isa = PBXGroup;
 			children = (
 				C71D965E44A4303B9984E9AA /* App */,
+				3733BA5F7915321282BB6856 /* Modules */,
 				0074CDE093EED444780B8382 /* Services */,
 				47B75F5E2D15762C3C983FB0 /* Shared */,
 			);
@@ -207,6 +298,8 @@
 		72E4BBD54CE1563404BA4F6A /* TradingAppTests */ = {
 			isa = PBXGroup;
 			children = (
+				50F49EA5ACD293636CD7B3DD /* Helpers */,
+				51C7BD33A933F7A49811F3FD /* Modules */,
 				9FA8763821873FE9EA6A5E9D /* Services */,
 				70C5AEF2A9C04DAD201D76A3 /* Shared */,
 			);
@@ -389,19 +482,30 @@
 				21013AEA861C280E8088E42D /* AppDependencies.swift */,
 				A2E59AD04661F832D4A7041C /* SceneDelegate.swift */,
 				C2AB46CAED8FB68595BA2FCB /* Theme.swift */,
-				8323354C6B73D14E6053D94F /* CandleAggregator.swift */,
-				C83D92BFA5776CFC76269F32 /* MarketModels.swift */,
-				6AC6747877A2B3ED6053D182 /* MarketSimulator.swift */,
-				538B65D39BD7D605BBD90074 /* SeededGenerator.swift */,
-				D5209378AA5F004821BD9C31 /* MeridianButton.swift */,
-				292EBC1FD43C1A13379FF431 /* MeridianCalloutView.swift */,
-				389C616E246AD48F11B2973E /* MeridianEmptyStateView.swift */,
-				9E2B2E2BBB752D9D5B7E9E1E /* MeridianPanelView.swift */,
-				B3EA6F980819817EC37504AE /* MeridianSectionHeaderView.swift */,
-				F03772399296B540CFE491B0 /* MeridianTagView.swift */,
-				29C988291A29A8B5E997ACF8 /* Decimal+Helpers.swift */,
-				D58108F110C90B6499FDEBF1 /* Formatters.swift */,
-				0212094FBCE7721BBB048C71 /* UIView+Layout.swift */,
+				BACFE617E53D5172CCDAB957 /* SparklineView.swift */,
+				4E61C1150464089C31A57124 /* WatchlistCell.swift */,
+				FE1125094FA3284F871493B0 /* WatchlistAddViewController.swift */,
+				C8FEC1B1B16A5163722B252B /* WatchlistBuilder.swift */,
+				21DD6EFA8800B9CD2E14C1A2 /* WatchlistInteractor.swift */,
+				8BD31A049A7D867AE2BF7F46 /* WatchlistPresenter.swift */,
+				C82239AD74D56377620F489D /* WatchlistProtocols.swift */,
+				C996AD35EE7D9FE2E031C449 /* WatchlistRouter.swift */,
+				4302FF5BA5FFF24DC08AF57F /* WatchlistViewController.swift */,
+				3D0C307D9D7D10951C08BBAB /* CandleAggregator.swift */,
+				8A99D4337B7BB5FBC5E52476 /* MarketModels.swift */,
+				FF0E363B6083DCA9780D5F40 /* MarketSimulator.swift */,
+				B1ECDF5EF8F3F2F7BF857616 /* SeededGenerator.swift */,
+				5922C89FA4B11BBB2CFA3002 /* InMemoryPortfolioRepository.swift */,
+				C3F669CD69CAD2CE123DBBE7 /* PortfolioRepositoryProtocol.swift */,
+				7EFE02AA1A1D58D027F18414 /* MeridianButton.swift */,
+				76ACE3A39E018A670269BDCB /* MeridianCalloutView.swift */,
+				C369E0B6B30B16E21F5C76C2 /* MeridianEmptyStateView.swift */,
+				D0F5AA05559C7C1733BFDE4D /* MeridianPanelView.swift */,
+				832E8900ADE6848B171A0B54 /* MeridianSectionHeaderView.swift */,
+				4E1763C4C353BF8DECDE430C /* MeridianTagView.swift */,
+				7328107502A2249C0CECB6FE /* Decimal+Helpers.swift */,
+				F61F4E6DEDE61DBE92831018 /* Formatters.swift */,
+				2EF68C3F3F2E7EB785BC6251 /* UIView+Layout.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -409,10 +513,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8AF9389A259CB8C517C38D09 /* CandleAggregatorTests.swift */,
-				C7FFECBF9F317753223F8B33 /* MarketSimulatorTests.swift */,
-				264E679273633ECD2AF87DA2 /* SeededGeneratorTests.swift */,
-				2581CB9FBF605A141E7885B9 /* FormattersAndDecimalTests.swift */,
+				17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */,
+				CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */,
+				0791ADA71E7A8A591C96317B /* WatchlistInteractorTests.swift */,
+				0BB088D7E351236031EBCF3D /* WatchlistPresenterTests.swift */,
+				C8364657BAE0802658337B2F /* CandleAggregatorTests.swift */,
+				C7FE81EB867FC8CE57543B68 /* MarketSimulatorTests.swift */,
+				70248BD3F0AB9D4212F34672 /* SeededGeneratorTests.swift */,
+				3AB999491FB4FA4BC7564A28 /* FormattersAndDecimalTests.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
