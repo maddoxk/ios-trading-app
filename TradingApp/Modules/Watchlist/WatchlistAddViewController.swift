@@ -118,6 +118,7 @@ extension WatchlistAddViewController: UITableViewDataSource, UITableViewDelegate
         tableView.deselectRow(at: indexPath, animated: true)
         let item = items[indexPath.row]
         guard !item.isInWatchlist else { return }
+        TactileFeedback.notify(.success)
         presenter.didAddTicker(symbol: item.symbol)
     }
 }

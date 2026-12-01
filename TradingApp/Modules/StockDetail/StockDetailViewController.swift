@@ -265,11 +265,18 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
             })
             .disposed(by: disposeBag)
 
+        rangeControl.rx.controlEvent(.touchDown)
+            .subscribe(onNext: {
+                TactileFeedback.prepareSelection()
+            })
+            .disposed(by: disposeBag)
+
         rangeControl.rx.selectedSegmentIndex
             .skip(1)
             .subscribe(onNext: { [weak self] index in
                 let ranges = ChartRange.allCases
                 guard ranges.indices.contains(index) else { return }
+                TactileFeedback.selection()
                 self?.presenter.selectRange(ranges[index])
             })
             .disposed(by: disposeBag)

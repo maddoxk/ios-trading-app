@@ -64,9 +64,11 @@
 		DE0D53EBAE1266D31BCAFB69 /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
 		82868B8796375B5FAA43EFFF /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
 		2D34316F45949716624DC228 /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
-		2116932DF9AAAE42D0A74F64 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
-		E69954368BF57D00D6759227 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
-		F6E9958D08467C3490050ADA /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
+		8BFAF2F1AB7EB01EC312C876 /* TactileFeedback.swift */ = {isa = PBXBuildFile; fileRef = 4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */; };
+		9715592B3FB79AC8210567AB /* TactilePhysics.swift */ = {isa = PBXBuildFile; fileRef = F5AC621B88F44B95445600BD /* TactilePhysics.swift */; };
+		63EF302CB3975CCA17670333 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
+		E7E81A761FDBA81A29998704 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
+		C17713A3F75818710E7E7C03 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
 		17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = 9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */; };
 		CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */; };
 		11AE63F9465367CF27D37DC1 /* PortfolioInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = ACDDDEB9DE817EA73E4C217C /* PortfolioInteractorTests.swift */; };
@@ -83,6 +85,7 @@
 		9DE55E046B54E5A546B6C4A1 /* PortfolioRepositoryTests.swift */ = {isa = PBXBuildFile; fileRef = 8BC3483B806842654413DA61 /* PortfolioRepositoryTests.swift */; };
 		00D6FE2F90B853F3A8DC5944 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
 		FA0875C799272C610D4BD62A /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
+		DC146DE9C4AECF7E77045273 /* TactilePhysicsAndFeedbackTests.swift */ = {isa = PBXBuildFile; fileRef = BAE8F6F9047D3AA05BFCBE34 /* TactilePhysicsAndFeedbackTests.swift */; };
 		F2065C0932E8B09D846F679F /* TradingAppUITests.swift */ = {isa = PBXBuildFile; fileRef = 3DFB393BB08CD3FEB8CB7B4F /* TradingAppUITests.swift */; };
 		B270AE11129183DC3EAF3441 /* RxSwift */ = {isa = PBXBuildFile; productRef = 5E9481E1593B4B45CA912C89 /* RxSwift */; };
 		C23E9E14CF4DAC65A833B60C /* RxCocoa */ = {isa = PBXBuildFile; productRef = FD454B7ED5AD41622CE532F6 /* RxCocoa */; };
@@ -170,6 +173,8 @@
 		682AB2198870673287AEA102 /* MeridianPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianPanelView.swift; sourceTree = "<group>"; };
 		DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianSectionHeaderView.swift; sourceTree = "<group>"; };
 		7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianTagView.swift; sourceTree = "<group>"; };
+		4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactileFeedback.swift; sourceTree = "<group>"; };
+		F5AC621B88F44B95445600BD /* TactilePhysics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactilePhysics.swift; sourceTree = "<group>"; };
 		192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+Helpers.swift"; sourceTree = "<group>"; };
 		13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		3D8262E26524AD8EBB365708 /* UIView+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Layout.swift"; sourceTree = "<group>"; };
@@ -189,6 +194,7 @@
 		8BC3483B806842654413DA61 /* PortfolioRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioRepositoryTests.swift; sourceTree = "<group>"; };
 		20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededGeneratorTests.swift; sourceTree = "<group>"; };
 		8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattersAndDecimalTests.swift; sourceTree = "<group>"; };
+		BAE8F6F9047D3AA05BFCBE34 /* TactilePhysicsAndFeedbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactilePhysicsAndFeedbackTests.swift; sourceTree = "<group>"; };
 		3DFB393BB08CD3FEB8CB7B4F /* TradingAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingAppUITests.swift; sourceTree = "<group>"; };
 		48B91DA9B88B897B82935C38 /* TradingApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TradingApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F448B9D9AC8D86843A304BD5 /* TradingAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TradingAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -378,10 +384,20 @@
 			path = MeridianComponents;
 			sourceTree = "<group>";
 		};
+		75B776C5217C569553B0D910 /* Tactile */ = {
+			isa = PBXGroup;
+			children = (
+				4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */,
+				F5AC621B88F44B95445600BD /* TactilePhysics.swift */,
+			);
+			path = Tactile;
+			sourceTree = "<group>";
+		};
 		47B75F5E2D15762C3C983FB0 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
 				12B515A858852E2DF68453E5 /* MeridianComponents */,
+				75B776C5217C569553B0D910 /* Tactile */,
 				192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */,
 				13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */,
 				3D8262E26524AD8EBB365708 /* UIView+Layout.swift */,
@@ -429,6 +445,7 @@
 			isa = PBXGroup;
 			children = (
 				8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */,
+				BAE8F6F9047D3AA05BFCBE34 /* TactilePhysicsAndFeedbackTests.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -683,9 +700,11 @@
 				DE0D53EBAE1266D31BCAFB69 /* MeridianPanelView.swift */,
 				82868B8796375B5FAA43EFFF /* MeridianSectionHeaderView.swift */,
 				2D34316F45949716624DC228 /* MeridianTagView.swift */,
-				2116932DF9AAAE42D0A74F64 /* Decimal+Helpers.swift */,
-				E69954368BF57D00D6759227 /* Formatters.swift */,
-				F6E9958D08467C3490050ADA /* UIView+Layout.swift */,
+				8BFAF2F1AB7EB01EC312C876 /* TactileFeedback.swift */,
+				9715592B3FB79AC8210567AB /* TactilePhysics.swift */,
+				63EF302CB3975CCA17670333 /* Decimal+Helpers.swift */,
+				E7E81A761FDBA81A29998704 /* Formatters.swift */,
+				C17713A3F75818710E7E7C03 /* UIView+Layout.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -709,6 +728,7 @@
 				9DE55E046B54E5A546B6C4A1 /* PortfolioRepositoryTests.swift */,
 				00D6FE2F90B853F3A8DC5944 /* SeededGeneratorTests.swift */,
 				FA0875C799272C610D4BD62A /* FormattersAndDecimalTests.swift */,
+				DC146DE9C4AECF7E77045273 /* TactilePhysicsAndFeedbackTests.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -27,7 +27,9 @@ final class HoldConfirmButton: UIView {
     private let holdDuration: CFTimeInterval = 0.55
     private var didFireConfirmation = false
 
-    private let feedback = UINotificationFeedbackGenerator()
+    private let stepHaptic = TactileStepHaptic(minimumInterval: 0.09) {
+        TactileFeedback.impact(.light, intensity: 0.55)
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -155,7 +157,11 @@ final class HoldConfirmButton: UIView {
 
     private func startHold() {
         didFireConfirmation = false
-        feedback.prepare()
+        stepHaptic.reset()
+        TactileFeedback.prepareNotification()
+        TactileFeedback.prepareImpact(.light)
+        TactileFeedback.impact(.light, intensity: 0.7)
+        animateTactilePress(isPressed: true, pressedScale: 0.975, pressedAlpha: 0.96)
         holdStartTime = CACurrentMediaTime()
         displayLink?.invalidate()
         let link = CADisplayLink(target: self, selector: #selector(tickHold))
@@ -167,6 +173,12 @@ final class HoldConfirmButton: UIView {
         let elapsed = CACurrentMediaTime() - holdStartTime
         let progress = min(max(CGFloat(elapsed / holdDuration), 0), 1)
         applyProgress(progress)
+
+        let quartile = Int(progress * 4)
+        if quartile >= 1 && quartile <= 3 {
+            stepHaptic.stepChanged(to: quartile)
+        }
+
         if progress >= 1.0 {
             completeHold()
         }
@@ -178,7 +190,8 @@ final class HoldConfirmButton: UIView {
         displayLink?.invalidate()
         displayLink = nil
         applyProgress(1.0)
-        feedback.notificationOccurred(.success)
+        animateTactilePress(isPressed: false)
+        TactileFeedback.notify(.success)
         onConfirmed?()
     }
 
@@ -186,9 +199,11 @@ final class HoldConfirmButton: UIView {
         displayLink?.invalidate()
         displayLink = nil
         didFireConfirmation = false
-        UIView.animate(withDuration: 0.15) {
+        stepHaptic.reset()
+        animateTactilePress(isPressed: false)
+        TactilePhysics.spring(duration: 0.30, dampingRatio: 0.82, animations: {
             self.applyProgress(0)
-        }
+        })
     }
 
     private func applyProgress(_ progress: CGFloat) {

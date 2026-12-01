@@ -313,6 +313,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
 extension PortfolioViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard case .position(let symbol) = dataSource.itemIdentifier(for: indexPath) else { return }
+        TactileFeedback.selection()
         presenter.didSelectPosition(symbol: symbol)
     }
 }

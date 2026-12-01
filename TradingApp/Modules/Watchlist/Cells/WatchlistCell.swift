@@ -27,6 +27,16 @@ final class WatchlistCell: UITableViewCell {
         super.prepareForReuse()
         priceBadgeView.layer.removeAnimation(forKey: "priceFlash")
         priceBadgeView.backgroundColor = .clear
+        contentView.transform = .identity
+        contentView.alpha = 1.0
+    }
+
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        if highlighted {
+            TactileFeedback.prepareSelection()
+        }
+        contentView.animateTactilePress(isPressed: highlighted, pressedScale: 0.98, pressedAlpha: 0.94)
     }
 
     private func setup() {
