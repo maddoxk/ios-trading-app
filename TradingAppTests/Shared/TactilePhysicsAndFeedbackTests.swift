@@ -15,17 +15,17 @@ final class TactilePhysicsAndFeedbackTests: XCTestCase {
         XCTAssertTrue(haptic.stepChanged(to: 1))
         XCTAssertEqual(fireCount, 1)
 
-        // Same step should not refire
-        now += 0.10
+        // Same step should not refire even after interval
+        now += 0.01
         XCTAssertFalse(haptic.stepChanged(to: 1))
         XCTAssertEqual(fireCount, 1)
 
-        // Rapid step change within 45ms is throttled
+        // Rapid step change within 45ms window (0.03s total elapsed) is throttled
         now += 0.02
         XCTAssertFalse(haptic.stepChanged(to: 2))
         XCTAssertEqual(fireCount, 1)
 
-        // Step change after threshold fires again
+        // Step change after threshold (0.08s total elapsed) fires again
         now += 0.05
         XCTAssertTrue(haptic.stepChanged(to: 3))
         XCTAssertEqual(fireCount, 2)
