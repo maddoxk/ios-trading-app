@@ -73,6 +73,9 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
         tableView.tableFooterView = UIView()
         tableView.register(WatchlistCell.self, forCellReuseIdentifier: WatchlistCell.reuseIdentifier)
         tableView.delegate = self
+        tableView.dragInteractionEnabled = true
+        tableView.dragDelegate = self
+        tableView.dropDelegate = self
 
         refreshControl.tintColor = Theme.Color.accent
         refreshControl.attributedTitle = NSAttributedString(
@@ -157,6 +160,59 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
                 cell.configure(with: vm, animateFlash: true)
             }
         }
+    }
+}
+
+extension WatchlistViewController: UITableViewDragDelegate, UITableViewDropDelegate {
+
+    func tableView(
+        _ tableView: UITableView,
+        itemsForBeginning session: UIDragSession,
+        at indexPath: IndexPath
+    ) -> [UIDragItem] {
+        guard let symbol = dataSource.itemIdentifier(for: indexPath) else { return [] }
+        TactileFeedback.impact(.light)
+        let provider = NSItemProvider(object: symbol as NSString)
+        let item = UIDragItem(itemProvider: provider)
+        item.localObject = symbol
+        return [item]
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        dropSessionDidUpdate session: UIDropSession,
+        withDestinationIndexPath destinationIndexPath: IndexPath?
+    ) -> UITableViewDropProposal {
+        guard tableView.hasActiveDrag else {
+            return UITableViewDropProposal(operation: .forbidden)
+        }
+        return UITableViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
+    }
+
+    func tableView(_ tableView: UITableView, performDropWith coordinator: UITableViewDropCoordinator) {
+        guard let destinationIndexPath = coordinator.destinationIndexPath,
+              let dragItem = coordinator.items.first,
+              let sourceIndexPath = dragItem.sourceIndexPath,
+              let movedSymbol = dataSource.itemIdentifier(for: sourceIndexPath) else {
+            return
+        }
+
+        var snapshot = dataSource.snapshot()
+        var items = snapshot.itemIdentifiers
+        guard sourceIndexPath.row < items.count, destinationIndexPath.row <= items.count else { return }
+
+        items.remove(at: sourceIndexPath.row)
+        let targetIndex = min(destinationIndexPath.row, items.count)
+        items.insert(movedSymbol, at: targetIndex)
+
+        snapshot.deleteAllItems()
+        snapshot.appendSections([0])
+        snapshot.appendItems(items, toSection: 0)
+        dataSource.apply(snapshot, animatingDifferences: true)
+
+        TactileFeedback.selection()
+        presenter.didReorderTickers(symbols: items)
+        coordinator.drop(dragItem.dragItem, toRowAt: IndexPath(row: targetIndex, section: 0))
     }
 }
 

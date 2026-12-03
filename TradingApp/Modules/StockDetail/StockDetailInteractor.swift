@@ -33,8 +33,19 @@ final class StockDetailInteractor: StockDetailInteractorProtocol {
         .distinctUntilChanged()
     }
 
+    var alerts: Observable<[PriceAlertRecord]> {
+        repository.priceAlerts.map { [symbol] alerts in
+            alerts.filter { $0.symbol == symbol && $0.isActive }
+        }
+        .distinctUntilChanged()
+    }
+
     func candles(for range: ChartRange) -> Observable<[Candle]> {
         guard let ticker else { return .just([]) }
         return marketSimulator.candles(for: ticker, range: range)
+    }
+
+    func deleteAlert(id: UUID) {
+        repository.deletePriceAlert(id: id)
     }
 }

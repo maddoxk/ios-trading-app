@@ -19,4 +19,20 @@ final class StockDetailRouter: StockDetailRouterProtocol {
         }
         viewController?.present(nav, animated: true)
     }
+
+    func presentPriceAlertSheet(symbol: String) {
+        let alertVC = PriceAlertSheetViewController(
+            symbol: symbol,
+            marketSimulator: dependencies.marketSimulator,
+            repository: dependencies.portfolioRepository,
+            notificationDeliverer: dependencies.notificationDeliverer
+        )
+        let nav = UINavigationController(rootViewController: alertVC)
+        if let sheet = nav.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.selectedDetentIdentifier = .medium
+            sheet.prefersGrabberVisible = true
+        }
+        viewController?.present(nav, animated: true)
+    }
 }

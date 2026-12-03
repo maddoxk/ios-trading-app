@@ -5,6 +5,9 @@ import Foundation
 struct AppDependencies {
     let marketSimulator: MarketSimulatorProtocol
     let portfolioRepository: PortfolioRepositoryProtocol
+    let limitOrderMatcher: LimitOrderMatcherProtocol
+    let priceAlertMonitor: PriceAlertMonitorProtocol
+    let notificationDeliverer: AlertNotificationDelivering
 
     static func live() -> AppDependencies {
         let simulator = MarketSimulator()
@@ -12,9 +15,25 @@ struct AppDependencies {
         let persistence = PersistenceController(inMemory: inMemory)
         let repository = PortfolioRepository(persistenceController: persistence)
         repository.seedInitialWatchlistIfNeeded(defaultSymbols: MarketUniverse.defaultWatchlistSymbols)
+
+        let notificationDeliverer = UserNotificationDeliverer()
+        let limitOrderMatcher = LimitOrderMatcherService(
+            marketSimulator: simulator,
+            repository: repository,
+            notificationDeliverer: notificationDeliverer
+        )
+        let priceAlertMonitor = PriceAlertMonitorService(
+            marketSimulator: simulator,
+            repository: repository,
+            notificationDeliverer: notificationDeliverer
+        )
+
         return AppDependencies(
             marketSimulator: simulator,
-            portfolioRepository: repository
+            portfolioRepository: repository,
+            limitOrderMatcher: limitOrderMatcher,
+            priceAlertMonitor: priceAlertMonitor,
+            notificationDeliverer: notificationDeliverer
         )
     }
 }

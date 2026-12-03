@@ -29,13 +29,16 @@ protocol StockDetailInteractorProtocol: AnyObject {
     var ticker: Ticker? { get }
     var quote: Observable<Quote> { get }
     var position: Observable<PositionRecord?> { get }
+    var alerts: Observable<[PriceAlertRecord]> { get }
     func candles(for range: ChartRange) -> Observable<[Candle]>
+    func deleteAlert(id: UUID)
 }
 
 protocol StockDetailPresenterProtocol: AnyObject {
     var headerDriver: Driver<StockDetailHeaderViewModel> { get }
     var candlesDriver: Driver<[Candle]> { get }
     var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> { get }
+    var activeAlertsDriver: Driver<[PriceAlertRecord]> { get }
     var canSellDriver: Driver<Bool> { get }
     var sellHintDriver: Driver<String?> { get }
 
@@ -43,8 +46,11 @@ protocol StockDetailPresenterProtocol: AnyObject {
     func scrub(candle: Candle?)
     func didTapBuy()
     func didTapSell()
+    func didTapAlertButton()
+    func deleteAlert(id: UUID)
 }
 
 protocol StockDetailRouterProtocol: AnyObject {
     func presentTradeSheet(symbol: String, side: TradeSide)
+    func presentPriceAlertSheet(symbol: String)
 }

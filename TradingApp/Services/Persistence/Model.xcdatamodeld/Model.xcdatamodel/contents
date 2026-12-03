@@ -5,6 +5,25 @@
         <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="startingCash" attributeType="Decimal" defaultValueString="10000"/>
     </entity>
+    <entity name="LimitOrder" representedClassName="LimitOrderEntity" syncable="YES">
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="filledAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="limitPrice" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="shares" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="side" attributeType="String"/>
+        <attribute name="status" attributeType="String"/>
+        <attribute name="symbol" attributeType="String"/>
+    </entity>
+    <entity name="PriceAlert" representedClassName="PriceAlertEntity" syncable="YES">
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="direction" attributeType="String"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isActive" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="symbol" attributeType="String"/>
+        <attribute name="targetPrice" attributeType="Decimal" defaultValueString="0"/>
+        <attribute name="triggeredAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
     <entity name="Order" representedClassName="OrderEntity" syncable="YES">
         <attribute name="filledAt" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>

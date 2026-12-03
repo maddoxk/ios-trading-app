@@ -2,25 +2,30 @@ import Foundation
 import RxRelay
 import RxSwift
 
-/// Lightweight in-memory repository used before Core Data persistence is wired in Milestone 4,
-/// and useful for previews or isolated flows.
+/// Lightweight in-memory repository used in previews or isolated flows.
 final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
 
     private let watchlistRelay: BehaviorRelay<[WatchlistEntry]>
     private let positionsRelay: BehaviorRelay<[PositionRecord]>
     private let ordersRelay: BehaviorRelay<[OrderRecord]>
+    private let limitOrdersRelay: BehaviorRelay<[LimitOrderRecord]>
+    private let priceAlertsRelay: BehaviorRelay<[PriceAlertRecord]>
     private let accountRelay: BehaviorRelay<AccountSummary>
     private var didSeedWatchlist = false
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
     var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
     var orders: Observable<[OrderRecord]> { ordersRelay.asObservable() }
+    var limitOrders: Observable<[LimitOrderRecord]> { limitOrdersRelay.asObservable() }
+    var priceAlerts: Observable<[PriceAlertRecord]> { priceAlertsRelay.asObservable() }
     var account: Observable<AccountSummary> { accountRelay.asObservable() }
 
     init(startingCash: Decimal = Decimal(10_000)) {
         self.watchlistRelay = BehaviorRelay(value: [])
         self.positionsRelay = BehaviorRelay(value: [])
         self.ordersRelay = BehaviorRelay(value: [])
+        self.limitOrdersRelay = BehaviorRelay(value: [])
+        self.priceAlertsRelay = BehaviorRelay(value: [])
         self.accountRelay = BehaviorRelay(value: AccountSummary(
             cash: startingCash,
             startingCash: startingCash,
@@ -52,7 +57,35 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
         watchlistRelay.accept(current)
     }
 
-    func executeTrade(_ request: TradeRequest) -> Single<OrderRecord> {
-        .error(TradeError.persistenceFailed("Core Data persistence pending"))
+    func reorderWatchlist(symbols: [String]) {
+        let map = Dictionary(uniqueKeysWithValues: watchlistRelay.value.map { ($0.symbol, $0) })
+        let reordered = symbols.enumerated().compactMap { index, sym -> WatchlistEntry? in
+            guard let old = map[sym] else { return nil }
+            return WatchlistEntry(symbol: old.symbol, sortIndex: Int16(index), addedAt: old.addedAt)
+        }
+        watchlistRelay.accept(reordered)
     }
+
+    func executeTrade(_ request: TradeRequest) -> Single<OrderRecord> {
+        .error(TradeError.persistenceFailed("In-memory stub"))
+    }
+
+    func placeLimitOrder(_ request: LimitOrderRequest) -> Single<LimitOrderRecord> {
+        .error(TradeError.persistenceFailed("In-memory stub"))
+    }
+
+    func cancelLimitOrder(id: UUID) -> Single<Void> {
+        .just(())
+    }
+
+    func fillLimitOrder(id: UUID, fillPrice: Decimal) -> Single<OrderRecord> {
+        .error(TradeError.persistenceFailed("In-memory stub"))
+    }
+
+    func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord> {
+        .error(TradeError.persistenceFailed("In-memory stub"))
+    }
+
+    func deletePriceAlert(id: UUID) {}
+    func markPriceAlertTriggered(id: UUID, triggeredAt: Date) {}
 }

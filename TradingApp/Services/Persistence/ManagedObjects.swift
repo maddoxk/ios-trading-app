@@ -64,3 +64,51 @@ final class AccountEntity: NSManagedObject {
         )
     }
 }
+
+@objc(LimitOrderEntity)
+final class LimitOrderEntity: NSManagedObject {
+    @NSManaged var id: UUID
+    @NSManaged var symbol: String
+    @NSManaged var side: String
+    @NSManaged var shares: NSDecimalNumber
+    @NSManaged var limitPrice: NSDecimalNumber
+    @NSManaged var status: String
+    @NSManaged var createdAt: Date
+    @NSManaged var filledAt: Date?
+
+    func toRecord() -> LimitOrderRecord {
+        LimitOrderRecord(
+            id: id,
+            symbol: symbol,
+            side: TradeSide(rawValue: side) ?? .buy,
+            shares: shares.decimalValue,
+            limitPrice: limitPrice.decimalValue,
+            status: LimitOrderStatus(rawValue: status) ?? .pending,
+            createdAt: createdAt,
+            filledAt: filledAt
+        )
+    }
+}
+
+@objc(PriceAlertEntity)
+final class PriceAlertEntity: NSManagedObject {
+    @NSManaged var id: UUID
+    @NSManaged var symbol: String
+    @NSManaged var targetPrice: NSDecimalNumber
+    @NSManaged var direction: String
+    @NSManaged var isActive: Bool
+    @NSManaged var createdAt: Date
+    @NSManaged var triggeredAt: Date?
+
+    func toRecord() -> PriceAlertRecord {
+        PriceAlertRecord(
+            id: id,
+            symbol: symbol,
+            targetPrice: targetPrice.decimalValue,
+            direction: AlertDirection(rawValue: direction) ?? .above,
+            isActive: isActive,
+            createdAt: createdAt,
+            triggeredAt: triggeredAt
+        )
+    }
+}

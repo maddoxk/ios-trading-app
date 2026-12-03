@@ -11,6 +11,7 @@ private final class FakeWatchlistInteractor: WatchlistInteractorProtocol {
 
     var addedSymbols: [String] = []
     var removedSymbols: [String] = []
+    var reorderedSymbols: [[String]] = []
     var resetCount = 0
 
     var watchlistQuotes: Observable<[WatchlistQuoteItem]> { quotesSubject.asObservable() }
@@ -18,6 +19,7 @@ private final class FakeWatchlistInteractor: WatchlistInteractorProtocol {
 
     func addTicker(symbol: String) { addedSymbols.append(symbol) }
     func removeTicker(symbol: String) { removedSymbols.append(symbol) }
+    func reorderTickers(symbols: [String]) { reorderedSymbols.append(symbols) }
     func resetDay() { resetCount += 1 }
 }
 

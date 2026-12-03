@@ -36,4 +36,9 @@ final class TradeInteractor: TradeInteractorProtocol {
         let request = TradeRequest(symbol: symbol, side: side, shares: shares, price: price)
         return repository.executeTrade(request)
     }
+
+    func submitLimitOrder(side: TradeSide, shares: Decimal, limitPrice: Decimal) -> Single<LimitOrderRecord> {
+        let request = LimitOrderRequest(symbol: symbol, side: side, shares: shares, limitPrice: limitPrice)
+        return repository.placeLimitOrder(request)
+    }
 }

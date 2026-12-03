@@ -110,5 +110,44 @@ final class PortfolioRepositoryTests: XCTestCase {
 
         list = try repository.watchlist.toBlocking().first() ?? []
         XCTAssertEqual(list.map(\.symbol), ["AAPL", "NVDA"])
+
+        repository.reorderWatchlist(symbols: ["NVDA", "AAPL"])
+        let reorderExp = expectation(description: "Watchlist reordered")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { reorderExp.fulfill() }
+        wait(for: [reorderExp], timeout: 1.0)
+
+        list = try repository.watchlist.toBlocking().first() ?? []
+        XCTAssertEqual(list.map(\.symbol), ["NVDA", "AAPL"])
+    }
+
+    func testLimitOrderAndPriceAlertCoreDataLifecycle() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+
+        let placed = try repository.placeLimitOrder(
+            LimitOrderRequest(symbol: "AAPL", side: .buy, shares: Decimal(2), limitPrice: Decimal(180))
+        ).toBlocking().single()
+        XCTAssertEqual(placed.status, .pending)
+
+        let filled = try repository.fillLimitOrder(id: placed.id, fillPrice: Decimal(175)).toBlocking().single()
+        XCTAssertEqual(filled.price, Decimal(175))
+
+        let account = try repository.account.toBlocking().first()
+        XCTAssertEqual(account?.cash, Decimal(9_650))
+
+        let alert = try repository.createPriceAlert(
+            symbol: "AAPL",
+            targetPrice: Decimal(200),
+            direction: .above
+        ).toBlocking().single()
+        XCTAssertTrue(alert.isActive)
+
+        repository.markPriceAlertTriggered(id: alert.id, triggeredAt: Date())
+        let triggerWait = expectation(description: "Alert triggered saved")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { triggerWait.fulfill() }
+        wait(for: [triggerWait], timeout: 1.0)
+
+        let alerts = try repository.priceAlerts.toBlocking().first() ?? []
+        XCTAssertEqual(alerts.first?.isActive, false)
     }
 }

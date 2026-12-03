@@ -101,6 +101,10 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
             .asDriver(onErrorJustReturn: nil)
     }()
 
+    lazy var activeAlertsDriver: Driver<[PriceAlertRecord]> = {
+        interactor.alerts.asDriver(onErrorJustReturn: [])
+    }()
+
     lazy var canSellDriver: Driver<Bool> = {
         interactor.position
             .map { ($0?.shares ?? .zero) > .zero }
@@ -129,5 +133,13 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     func didTapSell() {
         router.presentTradeSheet(symbol: symbol, side: .sell)
+    }
+
+    func didTapAlertButton() {
+        router.presentPriceAlertSheet(symbol: symbol)
+    }
+
+    func deleteAlert(id: UUID) {
+        interactor.deleteAlert(id: id)
     }
 }
