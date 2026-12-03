@@ -13,8 +13,15 @@ final class StockDetailRouter: StockDetailRouterProtocol {
         let tradeVC = TradeBuilder.build(symbol: symbol, side: side, dependencies: dependencies)
         let nav = UINavigationController(rootViewController: tradeVC)
         if let sheet = nav.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
-            sheet.selectedDetentIdentifier = .medium
+            // The order form (header, picker, summary, keypad, confirm) needs ~560pt;
+            // a .medium() detent clips it, so open at a detent sized for the form.
+            let tradeForm = UISheetPresentationController.Detent.custom(
+                identifier: .init("tradeForm")
+            ) { context in
+                min(560, context.maximumDetentValue)
+            }
+            sheet.detents = [tradeForm, .large()]
+            sheet.selectedDetentIdentifier = tradeForm.identifier
             sheet.prefersGrabberVisible = true
         }
         viewController?.present(nav, animated: true)
