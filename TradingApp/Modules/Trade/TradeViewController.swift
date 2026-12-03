@@ -63,15 +63,38 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         closeItem.accessibilityIdentifier = "trade_cancel_button"
         navigationItem.leftBarButtonItem = closeItem
 
-        view.addSubview(orderFormContainer)
-        orderFormContainer.pinToSafeArea(
-            of: view,
-            insets: UIEdgeInsets(top: Theme.Space.s1, left: Theme.Space.s4, bottom: Theme.Space.s2, right: Theme.Space.s4)
-        )
+        // The form is taller than a medium sheet detent (and grows with Dynamic Type),
+        // so host it in a scroll view instead of letting Auto Layout crush the header.
+        let formScrollView = UIScrollView()
+        formScrollView.alwaysBounceVertical = false
+        formScrollView.showsVerticalScrollIndicator = false
+        formScrollView.keyboardDismissMode = .interactive
+        view.addSubview(formScrollView)
+        formScrollView.pinToSafeArea(of: view)
+
+        formScrollView.addSubview(orderFormContainer)
+        let formInsets = UIEdgeInsets(top: Theme.Space.s1, left: Theme.Space.s4, bottom: Theme.Space.s2, right: Theme.Space.s4)
+        orderFormContainer.pinEdges(to: formScrollView.contentLayoutGuide, insets: formInsets)
+        NSLayoutConstraint.activate([
+            orderFormContainer.widthAnchor.constraint(
+                equalTo: formScrollView.frameLayoutGuide.widthAnchor,
+                constant: -(formInsets.left + formInsets.right)
+            ),
+            // Fill the visible area when there is room; scroll when there is not.
+            orderFormContainer.heightAnchor.constraint(
+                greaterThanOrEqualTo: formScrollView.frameLayoutGuide.heightAnchor,
+                constant: -(formInsets.top + formInsets.bottom)
+            )
+        ])
 
         headerLabel.font = Theme.Font.heading
         headerLabel.textColor = Theme.Color.textPrimary
         headerLabel.adjustsFontForContentSizeCategory = true
+        headerLabel.lineBreakMode = .byTruncatingTail
+        headerLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        headerLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        orderTypeTag.setContentHuggingPriority(.required, for: .horizontal)
+        orderTypeTag.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let topRow = UIStackView(arrangedSubviews: [headerLabel, orderTypeTag])
         topRow.axis = .horizontal
