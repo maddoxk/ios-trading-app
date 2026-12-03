@@ -10,8 +10,17 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     private let orderFormContainer = UIView()
     private let headerLabel = UILabel()
     private let orderTypeTag = MeridianTagView()
+    private let orderTypeControl = UISegmentedControl(items: OrderType.allCases.map(\.rawValue))
     private let priceLabel = UILabel()
+
+    private let qtyRowButton = UIControl()
+    private let qtyCaption = UILabel()
     private let quantityLabel = UILabel()
+
+    private let limitPriceRowButton = UIControl()
+    private let limitCaption = UILabel()
+    private let limitPriceValueLabel = UILabel()
+
     private let estimatedTotalLabel = UILabel()
     private let balanceLabel = UILabel()
     private let errorCallout = MeridianCalloutView()
@@ -54,44 +63,73 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         closeItem.accessibilityIdentifier = "trade_cancel_button"
         navigationItem.leftBarButtonItem = closeItem
 
-        // Order entry container
         view.addSubview(orderFormContainer)
         orderFormContainer.pinToSafeArea(
             of: view,
-            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s4, bottom: Theme.Space.s3, right: Theme.Space.s4)
+            insets: UIEdgeInsets(top: Theme.Space.s1, left: Theme.Space.s4, bottom: Theme.Space.s2, right: Theme.Space.s4)
         )
 
         headerLabel.font = Theme.Font.heading
         headerLabel.textColor = Theme.Color.textPrimary
         headerLabel.adjustsFontForContentSizeCategory = true
 
-        priceLabel.font = Theme.Font.data
-        priceLabel.textColor = Theme.Color.textSecondary
-        priceLabel.adjustsFontForContentSizeCategory = true
-        priceLabel.textAlignment = .right
-
         let topRow = UIStackView(arrangedSubviews: [headerLabel, orderTypeTag])
         topRow.axis = .horizontal
         topRow.alignment = .center
         topRow.spacing = Theme.Space.s2
 
+        orderTypeControl.selectedSegmentIndex = 0
+        orderTypeControl.backgroundColor = Theme.Color.surfaceRaised
+        orderTypeControl.selectedSegmentTintColor = Theme.Color.actionPrimary
+        orderTypeControl.setTitleTextAttributes([
+            .foregroundColor: Theme.Color.textSecondary,
+            .font: Theme.Font.dataStrong
+        ], for: .normal)
+        orderTypeControl.setTitleTextAttributes([
+            .foregroundColor: Theme.Color.textOnAction,
+            .font: Theme.Font.dataStrong
+        ], for: .selected)
+        orderTypeControl.accessibilityIdentifier = "trade_order_type_picker"
+
         // Summary panel
         let summaryPanel = MeridianPanelView()
-        quantityLabel.font = Theme.Font.display
-        quantityLabel.textColor = Theme.Color.textPrimary
-        quantityLabel.adjustsFontForContentSizeCategory = true
-        quantityLabel.accessibilityIdentifier = "trade_quantity_label"
 
-        let qtyCaption = UILabel()
         qtyCaption.font = Theme.Font.small
         qtyCaption.textColor = Theme.Color.textSecondary
         qtyCaption.adjustsFontForContentSizeCategory = true
         qtyCaption.text = "Shares"
 
-        let qtyRow = UIStackView(arrangedSubviews: [qtyCaption, quantityLabel])
-        qtyRow.axis = .horizontal
-        qtyRow.alignment = .firstBaseline
-        qtyRow.distribution = .equalSpacing
+        quantityLabel.font = Theme.Font.heading
+        quantityLabel.textColor = Theme.Color.textPrimary
+        quantityLabel.adjustsFontForContentSizeCategory = true
+        quantityLabel.accessibilityIdentifier = "trade_quantity_label"
+
+        configureInputRow(
+            control: qtyRowButton,
+            caption: qtyCaption,
+            valueLabel: quantityLabel,
+            identifier: "trade_shares_field_row"
+        )
+        qtyRowButton.addTarget(self, action: #selector(didTapSharesRow), for: .touchUpInside)
+
+        limitCaption.font = Theme.Font.small
+        limitCaption.textColor = Theme.Color.textSecondary
+        limitCaption.adjustsFontForContentSizeCategory = true
+        limitCaption.text = "Limit Price ($)"
+
+        limitPriceValueLabel.font = Theme.Font.dataStrong
+        limitPriceValueLabel.textColor = Theme.Color.textPrimary
+        limitPriceValueLabel.adjustsFontForContentSizeCategory = true
+        limitPriceValueLabel.accessibilityIdentifier = "trade_limit_price_label"
+
+        configureInputRow(
+            control: limitPriceRowButton,
+            caption: limitCaption,
+            valueLabel: limitPriceValueLabel,
+            identifier: "trade_limit_price_field_row"
+        )
+        limitPriceRowButton.addTarget(self, action: #selector(didTapLimitPriceRow), for: .touchUpInside)
+        limitPriceRowButton.isHidden = true
 
         let estCaption = UILabel()
         estCaption.font = Theme.Font.small
@@ -112,11 +150,16 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         balanceLabel.textColor = Theme.Color.textSecondary
         balanceLabel.adjustsFontForContentSizeCategory = true
 
+        priceLabel.font = Theme.Font.data
+        priceLabel.textColor = Theme.Color.textSecondary
+        priceLabel.adjustsFontForContentSizeCategory = true
+        priceLabel.textAlignment = .right
+
         let balanceRow = UIStackView(arrangedSubviews: [balanceLabel, priceLabel])
         balanceRow.axis = .horizontal
         balanceRow.distribution = .equalSpacing
 
-        let summaryStack = UIStackView(arrangedSubviews: [qtyRow, estRow, balanceRow])
+        let summaryStack = UIStackView(arrangedSubviews: [qtyRowButton, limitPriceRowButton, estRow, balanceRow])
         summaryStack.axis = .vertical
         summaryStack.spacing = Theme.Space.s1
         summaryPanel.addSubview(summaryStack)
@@ -137,6 +180,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
 
         let formStack = UIStackView(arrangedSubviews: [
             topRow,
+            orderTypeControl,
             summaryPanel,
             errorCallout,
             keypadView,
@@ -148,6 +192,31 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         formStack.pinEdges(to: orderFormContainer)
 
         setupSuccessPanel()
+    }
+
+    private func configureInputRow(
+        control: UIControl,
+        caption: UILabel,
+        valueLabel: UILabel,
+        identifier: String
+    ) {
+        control.layer.cornerRadius = Theme.Radius.sm
+        control.layer.borderWidth = Theme.Border.hairline
+        control.accessibilityIdentifier = identifier
+
+        caption.isUserInteractionEnabled = false
+        valueLabel.isUserInteractionEnabled = false
+
+        let row = UIStackView(arrangedSubviews: [caption, valueLabel])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.distribution = .equalSpacing
+        row.isUserInteractionEnabled = false
+        control.addSubview(row)
+        row.pinEdges(
+            to: control,
+            insets: UIEdgeInsets(top: Theme.Space.s1, left: Theme.Space.s2, bottom: Theme.Space.s1, right: Theme.Space.s2)
+        )
     }
 
     private func setupSuccessPanel() {
@@ -208,6 +277,16 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         doneButton.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     }
 
+    @objc private func didTapSharesRow() {
+        TactileFeedback.selection()
+        presenter.selectInputField(.shares)
+    }
+
+    @objc private func didTapLimitPriceRow() {
+        TactileFeedback.selection()
+        presenter.selectInputField(.limitPrice)
+    }
+
     @objc private func handleSuccessCardPan(_ gesture: UIPanGestureRecognizer) {
         let translation = gesture.translation(in: view)
         let velocity = gesture.velocity(in: view)
@@ -259,6 +338,22 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     }
 
     private func bind() {
+        orderTypeControl.rx.controlEvent(.touchDown)
+            .subscribe(onNext: {
+                TactileFeedback.prepareSelection()
+            })
+            .disposed(by: disposeBag)
+
+        orderTypeControl.rx.selectedSegmentIndex
+            .skip(1)
+            .subscribe(onNext: { [weak self] idx in
+                let types = OrderType.allCases
+                guard types.indices.contains(idx) else { return }
+                TactileFeedback.selection()
+                self?.presenter.selectOrderType(types[idx])
+            })
+            .disposed(by: disposeBag)
+
         Driver.combineLatest(
             presenter.viewModelDriver,
             presenter.submissionErrorDriver,
@@ -269,11 +364,16 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             let verb = vm.side == .buy ? "Buy" : "Sell"
             self.title = "\(verb) \(vm.symbol)"
             self.headerLabel.text = "\(verb) \(vm.symbol)"
-            self.orderTypeTag.configure(text: vm.orderTypeText, intent: .neutral)
+            self.orderTypeTag.configure(text: vm.orderTypeText, intent: vm.orderType == .limit ? .accent : .neutral)
             self.priceLabel.text = "Mkt \(vm.livePriceText)"
             self.quantityLabel.text = vm.quantityText
+            self.limitPriceValueLabel.text = vm.limitPriceText
             self.estimatedTotalLabel.text = vm.estimatedTotalText
             self.balanceLabel.text = vm.balanceLabelText
+
+            let isLimit = vm.orderType == .limit
+            self.limitPriceRowButton.isHidden = !isLimit
+            self.updateFieldHighlight(isLimit: isLimit, activeField: vm.activeField)
 
             let activeError = submissionError ?? vm.validationMessage
             if let activeError {
@@ -304,6 +404,20 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
                 self?.animateToSuccessState(summary: summary)
             })
             .disposed(by: disposeBag)
+    }
+
+    private func updateFieldHighlight(isLimit: Bool, activeField: TradeInputField) {
+        let activeBorder = Theme.Color.focusRing.resolvedColor(with: traitCollection).cgColor
+        let subtleBorder = Theme.Color.borderSubtle.resolvedColor(with: traitCollection).cgColor
+        if !isLimit {
+            qtyRowButton.layer.borderColor = UIColor.clear.cgColor
+            qtyRowButton.backgroundColor = .clear
+            return
+        }
+        qtyRowButton.layer.borderColor = activeField == .shares ? activeBorder : subtleBorder
+        qtyRowButton.backgroundColor = activeField == .shares ? Theme.Color.surfaceRaised : .clear
+        limitPriceRowButton.layer.borderColor = activeField == .limitPrice ? activeBorder : subtleBorder
+        limitPriceRowButton.backgroundColor = activeField == .limitPrice ? Theme.Color.surfaceRaised : .clear
     }
 
     private func animateToSuccessState(summary: TradeFillSummary) {

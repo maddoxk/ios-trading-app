@@ -99,6 +99,10 @@ final class WatchlistPresenter: WatchlistPresenterProtocol {
         interactor.addTicker(symbol: symbol)
     }
 
+    func didReorderTickers(symbols: [String]) {
+        interactor.reorderTickers(symbols: symbols)
+    }
+
     func didTapAddButton() {
         router.presentAddTickerModal(presenter: self)
     }

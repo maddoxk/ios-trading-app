@@ -7,6 +7,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     weak var view: PortfolioViewProtocol?
     private let interactor: PortfolioInteractorProtocol
     private let router: PortfolioRouterProtocol
+    private let disposeBag = DisposeBag()
 
     init(
         interactor: PortfolioInteractorProtocol,
@@ -101,6 +102,44 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             .asDriver(onErrorJustReturn: [])
     }()
 
+    lazy var pendingOrdersDriver: Driver<[PortfolioPendingOrderViewModel]> = {
+        sharedSnapshot
+            .map { snapshot in
+                snapshot.limitOrders
+                    .filter { $0.status == .pending }
+                    .map { order in
+                        PortfolioPendingOrderViewModel(
+                            id: order.id,
+                            symbol: order.symbol,
+                            side: order.side,
+                            sideBadgeText: order.side == .buy ? "BUY LMT" : "SELL LMT",
+                            detailText: "\(Formatters.sharesLabel(order.shares)) @ \(Formatters.currency(order.limitPrice))",
+                            limitPriceText: Formatters.currency(
+                                PortfolioMath.estimatedOrderTotal(shares: order.shares, price: order.limitPrice)
+                            )
+                        )
+                    }
+            }
+            .asDriver(onErrorJustReturn: [])
+    }()
+
+    lazy var alertsDriver: Driver<[PortfolioAlertViewModel]> = {
+        sharedSnapshot
+            .map { snapshot in
+                snapshot.priceAlerts.map { alert in
+                    PortfolioAlertViewModel(
+                        id: alert.id,
+                        symbol: alert.symbol,
+                        directionText: alert.direction.label.uppercased(),
+                        targetPriceText: Formatters.currency(alert.targetPrice),
+                        isActive: alert.isActive,
+                        statusText: alert.isActive ? "Active" : "Triggered"
+                    )
+                }
+            }
+            .asDriver(onErrorJustReturn: [])
+    }()
+
     lazy var ordersDriver: Driver<[PortfolioOrderViewModel]> = {
         sharedSnapshot
             .map { snapshot in
@@ -126,5 +165,15 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     func didTapBrowseWatchlist() {
         router.switchToWatchlistTab()
+    }
+
+    func cancelLimitOrder(id: UUID) {
+        interactor.cancelLimitOrder(id: id)
+            .subscribe()
+            .disposed(by: disposeBag)
+    }
+
+    func deletePriceAlert(id: UUID) {
+        interactor.deletePriceAlert(id: id)
     }
 }

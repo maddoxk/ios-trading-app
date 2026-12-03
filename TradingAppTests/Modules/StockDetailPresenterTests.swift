@@ -9,7 +9,9 @@ private final class FakeStockDetailInteractor: StockDetailInteractorProtocol {
     let tickerValue: Ticker?
     let quoteSubject: BehaviorRelay<Quote>
     let positionSubject = BehaviorRelay<PositionRecord?>(value: nil)
+    let alertsSubject = BehaviorRelay<[PriceAlertRecord]>(value: [])
     let candleSubjects: [ChartRange: BehaviorRelay<[Candle]>]
+    var deletedAlertIds: [UUID] = []
 
     init(ticker: Ticker) {
         self.tickerValue = ticker
@@ -33,16 +35,23 @@ private final class FakeStockDetailInteractor: StockDetailInteractorProtocol {
     var ticker: Ticker? { tickerValue }
     var quote: Observable<Quote> { quoteSubject.asObservable() }
     var position: Observable<PositionRecord?> { positionSubject.asObservable() }
+    var alerts: Observable<[PriceAlertRecord]> { alertsSubject.asObservable() }
     func candles(for range: ChartRange) -> Observable<[Candle]> {
         candleSubjects[range]?.asObservable() ?? .just([])
     }
+    func deleteAlert(id: UUID) { deletedAlertIds.append(id) }
 }
 
 private final class SpyStockDetailRouter: StockDetailRouterProtocol {
     var presentedTrades: [(String, TradeSide)] = []
+    var presentedAlertSymbols: [String] = []
 
     func presentTradeSheet(symbol: String, side: TradeSide) {
         presentedTrades.append((symbol, side))
+    }
+
+    func presentPriceAlertSheet(symbol: String) {
+        presentedAlertSymbols.append(symbol)
     }
 }
 

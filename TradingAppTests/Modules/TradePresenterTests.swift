@@ -38,6 +38,18 @@ private final class FakeTradeInteractor: TradeInteractorProtocol {
     func submitOrder(side: TradeSide, shares: Decimal, price: Decimal) -> Single<OrderRecord> {
         nextSubmitResult
     }
+    func submitLimitOrder(side: TradeSide, shares: Decimal, limitPrice: Decimal) -> Single<LimitOrderRecord> {
+        .just(LimitOrderRecord(
+            id: UUID(),
+            symbol: "AAPL",
+            side: side,
+            shares: shares,
+            limitPrice: limitPrice,
+            status: .pending,
+            createdAt: Date(),
+            filledAt: nil
+        ))
+    }
 }
 
 private final class SpyTradeRouter: TradeRouterProtocol {
@@ -118,5 +130,45 @@ final class TradePresenterTests: XCTestCase {
 
         presenter.dismiss()
         XCTAssertTrue(router.didDismiss)
+    }
+
+    func testLimitOrderModeAcceptsLimitPriceAndPlacesPendingOrder() {
+        let disposeBag = DisposeBag()
+        let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(1_000))
+        let router = SpyTradeRouter()
+        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
+
+        let vmExp = expectation(description: "View model ready")
+        presenter.viewModelDriver
+            .asObservable()
+            .take(1)
+            .subscribe(onNext: { _ in vmExp.fulfill() })
+            .disposed(by: disposeBag)
+        wait(for: [vmExp], timeout: 1.0)
+
+        presenter.selectOrderType(.limit)
+        presenter.handleKeypad(.digit("4")) // 4 shares
+        presenter.selectInputField(.limitPrice)
+        // Replace prefilled 200.00 using backspaces then enter 150
+        for _ in 0..<6 { presenter.handleKeypad(.backspace) }
+        presenter.handleKeypad(.digit("1"))
+        presenter.handleKeypad(.digit("5"))
+        presenter.handleKeypad(.digit("0"))
+
+        let fillExp = expectation(description: "Limit order placed")
+        var summary: TradeFillSummary?
+        presenter.fillSummaryDriver
+            .compactMap { $0 }
+            .drive(onNext: { s in
+                summary = s
+                fillExp.fulfill()
+            })
+            .disposed(by: disposeBag)
+
+        presenter.confirmOrder()
+        wait(for: [fillExp], timeout: 2.0)
+
+        XCTAssertEqual(summary?.title, "Limit Order Placed")
+        XCTAssertEqual(summary?.totalText, "Reserved $600.00")
     }
 }

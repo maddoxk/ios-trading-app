@@ -25,7 +25,14 @@ final class PersistenceController {
             let description = NSPersistentStoreDescription()
             description.type = NSSQLiteStoreType
             description.url = URL(fileURLWithPath: "/dev/null")
+            description.shouldMigrateStoreAutomatically = true
+            description.shouldInferMappingModelAutomatically = true
             container.persistentStoreDescriptions = [description]
+        } else {
+            container.persistentStoreDescriptions.forEach { description in
+                description.shouldMigrateStoreAutomatically = true
+                description.shouldInferMappingModelAutomatically = true
+            }
         }
 
         container.loadPersistentStores { _, error in

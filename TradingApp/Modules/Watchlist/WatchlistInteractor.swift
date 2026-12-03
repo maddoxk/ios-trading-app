@@ -69,6 +69,10 @@ final class WatchlistInteractor: WatchlistInteractorProtocol {
         repository.removeFromWatchlist(symbol: symbol)
     }
 
+    func reorderTickers(symbols: [String]) {
+        repository.reorderWatchlist(symbols: symbols)
+    }
+
     func resetDay() {
         marketSimulator.resetDay()
     }

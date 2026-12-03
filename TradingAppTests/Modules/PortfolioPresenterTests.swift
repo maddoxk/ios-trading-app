@@ -8,6 +8,17 @@ import RxTest
 private final class FakePortfolioInteractor: PortfolioInteractorProtocol {
     let snapshotSubject = PublishSubject<PortfolioSnapshotData>()
     var portfolioSnapshot: Observable<PortfolioSnapshotData> { snapshotSubject.asObservable() }
+    var cancelledLimitIds: [UUID] = []
+    var deletedAlertIds: [UUID] = []
+
+    func cancelLimitOrder(id: UUID) -> Single<Void> {
+        cancelledLimitIds.append(id)
+        return .just(())
+    }
+
+    func deletePriceAlert(id: UUID) {
+        deletedAlertIds.append(id)
+    }
 }
 
 private final class SpyPortfolioRouter: PortfolioRouterProtocol {
@@ -52,6 +63,8 @@ final class PortfolioPresenterTests: XCTestCase {
                 account: account,
                 positions: [position],
                 orders: [order],
+                limitOrders: [],
+                priceAlerts: [],
                 quotesBySymbol: ["AAPL": quote]
             ))
         }
@@ -61,6 +74,8 @@ final class PortfolioPresenterTests: XCTestCase {
                 account: account,
                 positions: [position],
                 orders: [order],
+                limitOrders: [],
+                priceAlerts: [],
                 quotesBySymbol: ["AAPL": quote]
             ))
         }

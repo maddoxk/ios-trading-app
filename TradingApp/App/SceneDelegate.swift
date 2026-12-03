@@ -1,9 +1,11 @@
+import RxSwift
 import UIKit
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
     private var dependencies: AppDependencies?
+    private let disposeBag = DisposeBag()
 
     func scene(
         _ scene: UIScene,
@@ -15,6 +17,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let deps = AppDependencies.live()
         self.dependencies = deps
         deps.marketSimulator.start()
+        deps.limitOrderMatcher.start()
+        deps.priceAlertMonitor.start()
 
         let watchlistVC = WatchlistBuilder.build(dependencies: deps)
         let watchlistNav = UINavigationController(rootViewController: watchlistVC)
@@ -39,9 +43,40 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = tabBarController
         window.makeKeyAndVisible()
         self.window = window
+
+        bindLiveNotifications(deps: deps)
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
         dependencies?.marketSimulator.stop()
+        dependencies?.limitOrderMatcher.stop()
+        dependencies?.priceAlertMonitor.stop()
+    }
+
+    private func bindLiveNotifications(deps: AppDependencies) {
+        deps.limitOrderMatcher.filledOrders
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] order in
+                let verb = order.side == .buy ? "Bought" : "Sold"
+                MeridianToastBanner.show(
+                    in: self?.window,
+                    severity: .success,
+                    title: "Limit Order Filled",
+                    message: "\(verb) \(Formatters.sharesLabel(order.shares)) of \(order.symbol) at \(Formatters.currency(order.price))."
+                )
+            })
+            .disposed(by: disposeBag)
+
+        deps.priceAlertMonitor.triggeredAlerts
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] triggered in
+                MeridianToastBanner.show(
+                    in: self?.window,
+                    severity: .info,
+                    title: "\(triggered.alert.symbol) Price Alert",
+                    message: "Crossed \(triggered.alert.direction.label.lowercased()) \(Formatters.currency(triggered.alert.targetPrice)) at \(Formatters.currency(triggered.triggeredPrice))."
+                )
+            })
+            .disposed(by: disposeBag)
     }
 }

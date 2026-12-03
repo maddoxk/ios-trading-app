@@ -26,6 +26,9 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     private let positionMarketValue = UILabel()
     private let positionPnLValue = UILabel()
 
+    private let alertsPanel = MeridianPanelView()
+    private let alertsListStack = UIStackView()
+
     private let actionBar = UIView()
     private lazy var buyButton = MeridianButton(title: "Buy \(symbol)", variant: .primary)
     private lazy var sellButton = MeridianButton(title: "Sell \(symbol)", variant: .danger)
@@ -50,6 +53,23 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     private func setupUI() {
         title = symbol
         view.backgroundColor = Theme.Color.surfaceGround
+
+        let alertButton = UIBarButtonItem(
+            image: UIImage(systemName: "bell.badge"),
+            style: .plain,
+            target: nil,
+            action: nil
+        )
+        alertButton.accessibilityLabel = "Create price alert for \(symbol)"
+        alertButton.accessibilityIdentifier = "stock_detail_alert_button"
+        navigationItem.rightBarButtonItem = alertButton
+
+        alertButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                TactileFeedback.impact(.light)
+                self?.presenter.didTapAlertButton()
+            })
+            .disposed(by: disposeBag)
 
         scrollView.alwaysBounceVertical = true
         view.addSubview(scrollView)
@@ -147,6 +167,11 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         positionPanel.isHidden = true
         contentStack.addArrangedSubview(positionPanel)
 
+        // Active Price Alerts Panel
+        setupAlertsPanel()
+        alertsPanel.isHidden = true
+        contentStack.addArrangedSubview(alertsPanel)
+
         // Action Bar
         buyButton.accessibilityIdentifier = "stock_detail_buy_button"
         sellButton.accessibilityIdentifier = "stock_detail_sell_button"
@@ -189,6 +214,49 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
             to: positionPanel,
             insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s3, bottom: Theme.Space.s3, right: Theme.Space.s3)
         )
+    }
+
+    private func setupAlertsPanel() {
+        let header = MeridianSectionHeaderView()
+        header.configure(title: "Active Price Alerts")
+
+        alertsListStack.axis = .vertical
+        alertsListStack.spacing = Theme.Space.s2
+
+        let containerStack = UIStackView(arrangedSubviews: [header, alertsListStack])
+        containerStack.axis = .vertical
+        containerStack.spacing = Theme.Space.s2
+        alertsPanel.addSubview(containerStack)
+        containerStack.pinEdges(
+            to: alertsPanel,
+            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s3, bottom: Theme.Space.s3, right: Theme.Space.s3)
+        )
+    }
+
+    private func renderAlerts(_ alerts: [PriceAlertRecord]) {
+        alertsListStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        alertsPanel.isHidden = alerts.isEmpty
+        for alert in alerts {
+            let tag = MeridianTagView()
+            tag.configure(
+                text: "\(alert.direction.label.uppercased()) \(Formatters.currency(alert.targetPrice))",
+                intent: .accent,
+                showDot: true
+            )
+            let deleteBtn = MeridianButton(title: "Remove", variant: .minimal)
+            deleteBtn.rx.tap
+                .take(1)
+                .subscribe(onNext: { [weak self] in
+                    TactileFeedback.impact(.light)
+                    self?.presenter.deleteAlert(id: alert.id)
+                })
+                .disposed(by: disposeBag)
+
+            let row = UIStackView(arrangedSubviews: [tag, UIView(), deleteBtn])
+            row.axis = .horizontal
+            row.alignment = .center
+            alertsListStack.addArrangedSubview(row)
+        }
     }
 
     private func makeStatRow(title: String, valueLabel: UILabel) -> UIStackView {
@@ -256,6 +324,12 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
 
         presenter.canSellDriver
             .drive(sellButton.rx.isEnabled)
+            .disposed(by: disposeBag)
+
+        presenter.activeAlertsDriver
+            .drive(onNext: { [weak self] alerts in
+                self?.renderAlerts(alerts)
+            })
             .disposed(by: disposeBag)
 
         presenter.sellHintDriver

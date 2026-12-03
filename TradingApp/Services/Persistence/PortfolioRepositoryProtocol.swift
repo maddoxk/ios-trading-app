@@ -6,6 +6,29 @@ enum TradeSide: String, Codable, Sendable {
     case sell
 }
 
+enum OrderType: String, CaseIterable, Sendable {
+    case market = "Market"
+    case limit = "Limit"
+}
+
+enum LimitOrderStatus: String, Codable, Sendable {
+    case pending
+    case filled
+    case cancelled
+}
+
+enum AlertDirection: String, Codable, CaseIterable, Sendable {
+    case above
+    case below
+
+    var label: String {
+        switch self {
+        case .above: return "Above"
+        case .below: return "Below"
+        }
+    }
+}
+
 struct WatchlistEntry: Equatable, Sendable {
     let symbol: String
     let sortIndex: Int16
@@ -27,6 +50,27 @@ struct OrderRecord: Equatable, Sendable {
     let filledAt: Date
 }
 
+struct LimitOrderRecord: Equatable, Sendable {
+    let id: UUID
+    let symbol: String
+    let side: TradeSide
+    let shares: Decimal
+    let limitPrice: Decimal
+    let status: LimitOrderStatus
+    let createdAt: Date
+    let filledAt: Date?
+}
+
+struct PriceAlertRecord: Equatable, Sendable {
+    let id: UUID
+    let symbol: String
+    let targetPrice: Decimal
+    let direction: AlertDirection
+    let isActive: Bool
+    let createdAt: Date
+    let triggeredAt: Date?
+}
+
 struct AccountSummary: Equatable, Sendable {
     let cash: Decimal
     let startingCash: Decimal
@@ -40,11 +84,19 @@ struct TradeRequest: Equatable, Sendable {
     let price: Decimal
 }
 
+struct LimitOrderRequest: Equatable, Sendable {
+    let symbol: String
+    let side: TradeSide
+    let shares: Decimal
+    let limitPrice: Decimal
+}
+
 enum TradeError: LocalizedError, Equatable {
     case invalidShareQuantity
     case invalidPrice
     case insufficientBuyingPower(required: Decimal, available: Decimal)
     case insufficientShares(requested: Decimal, available: Decimal)
+    case orderNotFound
     case persistenceFailed(String)
 
     var errorDescription: String? {
@@ -52,11 +104,13 @@ enum TradeError: LocalizedError, Equatable {
         case .invalidShareQuantity:
             return "Enter a share quantity greater than zero."
         case .invalidPrice:
-            return "Market quote is temporarily unavailable."
+            return "Enter a valid price greater than zero."
         case .insufficientBuyingPower(let required, let available):
             return "Order requires \(Formatters.currency(required)), but buying power is \(Formatters.currency(available))."
         case .insufficientShares(let requested, let available):
             return "Cannot sell \(Formatters.shares(requested)) shares with only \(Formatters.shares(available)) owned."
+        case .orderNotFound:
+            return "The order is no longer active."
         case .persistenceFailed(let reason):
             return "Order could not be saved: \(reason)"
         }
@@ -67,10 +121,21 @@ protocol PortfolioRepositoryProtocol: AnyObject {
     var watchlist: Observable<[WatchlistEntry]> { get }
     var positions: Observable<[PositionRecord]> { get }
     var orders: Observable<[OrderRecord]> { get }
+    var limitOrders: Observable<[LimitOrderRecord]> { get }
+    var priceAlerts: Observable<[PriceAlertRecord]> { get }
     var account: Observable<AccountSummary> { get }
 
     func seedInitialWatchlistIfNeeded(defaultSymbols: [String])
     func addToWatchlist(symbol: String)
     func removeFromWatchlist(symbol: String)
+    func reorderWatchlist(symbols: [String])
+
     func executeTrade(_ request: TradeRequest) -> Single<OrderRecord>
+    func placeLimitOrder(_ request: LimitOrderRequest) -> Single<LimitOrderRecord>
+    func cancelLimitOrder(id: UUID) -> Single<Void>
+    func fillLimitOrder(id: UUID, fillPrice: Decimal) -> Single<OrderRecord>
+
+    func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord>
+    func deletePriceAlert(id: UUID)
+    func markPriceAlertTriggered(id: UUID, triggeredAt: Date)
 }

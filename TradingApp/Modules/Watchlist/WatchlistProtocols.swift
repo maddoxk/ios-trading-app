@@ -42,6 +42,7 @@ protocol WatchlistInteractorProtocol: AnyObject {
     var availableUniverse: Observable<[WatchlistUniverseItem]> { get }
     func addTicker(symbol: String)
     func removeTicker(symbol: String)
+    func reorderTickers(symbols: [String])
     func resetDay()
 }
 
@@ -53,6 +54,7 @@ protocol WatchlistPresenterProtocol: AnyObject {
     func didSelectTicker(symbol: String)
     func didRemoveTicker(symbol: String)
     func didAddTicker(symbol: String)
+    func didReorderTickers(symbols: [String])
     func didTapAddButton()
     func didPullToRefresh()
     func updateSearchQuery(_ query: String)
