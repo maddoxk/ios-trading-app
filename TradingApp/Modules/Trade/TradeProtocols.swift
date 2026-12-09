@@ -8,6 +8,60 @@ enum KeypadInput: Equatable {
     case backspace
 }
 
+/// Text-entry rules shared by every screen driven by `KeypadView`.
+///
+/// When `replacesOnNextEntry` is set (a prefilled value, or a field that was just focused),
+/// the next digit or decimal point starts a fresh value instead of appending — otherwise a
+/// prefilled price such as "173.81" already sits at its decimal limit and silently ignores
+/// every keystroke. Backspace still edits the existing value in place.
+struct KeypadEntryBuffer: Equatable {
+    private(set) var text: String
+    let maxDecimals: Int
+    let maxLength: Int
+    var replacesOnNextEntry: Bool
+
+    init(text: String, maxDecimals: Int, maxLength: Int, replacesOnNextEntry: Bool = false) {
+        self.text = text.isEmpty ? "0" : text
+        self.maxDecimals = maxDecimals
+        self.maxLength = maxLength
+        self.replacesOnNextEntry = replacesOnNextEntry
+    }
+
+    /// Applies one keypad press. Returns `false` when the input was rejected (limit reached).
+    @discardableResult
+    mutating func apply(_ input: KeypadInput) -> Bool {
+        let shouldReplace = replacesOnNextEntry
+        replacesOnNextEntry = false
+
+        switch input {
+        case .digit(let digit):
+            if shouldReplace || text == "0" {
+                text = digit
+                return true
+            }
+            if let dot = text.firstIndex(of: ".") {
+                guard text.distance(from: dot, to: text.endIndex) - 1 < maxDecimals else { return false }
+            }
+            guard text.count < maxLength else { return false }
+            text.append(digit)
+            return true
+
+        case .decimalPoint:
+            if shouldReplace {
+                text = "0."
+                return true
+            }
+            guard maxDecimals > 0, !text.contains(".") else { return false }
+            text.append(".")
+            return true
+
+        case .backspace:
+            text = text.count <= 1 ? "0" : String(text.dropLast())
+            return true
+        }
+    }
+}
+
 enum TradeInputField: Equatable {
     case shares
     case limitPrice
