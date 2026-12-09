@@ -171,4 +171,80 @@ final class TradePresenterTests: XCTestCase {
         XCTAssertEqual(summary?.title, "Limit Order Placed")
         XCTAssertEqual(summary?.totalText, "Reserved $600.00")
     }
+
+    func testTypingOverPrefilledLimitPriceReplacesIt() {
+        let disposeBag = DisposeBag()
+        let interactor = FakeTradeInteractor(price: Decimal(string: "173.81")!, cash: Decimal(10_000))
+        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: SpyTradeRouter())
+
+        var latest: TradeViewModel?
+        presenter.viewModelDriver.drive(onNext: { latest = $0 }).disposed(by: disposeBag)
+
+        presenter.selectOrderType(.limit)
+        XCTAssertEqual(latest?.limitPriceText, "173.81")
+
+        presenter.selectInputField(.limitPrice)
+        presenter.handleKeypad(.digit("1"))
+        presenter.handleKeypad(.digit("5"))
+        presenter.handleKeypad(.digit("0"))
+
+        XCTAssertEqual(latest?.limitPriceText, "150", "First keystroke after focusing a prefilled field should replace it")
+    }
+
+    func testRefocusingSharesFieldReplacesOnNextDigit() {
+        let disposeBag = DisposeBag()
+        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: FakeTradeInteractor(), router: SpyTradeRouter())
+        var latest: TradeViewModel?
+        presenter.viewModelDriver.drive(onNext: { latest = $0 }).disposed(by: disposeBag)
+
+        presenter.selectOrderType(.limit)
+        presenter.handleKeypad(.digit("3"))
+        presenter.selectInputField(.limitPrice)
+        presenter.selectInputField(.shares)
+        presenter.handleKeypad(.digit("7"))
+
+        XCTAssertEqual(latest?.quantityText, "7")
+    }
+}
+
+final class KeypadEntryBufferTests: XCTestCase {
+
+    func testFirstDigitReplacesPrefilledValueThenAppends() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.digit("1"))
+        buffer.apply(.digit("5"))
+        XCTAssertEqual(buffer.text, "15")
+    }
+
+    func testDecimalPointReplacesPrefilledValueWithLeadingZero() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.decimalPoint)
+        buffer.apply(.digit("5"))
+        XCTAssertEqual(buffer.text, "0.5")
+    }
+
+    func testBackspaceEditsPrefilledValueInsteadOfReplacing() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.backspace)
+        buffer.apply(.digit("9"))
+        XCTAssertEqual(buffer.text, "173.89")
+    }
+
+    func testRespectsDecimalAndLengthLimits() {
+        var buffer = KeypadEntryBuffer(text: "1.25", maxDecimals: 2, maxLength: 9)
+        buffer.apply(.digit("9"))
+        XCTAssertEqual(buffer.text, "1.25")
+
+        var long = KeypadEntryBuffer(text: "12345678", maxDecimals: 4, maxLength: 8)
+        long.apply(.digit("9"))
+        XCTAssertEqual(long.text, "12345678")
+    }
+
+    func testBackspaceToEmptyFallsBackToZero() {
+        var buffer = KeypadEntryBuffer(text: "7", maxDecimals: 4, maxLength: 9)
+        buffer.apply(.backspace)
+        XCTAssertEqual(buffer.text, "0")
+        buffer.apply(.digit("4"))
+        XCTAssertEqual(buffer.text, "4")
+    }
 }

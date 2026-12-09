@@ -20,7 +20,7 @@ final class RollingPriceLabel: UIView {
 
     private func setup() {
         stackView.axis = .horizontal
-        stackView.alignment = .firstBaseline
+        stackView.alignment = .fill
         stackView.spacing = 0
         addSubview(stackView)
         stackView.pinEdges(to: self)
@@ -32,6 +32,7 @@ final class RollingPriceLabel: UIView {
         currentValue = numericValue
 
         guard text != currentText else { return }
+        accessibilityLabel = text
         let oldChars = Array(currentText)
         let newChars = Array(text)
         currentText = text
@@ -59,7 +60,7 @@ final class RollingPriceLabel: UIView {
     }
 
     private func rebuildLabels(for chars: [Character]) {
-        characterLabels.forEach { $0.removeFromSuperview() }
+        stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         characterLabels.removeAll()
 
         for ch in chars {
@@ -70,7 +71,15 @@ final class RollingPriceLabel: UIView {
             label.text = String(ch)
             label.setContentHuggingPriority(.required, for: .horizontal)
             label.setContentCompressionResistancePriority(.required, for: .horizontal)
-            stackView.addArrangedSubview(label)
+
+            // A push transition slides the old and new glyphs a full line height; without a
+            // clipping parent they render over the badges above and the change tag below.
+            let slot = UIView()
+            slot.clipsToBounds = true
+            slot.isUserInteractionEnabled = false
+            slot.addSubview(label)
+            label.pinEdges(to: slot)
+            stackView.addArrangedSubview(slot)
             characterLabels.append(label)
         }
     }

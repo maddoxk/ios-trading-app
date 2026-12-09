@@ -149,43 +149,27 @@ final class TradePresenter: TradePresenterProtocol {
     func selectInputField(_ field: TradeInputField) {
         guard orderTypeRelay.value == .limit || field == .shares else { return }
         activeFieldRelay.accept(field)
+        // Tapping a field selects its contents: the next digit replaces, backspace edits.
+        replaceOnNextEntry = true
     }
+
+    /// Set when a field is focused or prefilled so the next keystroke starts a fresh value.
+    private var replaceOnNextEntry = false
 
     func handleKeypad(_ input: KeypadInput) {
         submissionErrorRelay.accept(nil)
-        let targetRelay: BehaviorRelay<String> = (orderTypeRelay.value == .limit && activeFieldRelay.value == .limitPrice)
-            ? limitPriceStringRelay
-            : quantityStringRelay
+        let editingLimit = orderTypeRelay.value == .limit && activeFieldRelay.value == .limitPrice
+        let targetRelay = editingLimit ? limitPriceStringRelay : quantityStringRelay
 
-        let maxDecimals = (targetRelay === limitPriceStringRelay) ? 2 : 4
-        var current = targetRelay.value.isEmpty ? "0" : targetRelay.value
-
-        switch input {
-        case .digit(let digit):
-            if current == "0" {
-                current = digit
-            } else {
-                if let dotIndex = current.firstIndex(of: ".") {
-                    let decimals = current.distance(from: dotIndex, to: current.endIndex) - 1
-                    guard decimals < maxDecimals else { return }
-                }
-                guard current.count < 9 else { return }
-                current.append(digit)
-            }
-
-        case .decimalPoint:
-            guard !current.contains(".") else { return }
-            current.append(".")
-
-        case .backspace:
-            if current.count <= 1 {
-                current = "0"
-            } else {
-                current.removeLast()
-            }
-        }
-
-        targetRelay.accept(current)
+        var buffer = KeypadEntryBuffer(
+            text: targetRelay.value,
+            maxDecimals: editingLimit ? 2 : 4,
+            maxLength: 9,
+            replacesOnNextEntry: replaceOnNextEntry
+        )
+        replaceOnNextEntry = false
+        guard buffer.apply(input) else { return }
+        targetRelay.accept(buffer.text)
     }
 
     func confirmOrder() {

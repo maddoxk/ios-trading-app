@@ -9,7 +9,6 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
 
     private let orderFormContainer = UIView()
     private let headerLabel = UILabel()
-    private let orderTypeTag = MeridianTagView()
     private let orderTypeControl = UISegmentedControl(items: OrderType.allCases.map(\.rawValue))
     private let priceLabel = UILabel()
 
@@ -21,6 +20,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     private let limitCaption = UILabel()
     private let limitPriceValueLabel = UILabel()
 
+    private let estRow = UIStackView()
+    private let balanceRow = UIStackView()
     private let estimatedTotalLabel = UILabel()
     private let balanceLabel = UILabel()
     private let errorCallout = MeridianCalloutView()
@@ -86,20 +87,21 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
                 constant: -(formInsets.top + formInsets.bottom)
             )
         ])
+        let formFitsFrame = orderFormContainer.heightAnchor.constraint(
+            equalTo: formScrollView.frameLayoutGuide.heightAnchor,
+            constant: -(formInsets.top + formInsets.bottom)
+        )
+        // Just below label compression resistance (750): content that doesn't fit makes the
+        // form scroll rather than squashing the error callout or summary text.
+        formFitsFrame.priority = UILayoutPriority(740)
+        formFitsFrame.isActive = true
 
         headerLabel.font = Theme.Font.heading
         headerLabel.textColor = Theme.Color.textPrimary
         headerLabel.adjustsFontForContentSizeCategory = true
         headerLabel.lineBreakMode = .byTruncatingTail
         headerLabel.setContentCompressionResistancePriority(.required, for: .vertical)
-        headerLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        orderTypeTag.setContentHuggingPriority(.required, for: .horizontal)
-        orderTypeTag.setContentCompressionResistancePriority(.required, for: .horizontal)
-
-        let topRow = UIStackView(arrangedSubviews: [headerLabel, orderTypeTag])
-        topRow.axis = .horizontal
-        topRow.alignment = .center
-        topRow.spacing = Theme.Space.s2
+        headerLabel.accessibilityTraits.insert(.header)
 
         orderTypeControl.selectedSegmentIndex = 0
         orderTypeControl.backgroundColor = Theme.Color.surfaceRaised
@@ -165,9 +167,12 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         estimatedTotalLabel.adjustsFontForContentSizeCategory = true
         estimatedTotalLabel.accessibilityIdentifier = "trade_estimated_total_label"
 
-        let estRow = UIStackView(arrangedSubviews: [estCaption, estimatedTotalLabel])
-        estRow.axis = .horizontal
-        estRow.distribution = .equalSpacing
+        estimatedTotalLabel.numberOfLines = 0
+        estRow.addArrangedSubview(estCaption)
+        estRow.addArrangedSubview(estimatedTotalLabel)
+        // Match the inner padding of the tappable Shares / Limit Price rows so values line up.
+        estRow.isLayoutMarginsRelativeArrangement = true
+        estRow.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: Theme.Space.s2, bottom: 0, trailing: Theme.Space.s2)
 
         balanceLabel.font = Theme.Font.small
         balanceLabel.textColor = Theme.Color.textSecondary
@@ -178,9 +183,17 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         priceLabel.adjustsFontForContentSizeCategory = true
         priceLabel.textAlignment = .right
 
-        let balanceRow = UIStackView(arrangedSubviews: [balanceLabel, priceLabel])
-        balanceRow.axis = .horizontal
-        balanceRow.distribution = .equalSpacing
+        balanceLabel.numberOfLines = 0
+        priceLabel.numberOfLines = 0
+        balanceRow.addArrangedSubview(balanceLabel)
+        balanceRow.addArrangedSubview(priceLabel)
+        balanceRow.spacing = Theme.Space.s1
+        balanceRow.isLayoutMarginsRelativeArrangement = true
+        balanceRow.directionalLayoutMargins = estRow.directionalLayoutMargins
+        updateSummaryRowAxes()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: TradeViewController, _) in
+            self.updateSummaryRowAxes()
+        }
 
         let summaryStack = UIStackView(arrangedSubviews: [qtyRowButton, limitPriceRowButton, estRow, balanceRow])
         summaryStack.axis = .vertical
@@ -188,7 +201,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         summaryPanel.addSubview(summaryStack)
         summaryStack.pinEdges(
             to: summaryPanel,
-            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s3, bottom: Theme.Space.s2, right: Theme.Space.s3)
+            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s2, bottom: Theme.Space.s2, right: Theme.Space.s2)
         )
 
         errorCallout.isHidden = true
@@ -201,11 +214,22 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             self?.presenter.confirmOrder()
         }
 
+        // Spare vertical space goes to this spacer — never to the header, summary rows or the
+        // confirm button — which keeps the keypad and confirm button anchored at the bottom of the
+        // sheet, within thumb reach. Its zero-height wish is the weakest constraint in the form.
+        confirmButton.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        let flexibleSpacer = UIView()
+        flexibleSpacer.isUserInteractionEnabled = false
+        let spacerCollapses = flexibleSpacer.heightAnchor.constraint(equalToConstant: 0)
+        spacerCollapses.priority = UILayoutPriority(1)
+        spacerCollapses.isActive = true
+
         let formStack = UIStackView(arrangedSubviews: [
-            topRow,
+            headerLabel,
             orderTypeControl,
             summaryPanel,
             errorCallout,
+            flexibleSpacer,
             keypadView,
             confirmButton
         ])
@@ -215,6 +239,16 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         formStack.pinEdges(to: orderFormContainer)
 
         setupSuccessPanel()
+    }
+
+    private func updateSummaryRowAxes() {
+        // At accessibility text sizes, caption/value pairs stack instead of truncating.
+        let isAccessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        for row in [estRow, balanceRow] {
+            row.axis = isAccessibilitySize ? .vertical : .horizontal
+            row.distribution = isAccessibilitySize ? .fill : .equalSpacing
+        }
+        priceLabel.textAlignment = isAccessibilitySize ? .natural : .right
     }
 
     private func configureInputRow(
@@ -240,6 +274,11 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             to: control,
             insets: UIEdgeInsets(top: Theme.Space.s1, left: Theme.Space.s2, bottom: Theme.Space.s1, right: Theme.Space.s2)
         )
+        // A center-aligned row has no natural height limit; keep it compact so spare height
+        // flows to the form's flexible spacer instead of padding this row.
+        let compact = control.heightAnchor.constraint(equalToConstant: 0)
+        compact.priority = UILayoutPriority(300)
+        compact.isActive = true
     }
 
     private func setupSuccessPanel() {
@@ -385,9 +424,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         .drive(onNext: { [weak self] vm, submissionError, isSubmitting in
             guard let self else { return }
             let verb = vm.side == .buy ? "Buy" : "Sell"
-            self.title = "\(verb) \(vm.symbol)"
+            // The header names the action; repeating it as the nav title was redundant.
             self.headerLabel.text = "\(verb) \(vm.symbol)"
-            self.orderTypeTag.configure(text: vm.orderTypeText, intent: vm.orderType == .limit ? .accent : .neutral)
             self.priceLabel.text = "Mkt \(vm.livePriceText)"
             self.quantityLabel.text = vm.quantityText
             self.limitPriceValueLabel.text = vm.limitPriceText

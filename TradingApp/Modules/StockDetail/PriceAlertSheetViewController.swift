@@ -20,6 +20,8 @@ final class PriceAlertSheetViewController: UIViewController {
     private let saveButton = MeridianButton(title: "Set Price Alert", variant: .primary)
 
     private let targetInputRelay = BehaviorRelay<String>(value: "")
+    /// True while the target still holds the auto-suggested price, so typing replaces it.
+    private var targetIsSuggested = false
     private let directionRelay = BehaviorRelay<AlertDirection>(value: .above)
 
     init(
@@ -56,6 +58,7 @@ final class PriceAlertSheetViewController: UIViewController {
         if let initialPrice = marketSimulator.currentQuote(for: symbol)?.price {
             let suggested = (initialPrice * Decimal(string: "1.02")!).rounded(scale: 2)
             targetInputRelay.accept(String(format: "%.2f", suggested.doubleValue))
+            targetIsSuggested = true
         } else {
             targetInputRelay.accept("0")
         }
@@ -178,26 +181,16 @@ final class PriceAlertSheetViewController: UIViewController {
 
     private func handleKeypad(_ input: KeypadInput) {
         errorCallout.isHidden = true
-        var current = targetInputRelay.value.isEmpty ? "0" : targetInputRelay.value
-        switch input {
-        case .digit(let d):
-            if current == "0" {
-                current = d
-            } else {
-                if let dotIdx = current.firstIndex(of: ".") {
-                    let decimals = current.distance(from: dotIdx, to: current.endIndex) - 1
-                    guard decimals < 2 else { return }
-                }
-                guard current.count < 8 else { return }
-                current.append(d)
-            }
-        case .decimalPoint:
-            guard !current.contains(".") else { return }
-            current.append(".")
-        case .backspace:
-            current = current.count <= 1 ? "0" : String(current.dropLast())
-        }
-        targetInputRelay.accept(current)
+        var buffer = KeypadEntryBuffer(
+            text: targetInputRelay.value,
+            maxDecimals: 2,
+            maxLength: 8,
+            replacesOnNextEntry: targetIsSuggested
+        )
+        // The suggested target is a starting point: the first digit typed replaces it.
+        targetIsSuggested = false
+        guard buffer.apply(input) else { return }
+        targetInputRelay.accept(buffer.text)
     }
 
     private func saveAlert() {
