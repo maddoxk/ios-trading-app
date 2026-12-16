@@ -38,6 +38,7 @@
 		7C8A34E4DF8F0282BA156E7C /* StockDetailViewController.swift */ = {isa = PBXBuildFile; fileRef = CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */; };
 		F720636993C6BC9F3BF18C26 /* HoldConfirmButton.swift */ = {isa = PBXBuildFile; fileRef = 455C412F491F3E0302759A84 /* HoldConfirmButton.swift */; };
 		3EA802901361BBF43BBB33E2 /* KeypadView.swift */ = {isa = PBXBuildFile; fileRef = 13EBCEFBBF1654B82C56475E /* KeypadView.swift */; };
+		EC76728E2488E6C869F7057F /* Trade.storyboard */ = {isa = PBXBuildFile; fileRef = 1C9124C2A15ABF53D2D48898 /* Trade.storyboard */; };
 		35EB8AFF269B50257076A205 /* TradeBuilder.swift */ = {isa = PBXBuildFile; fileRef = BA8B22BA80A051919D78678C /* TradeBuilder.swift */; };
 		44EE42EBCC2E87320F7E08FB /* TradeInteractor.swift */ = {isa = PBXBuildFile; fileRef = 4ACBF17F9060F288408CC508 /* TradeInteractor.swift */; };
 		E52E333EA2A66A495D780D99 /* TradePresenter.swift */ = {isa = PBXBuildFile; fileRef = A90BFCB5E6D399AA20652BA6 /* TradePresenter.swift */; };
@@ -46,7 +47,7 @@
 		5E252BEE506778E154A8DAE4 /* TradeViewController.swift */ = {isa = PBXBuildFile; fileRef = 0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */; };
 		5629ED6F2968345A982D0EB2 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
 		9C7321AECDD578ACA7E769E9 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
-		87984A0E4A3177CE815A1D2F /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
+		6520208CF5DC0302CE9BDFA5 /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
 		9EC6C32A91FF0E95E868CE17 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
 		05FD329F0D55B29463A5B770 /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
 		DD4C0561E646FC923BC67D7D /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
@@ -159,6 +160,7 @@
 		CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailViewController.swift; sourceTree = "<group>"; };
 		455C412F491F3E0302759A84 /* HoldConfirmButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldConfirmButton.swift; sourceTree = "<group>"; };
 		13EBCEFBBF1654B82C56475E /* KeypadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadView.swift; sourceTree = "<group>"; };
+		1C9124C2A15ABF53D2D48898 /* Trade.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Trade.storyboard; sourceTree = "<group>"; };
 		BA8B22BA80A051919D78678C /* TradeBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeBuilder.swift; sourceTree = "<group>"; };
 		4ACBF17F9060F288408CC508 /* TradeInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeInteractor.swift; sourceTree = "<group>"; };
 		A90BFCB5E6D399AA20652BA6 /* TradePresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradePresenter.swift; sourceTree = "<group>"; };
@@ -322,6 +324,7 @@
 			children = (
 				455C412F491F3E0302759A84 /* HoldConfirmButton.swift */,
 				13EBCEFBBF1654B82C56475E /* KeypadView.swift */,
+				1C9124C2A15ABF53D2D48898 /* Trade.storyboard */,
 				BA8B22BA80A051919D78678C /* TradeBuilder.swift */,
 				4ACBF17F9060F288408CC508 /* TradeInteractor.swift */,
 				A90BFCB5E6D399AA20652BA6 /* TradePresenter.swift */,
@@ -659,7 +662,8 @@
 				7E0133D3496BC51E99ABB23A /* LaunchScreen.storyboard */,
 				A91CC11DF55730BF986C68BD /* Portfolio.storyboard */,
 				FD0AFB399E522BD239D49295 /* StockDetail.storyboard */,
-				87984A0E4A3177CE815A1D2F /* Watchlist.storyboard */,
+				EC76728E2488E6C869F7057F /* Trade.storyboard */,
+				6520208CF5DC0302CE9BDFA5 /* Watchlist.storyboard */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
