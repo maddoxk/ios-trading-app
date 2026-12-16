@@ -43,4 +43,37 @@ final class TradingAppUITests: XCTestCase {
         let portfolioPosition = app.cells["portfolio_position_AAPL"]
         XCTAssertTrue(portfolioPosition.waitForExistence(timeout: 5))
     }
+
+    func testEveryStoryboardScreenOpens() {
+        let app = launchApp()
+
+        app.buttons["watchlist_add_button"].tap()
+        XCTAssertTrue(app.cells["universe_cell_AAPL"].waitForExistence(timeout: 5))
+
+        app.terminate()
+        app.launch()
+        app.tabBars.buttons["Portfolio"].tap()
+        XCTAssertTrue(app.staticTexts["No open positions"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Watchlist"].tap()
+        app.cells["watchlist_cell_AAPL"].tap()
+        XCTAssertTrue(app.otherElements["stock_detail_candlestick_chart"].waitForExistence(timeout: 5))
+
+        app.buttons["stock_detail_alert_button"].tap()
+        XCTAssertTrue(app.buttons["keypad_key_1"].waitForExistence(timeout: 5))
+        app.buttons["alert_cancel_button"].tap()
+
+        let buy = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        buy.tap()
+        XCTAssertTrue(app.buttons["trade_hold_confirm_button"].waitForExistence(timeout: 5))
+    }
+
+    private func launchApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-inMemoryPersistence"]
+        app.launch()
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+        return app
+    }
 }
