@@ -112,6 +112,13 @@ def main() -> None:
                     )
                     add_build_file(ref_id, entry.name, target_bucket)
                     children.append((ref_id, entry.name))
+                elif entry.suffix == ".storyboard":
+                    ref_id = make_id(f"ref:{rpath}")
+                    pbx_file_refs.append(
+                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = file.storyboard; path = {pbx_quote(entry.name)}; sourceTree = \"<group>\"; }};"
+                    )
+                    add_build_file(ref_id, entry.name, app_resources)
+                    children.append((ref_id, entry.name))
                 elif entry.name == "Info.plist":
                     ref_id = make_id(f"ref:{rpath}")
                     pbx_file_refs.append(
