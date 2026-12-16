@@ -67,6 +67,11 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(buy.waitForExistence(timeout: 5))
         buy.tap()
         XCTAssertTrue(app.buttons["trade_hold_confirm_button"].waitForExistence(timeout: 5))
+
+        let limitRow = app.descendants(matching: .any)["trade_limit_price_field_row"]
+        XCTAssertFalse(limitRow.exists)
+        app.buttons["Limit"].tap()
+        XCTAssertTrue(limitRow.waitForExistence(timeout: 5))
     }
 
     func testPriceAlertShowsTheTypedPrice() {
