@@ -1,7 +1,7 @@
 import UIKit
 
 /// Custom UITableViewCell displaying ticker, company name, Core Graphics sparkline,
-/// live price with 0.6s CABasicAnimation flash, and MeridianTagView % change pill.
+/// live price, and MeridianTagView % change pill.
 final class WatchlistCell: UITableViewCell {
 
     static let reuseIdentifier = "WatchlistCell"
@@ -25,8 +25,6 @@ final class WatchlistCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        priceBadgeView.layer.removeAnimation(forKey: "priceFlash")
-        priceBadgeView.backgroundColor = .clear
         contentView.transform = .identity
         contentView.alpha = 1.0
     }
@@ -110,7 +108,7 @@ final class WatchlistCell: UITableViewCell {
         isAccessibilityElement = true
     }
 
-    func configure(with viewModel: WatchlistRowViewModel, animateFlash: Bool) {
+    func configure(with viewModel: WatchlistRowViewModel) {
         symbolLabel.text = viewModel.symbol
         nameLabel.text = viewModel.name
         priceLabel.text = viewModel.priceText
@@ -122,26 +120,5 @@ final class WatchlistCell: UITableViewCell {
 
         accessibilityLabel = viewModel.accessibilityLabel
         accessibilityIdentifier = "watchlist_cell_\(viewModel.symbol)"
-
-        if animateFlash {
-            triggerPriceFlash(direction: viewModel.priceDirection)
-        }
-    }
-
-    private func triggerPriceFlash(direction: PriceDirection) {
-        guard direction != .unchanged else { return }
-        let flashColor = (direction == .up ? Theme.Color.marketUpFlash : Theme.Color.marketDownFlash)
-            .resolvedColor(with: traitCollection)
-            .cgColor
-        let clearColor = UIColor.clear.cgColor
-
-        priceBadgeView.layer.removeAnimation(forKey: "priceFlash")
-        let anim = CABasicAnimation(keyPath: "backgroundColor")
-        anim.fromValue = flashColor
-        anim.toValue = clearColor
-        anim.duration = Theme.Motion.priceFlash
-        anim.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        priceBadgeView.layer.backgroundColor = clearColor
-        priceBadgeView.layer.add(anim, forKey: "priceFlash")
     }
 }

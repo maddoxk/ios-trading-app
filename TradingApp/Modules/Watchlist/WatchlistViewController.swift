@@ -109,7 +109,7 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
                 return UITableViewCell()
             }
             if let vm = self?.viewModelsBySymbol[symbol] {
-                cell.configure(with: vm, animateFlash: false)
+                cell.configure(with: vm)
             }
             return cell
         }
@@ -152,12 +152,12 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
             snapshot.appendItems(symbols, toSection: 0)
             dataSource.apply(snapshot, animatingDifferences: !currentSymbols.isEmpty)
         } else {
-            // Update visible cells directly so CABasicAnimation price flashes play smoothly without row reloads.
+            // Update visible cells directly so live price ticks don't trigger row reloads.
             for indexPath in tableView.indexPathsForVisibleRows ?? [] {
                 guard let symbol = dataSource.itemIdentifier(for: indexPath),
                       let vm = viewModelsBySymbol[symbol],
                       let cell = tableView.cellForRow(at: indexPath) as? WatchlistCell else { continue }
-                cell.configure(with: vm, animateFlash: true)
+                cell.configure(with: vm)
             }
         }
     }

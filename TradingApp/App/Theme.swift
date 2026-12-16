@@ -70,22 +70,13 @@ enum Theme {
             light: (192, 50, 43, 0.12)
         )
 
-        // Market direction (one green + one red semantic family across charts, pills, and flashes)
+        // Market direction (one green + one red semantic family across charts and pills)
         static let marketUp = dynamic(dark: 0x5FAE2A, light: 0x3A7A0D)
         static let marketUpText = dynamic(dark: 0x9BD36A, light: 0x00520A)
         static let marketUpBg = selectionBg
-        static let marketUpFlash = dynamicRGBA(
-            dark: (95, 174, 42, 0.30),
-            light: (58, 122, 13, 0.30)
-        )
-
         static let marketDown = statusDanger
         static let marketDownText = statusDangerText
         static let marketDownBg = statusDangerBg
-        static let marketDownFlash = dynamicRGBA(
-            dark: (201, 58, 51, 0.30),
-            light: (192, 50, 43, 0.30)
-        )
 
         // Categorical series
         static let viz1 = dynamic(dark: 0x5FAE2A, light: 0x3A7A0D)
@@ -193,7 +184,6 @@ enum Theme {
 
     enum Motion {
         static let stateChange: TimeInterval = 0.08
-        static let priceFlash: TimeInterval = 0.60
     }
 
     // MARK: - Global Chrome Appearance
