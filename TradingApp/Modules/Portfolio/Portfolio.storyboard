@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="portfolio-vc-scene">
+            <objects>
+                <viewController storyboardIdentifier="PortfolioViewController" id="portfolio-vc" customClass="PortfolioViewController" customModule="TradingApp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="portfolio-vc-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <collectionView id="collection" translatesAutoresizingMaskIntoConstraints="NO" clipsSubviews="YES" alwaysBounceVertical="YES">
+                                <collectionViewFlowLayout key="collectionViewLayout" id="collection-flow"/>
+                            </collectionView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="portfolio-vc-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="collection" firstAttribute="top" secondItem="portfolio-vc-safe" secondAttribute="top" id="c-1"/>
+                            <constraint firstItem="collection" firstAttribute="leading" secondItem="portfolio-vc-safe" secondAttribute="leading" id="c-2"/>
+                            <constraint firstItem="portfolio-vc-safe" firstAttribute="trailing" secondItem="collection" secondAttribute="trailing" id="c-3"/>
+                            <constraint firstItem="portfolio-vc-safe" firstAttribute="bottom" secondItem="collection" secondAttribute="bottom" id="c-4"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Portfolio" id="portfolio-vc-nav"/>
+                    <connections>
+                        <outlet property="collectionView" destination="collection" id="o-5"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="portfolio-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

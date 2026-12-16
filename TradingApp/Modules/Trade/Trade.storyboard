@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="trade-vc-scene">
+            <objects>
+                <viewController storyboardIdentifier="TradeViewController" id="trade-vc" customClass="TradeViewController" customModule="TradingApp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="trade-vc-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <scrollView id="form-scroll" translatesAutoresizingMaskIntoConstraints="NO" showsVerticalScrollIndicator="NO" keyboardDismissMode="interactive">
+                                <subviews>
+                                    <view id="form-container" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO">
+                                        <subviews>
+                                            <stackView id="form-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
+                                                <subviews>
+                                                    <label id="header" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Buy" lineBreakMode="tailTruncation" verticalCompressionResistancePriority="1000"/>
+                                                    <segmentedControl id="order-type" translatesAutoresizingMaskIntoConstraints="NO" selectedSegmentIndex="0" segmentControlStyle="plain">
+                                                        <segments>
+                                                            <segment title="Market"/>
+                                                            <segment title="Limit"/>
+                                                        </segments>
+                                                    </segmentedControl>
+                                                    <view id="summary-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                                        <subviews>
+                                                            <stackView id="summary-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="4">
+                                                                <subviews>
+                                                                    <view id="qty-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="UIControl">
+                                                                        <subviews>
+                                                                            <stackView id="qty-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" alignment="center" distribution="equalSpacing" userInteractionEnabled="NO">
+                                                                                <subviews>
+                                                                                    <label id="qty-caption" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Shares"/>
+                                                                                    <label id="qty-value" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="0"/>
+                                                                                </subviews>
+                                                                            </stackView>
+                                                                        </subviews>
+                                                                        <constraints>
+                                                                            <constraint firstItem="qty-stack" firstAttribute="top" secondItem="qty-row" secondAttribute="top" constant="4" id="c-1"/>
+                                                                            <constraint firstItem="qty-stack" firstAttribute="leading" secondItem="qty-row" secondAttribute="leading" constant="8" id="c-2"/>
+                                                                            <constraint firstItem="qty-row" firstAttribute="trailing" secondItem="qty-stack" secondAttribute="trailing" constant="8" id="c-3"/>
+                                                                            <constraint firstItem="qty-row" firstAttribute="bottom" secondItem="qty-stack" secondAttribute="bottom" constant="4" id="c-4"/>
+                                                                            <constraint firstItem="qty-row" firstAttribute="height" constant="0" priority="300" id="c-5"/>
+                                                                        </constraints>
+                                                                        <connections>
+                                                                            <action selector="didTapSharesRow:" destination="trade-vc" eventType="touchUpInside" id="a-6"/>
+                                                                        </connections>
+                                                                    </view>
+                                                                    <view id="limit-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="UIControl">
+                                                                        <subviews>
+                                                                            <stackView id="limit-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" alignment="center" distribution="equalSpacing" userInteractionEnabled="NO">
+                                                                                <subviews>
+                                                                                    <label id="limit-caption" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Limit Price ($)"/>
+                                                                                    <label id="limit-value" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="0"/>
+                                                                                </subviews>
+                                                                            </stackView>
+                                                                        </subviews>
+                                                                        <constraints>
+                                                                            <constraint firstItem="limit-stack" firstAttribute="top" secondItem="limit-row" secondAttribute="top" constant="4" id="c-7"/>
+                                                                            <constraint firstItem="limit-stack" firstAttribute="leading" secondItem="limit-row" secondAttribute="leading" constant="8" id="c-8"/>
+                                                                            <constraint firstItem="limit-row" firstAttribute="trailing" secondItem="limit-stack" secondAttribute="trailing" constant="8" id="c-9"/>
+                                                                            <constraint firstItem="limit-row" firstAttribute="bottom" secondItem="limit-stack" secondAttribute="bottom" constant="4" id="c-10"/>
+                                                                            <constraint firstItem="limit-row" firstAttribute="height" constant="0" priority="300" id="c-11"/>
+                                                                        </constraints>
+                                                                        <connections>
+                                                                            <action selector="didTapLimitPriceRow:" destination="trade-vc" eventType="touchUpInside" id="a-12"/>
+                                                                        </connections>
+                                                                    </view>
+                                                                    <stackView id="est-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" distribution="equalSpacing">
+                                                                        <subviews>
+                                                                            <label id="est-caption" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Estimated Total"/>
+                                                                            <label id="est-value" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="$0.00" numberOfLines="0"/>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                    <stackView id="bal-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="4" distribution="equalSpacing">
+                                                                        <subviews>
+                                                                            <label id="bal-label" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Buying power" numberOfLines="0"/>
+                                                                            <label id="price-label" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Mkt $0.00" numberOfLines="0" textAlignment="right"/>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                </subviews>
+                                                            </stackView>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="summary-stack" firstAttribute="top" secondItem="summary-panel" secondAttribute="top" constant="8" id="c-13"/>
+                                                            <constraint firstItem="summary-stack" firstAttribute="leading" secondItem="summary-panel" secondAttribute="leading" constant="8" id="c-14"/>
+                                                            <constraint firstItem="summary-panel" firstAttribute="trailing" secondItem="summary-stack" secondAttribute="trailing" constant="8" id="c-15"/>
+                                                            <constraint firstItem="summary-panel" firstAttribute="bottom" secondItem="summary-stack" secondAttribute="bottom" constant="8" id="c-16"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <view id="trade-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                    <view id="spacer" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" userInteractionEnabled="NO">
+                                                        <constraints>
+                                                            <constraint firstItem="spacer" firstAttribute="height" constant="0" priority="1" id="c-17"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <view id="trade-keypad" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="KeypadView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                    <view id="confirm" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="HoldConfirmButton" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                                        <constraints>
+                                                            <constraint firstItem="confirm" firstAttribute="height" constant="56" id="c-18"/>
+                                                        </constraints>
+                                                    </view>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="form-stack" firstAttribute="top" secondItem="form-container" secondAttribute="top" id="c-19"/>
+                                            <constraint firstItem="form-stack" firstAttribute="leading" secondItem="form-container" secondAttribute="leading" id="c-20"/>
+                                            <constraint firstItem="form-container" firstAttribute="trailing" secondItem="form-stack" secondAttribute="trailing" id="c-21"/>
+                                            <constraint firstItem="form-container" firstAttribute="bottom" secondItem="form-stack" secondAttribute="bottom" id="c-22"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <viewLayoutGuide key="contentLayoutGuide" id="form-scroll-content"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="form-scroll-frame"/>
+                                <constraints>
+                                    <constraint firstItem="form-container" firstAttribute="top" secondItem="form-scroll-content" secondAttribute="top" constant="4" id="c-23"/>
+                                    <constraint firstItem="form-container" firstAttribute="leading" secondItem="form-scroll-content" secondAttribute="leading" constant="16" id="c-24"/>
+                                    <constraint firstItem="form-scroll-content" firstAttribute="trailing" secondItem="form-container" secondAttribute="trailing" constant="16" id="c-25"/>
+                                    <constraint firstItem="form-scroll-content" firstAttribute="bottom" secondItem="form-container" secondAttribute="bottom" constant="8" id="c-26"/>
+                                    <constraint firstItem="form-container" firstAttribute="width" secondItem="form-scroll-frame" secondAttribute="width" constant="-32" id="c-27"/>
+                                    <constraint firstItem="form-container" firstAttribute="height" secondItem="form-scroll-frame" secondAttribute="height" constant="-12" relation="greaterThanOrEqual" id="c-28"/>
+                                    <constraint firstItem="form-container" firstAttribute="height" secondItem="form-scroll-frame" secondAttribute="height" constant="-12" priority="740" id="c-29"/>
+                                </constraints>
+                            </scrollView>
+                            <view id="success-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                <subviews>
+                                    <stackView id="success-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="12" alignment="center">
+                                        <subviews>
+                                            <imageView id="success-badge" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleAspectFit"/>
+                                            <label id="success-title" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Order Filled" textAlignment="center"/>
+                                            <label id="success-detail" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Bought 1 share" textAlignment="center" numberOfLines="0"/>
+                                            <label id="success-total" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Total $0.00" textAlignment="center"/>
+                                            <button id="done" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                                <state key="normal" title="Done"/>
+                                                <connections>
+                                                    <action selector="didTapClose:" destination="trade-vc" eventType="touchUpInside" id="a-30"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="success-stack" firstAttribute="top" secondItem="success-panel" secondAttribute="top" constant="24" id="c-31"/>
+                                    <constraint firstItem="success-stack" firstAttribute="leading" secondItem="success-panel" secondAttribute="leading" constant="16" id="c-32"/>
+                                    <constraint firstItem="success-panel" firstAttribute="trailing" secondItem="success-stack" secondAttribute="trailing" constant="16" id="c-33"/>
+                                    <constraint firstItem="success-panel" firstAttribute="bottom" secondItem="success-stack" secondAttribute="bottom" constant="24" id="c-34"/>
+                                    <constraint firstItem="done" firstAttribute="width" secondItem="success-stack" secondAttribute="width" id="c-35"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="trade-vc-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="form-scroll" firstAttribute="top" secondItem="trade-vc-safe" secondAttribute="top" id="c-36"/>
+                            <constraint firstItem="form-scroll" firstAttribute="leading" secondItem="trade-vc-safe" secondAttribute="leading" id="c-37"/>
+                            <constraint firstItem="trade-vc-safe" firstAttribute="trailing" secondItem="form-scroll" secondAttribute="trailing" id="c-38"/>
+                            <constraint firstItem="trade-vc-safe" firstAttribute="bottom" secondItem="form-scroll" secondAttribute="bottom" id="c-39"/>
+                            <constraint firstItem="success-panel" firstAttribute="leading" secondItem="trade-vc-view" secondAttribute="leading" constant="16" id="c-40"/>
+                            <constraint firstItem="trade-vc-view" firstAttribute="trailing" secondItem="success-panel" secondAttribute="trailing" constant="16" id="c-41"/>
+                            <constraint firstItem="success-panel" firstAttribute="centerY" secondItem="trade-vc-safe" secondAttribute="centerY" id="c-42"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="trade-vc-nav">
+                        <barButtonItem key="leftBarButtonItem" id="trade-cancel" title="Cancel">
+                            <connections>
+                                <action selector="didTapClose:" destination="trade-vc" id="a-43"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="orderFormContainer" destination="form-container" id="o-44"/>
+                        <outlet property="headerLabel" destination="header" id="o-45"/>
+                        <outlet property="orderTypeControl" destination="order-type" id="o-46"/>
+                        <outlet property="summaryPanel" destination="summary-panel" id="o-47"/>
+                        <outlet property="qtyRowButton" destination="qty-row" id="o-48"/>
+                        <outlet property="qtyCaption" destination="qty-caption" id="o-49"/>
+                        <outlet property="quantityLabel" destination="qty-value" id="o-50"/>
+                        <outlet property="limitPriceRowButton" destination="limit-row" id="o-51"/>
+                        <outlet property="limitCaption" destination="limit-caption" id="o-52"/>
+                        <outlet property="limitPriceValueLabel" destination="limit-value" id="o-53"/>
+                        <outlet property="estRow" destination="est-row" id="o-54"/>
+                        <outlet property="estCaption" destination="est-caption" id="o-55"/>
+                        <outlet property="estimatedTotalLabel" destination="est-value" id="o-56"/>
+                        <outlet property="balanceRow" destination="bal-row" id="o-57"/>
+                        <outlet property="balanceLabel" destination="bal-label" id="o-58"/>
+                        <outlet property="priceLabel" destination="price-label" id="o-59"/>
+                        <outlet property="errorCallout" destination="trade-error" id="o-60"/>
+                        <outlet property="keypadView" destination="trade-keypad" id="o-61"/>
+                        <outlet property="confirmButton" destination="confirm" id="o-62"/>
+                        <outlet property="successPanel" destination="success-panel" id="o-63"/>
+                        <outlet property="successBadge" destination="success-badge" id="o-64"/>
+                        <outlet property="successTitleLabel" destination="success-title" id="o-65"/>
+                        <outlet property="successDetailLabel" destination="success-detail" id="o-66"/>
+                        <outlet property="successTotalLabel" destination="success-total" id="o-67"/>
+                        <outlet property="doneButton" destination="done" id="o-68"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="trade-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

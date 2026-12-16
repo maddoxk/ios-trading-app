@@ -8,7 +8,10 @@ enum WatchlistBuilder {
         )
         let router = WatchlistRouter(dependencies: dependencies)
         let presenter = WatchlistPresenter(interactor: interactor, router: router)
-        let viewController = WatchlistViewController(presenter: presenter)
+        let viewController = UIStoryboard(name: "Watchlist", bundle: nil)
+            .instantiateViewController(identifier: "WatchlistViewController") { coder in
+                WatchlistViewController(coder: coder, presenter: presenter)
+            }
 
         presenter.view = viewController
         router.viewController = viewController

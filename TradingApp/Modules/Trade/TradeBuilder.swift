@@ -18,7 +18,10 @@ enum TradeBuilder {
             interactor: interactor,
             router: router
         )
-        let viewController = TradeViewController(presenter: presenter)
+        let viewController = UIStoryboard(name: "Trade", bundle: nil)
+            .instantiateViewController(identifier: "TradeViewController") { coder in
+                TradeViewController(coder: coder, presenter: presenter)
+            }
         presenter.view = viewController
         router.viewController = viewController
         return viewController
