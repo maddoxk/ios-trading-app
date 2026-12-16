@@ -77,7 +77,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
     private let presenter: PortfolioPresenterProtocol
     private let disposeBag = DisposeBag()
 
-    private var collectionView: UICollectionView!
+    @IBOutlet private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<PortfolioSection, PortfolioItem>!
 
     private var latestSummary: PortfolioSummaryViewModel?
@@ -91,13 +91,13 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
     private var alertIds: [UUID] = []
     private var orderIds: [UUID] = []
 
-    init(presenter: PortfolioPresenterProtocol) {
+    init?(coder: NSCoder, presenter: PortfolioPresenterProtocol) {
         self.presenter = presenter
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("Use init(coder:presenter:)")
     }
 
     override func viewDidLoad() {
@@ -111,7 +111,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         title = "Portfolio"
         view.backgroundColor = Theme.Color.surfaceGround
 
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
+        collectionView.collectionViewLayout = makeLayout()
         collectionView.backgroundColor = Theme.Color.surfaceGround
         collectionView.alwaysBounceVertical = true
         collectionView.delegate = self
@@ -128,8 +128,6 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             withReuseIdentifier: PortfolioSectionSupplementaryView.reuseIdentifier
         )
 
-        view.addSubview(collectionView)
-        collectionView.pinToSafeArea(of: view)
     }
 
     private func makeLayout() -> UICollectionViewCompositionalLayout {
