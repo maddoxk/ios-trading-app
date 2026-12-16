@@ -29,6 +29,7 @@
 		A69A2EB592C634503EAF91EB /* CandlestickChartView.swift */ = {isa = PBXBuildFile; fileRef = 3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */; };
 		2D224E5538523072B90BBF02 /* PriceAlertSheetViewController.swift */ = {isa = PBXBuildFile; fileRef = BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */; };
 		E22D639FAE41B1E9A49CA9F4 /* RollingPriceLabel.swift */ = {isa = PBXBuildFile; fileRef = E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */; };
+		FD0AFB399E522BD239D49295 /* StockDetail.storyboard */ = {isa = PBXBuildFile; fileRef = 8460183C76E4D96CF06B4C50 /* StockDetail.storyboard */; };
 		359CCB3279A9874952AAE6C4 /* StockDetailBuilder.swift */ = {isa = PBXBuildFile; fileRef = 2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */; };
 		7C0FDEE5DC2238372D570367 /* StockDetailInteractor.swift */ = {isa = PBXBuildFile; fileRef = 5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */; };
 		CEB907E919564B3ABB1F3D9D /* StockDetailPresenter.swift */ = {isa = PBXBuildFile; fileRef = 19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */; };
@@ -45,7 +46,7 @@
 		5E252BEE506778E154A8DAE4 /* TradeViewController.swift */ = {isa = PBXBuildFile; fileRef = 0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */; };
 		5629ED6F2968345A982D0EB2 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
 		9C7321AECDD578ACA7E769E9 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
-		8BB801CBB23F2D1AE97E551F /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
+		87984A0E4A3177CE815A1D2F /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
 		9EC6C32A91FF0E95E868CE17 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
 		05FD329F0D55B29463A5B770 /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
 		DD4C0561E646FC923BC67D7D /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
@@ -149,6 +150,7 @@
 		3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandlestickChartView.swift; sourceTree = "<group>"; };
 		BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceAlertSheetViewController.swift; sourceTree = "<group>"; };
 		E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RollingPriceLabel.swift; sourceTree = "<group>"; };
+		8460183C76E4D96CF06B4C50 /* StockDetail.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = StockDetail.storyboard; sourceTree = "<group>"; };
 		2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailBuilder.swift; sourceTree = "<group>"; };
 		5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailInteractor.swift; sourceTree = "<group>"; };
 		19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailPresenter.swift; sourceTree = "<group>"; };
@@ -304,6 +306,7 @@
 				3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */,
 				BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */,
 				E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */,
+				8460183C76E4D96CF06B4C50 /* StockDetail.storyboard */,
 				2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */,
 				5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */,
 				19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */,
@@ -655,7 +658,8 @@
 				78A385AB743F90C50CC76A36 /* Assets.xcassets */,
 				7E0133D3496BC51E99ABB23A /* LaunchScreen.storyboard */,
 				A91CC11DF55730BF986C68BD /* Portfolio.storyboard */,
-				8BB801CBB23F2D1AE97E551F /* Watchlist.storyboard */,
+				FD0AFB399E522BD239D49295 /* StockDetail.storyboard */,
+				87984A0E4A3177CE815A1D2F /* Watchlist.storyboard */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -8,40 +8,42 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     private let symbol: String
     private let disposeBag = DisposeBag()
 
-    private let scrollView = UIScrollView()
-    private let contentStack = UIStackView()
+    @IBOutlet private var companyLabel: UILabel!
+    @IBOutlet private var sectorTag: MeridianTagView!
+    @IBOutlet private var statusTag: MeridianTagView!
+    @IBOutlet private var rollingPriceLabel: RollingPriceLabel!
+    @IBOutlet private var deltaTag: MeridianTagView!
 
-    private let companyLabel = UILabel()
-    private let sectorTag = MeridianTagView()
-    private let statusTag = MeridianTagView()
-    private let rollingPriceLabel = RollingPriceLabel()
-    private let deltaTag = MeridianTagView()
+    @IBOutlet private var chartView: CandlestickChartView!
+    @IBOutlet private var rangeControl: UISegmentedControl!
 
-    private let chartView = CandlestickChartView()
-    private let rangeControl = UISegmentedControl(items: ChartRange.allCases.map(\.rawValue))
+    @IBOutlet private var positionPanel: MeridianPanelView!
+    @IBOutlet private var positionHeader: MeridianSectionHeaderView!
+    @IBOutlet private var positionSharesValue: UILabel!
+    @IBOutlet private var positionAvgCostValue: UILabel!
+    @IBOutlet private var positionMarketValue: UILabel!
+    @IBOutlet private var positionPnLValue: UILabel!
+    @IBOutlet private var statKeyLabels: [UILabel]!
+    @IBOutlet private var statValueLabels: [UILabel]!
 
-    private let positionPanel = MeridianPanelView()
-    private let positionSharesValue = UILabel()
-    private let positionAvgCostValue = UILabel()
-    private let positionMarketValue = UILabel()
-    private let positionPnLValue = UILabel()
+    @IBOutlet private var alertsPanel: MeridianPanelView!
+    @IBOutlet private var alertsHeader: MeridianSectionHeaderView!
+    @IBOutlet private var alertsListStack: UIStackView!
 
-    private let alertsPanel = MeridianPanelView()
-    private let alertsListStack = UIStackView()
+    @IBOutlet private var actionBar: UIView!
+    @IBOutlet private var topRule: UIView!
+    @IBOutlet private var buyButton: MeridianButton!
+    @IBOutlet private var sellButton: MeridianButton!
+    @IBOutlet private var sellHintLabel: UILabel!
 
-    private let actionBar = UIView()
-    private lazy var buyButton = MeridianButton(title: "Buy \(symbol)", variant: .primary)
-    private lazy var sellButton = MeridianButton(title: "Sell \(symbol)", variant: .danger)
-    private let sellHintLabel = UILabel()
-
-    init(symbol: String, presenter: StockDetailPresenterProtocol) {
+    init?(coder: NSCoder, symbol: String, presenter: StockDetailPresenterProtocol) {
         self.symbol = symbol
         self.presenter = presenter
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("Use init(coder:symbol:presenter:)")
     }
 
     override func viewDidLoad() {
@@ -54,101 +56,24 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         title = symbol
         view.backgroundColor = Theme.Color.surfaceGround
 
-        let alertButton = UIBarButtonItem(
-            image: UIImage(systemName: "bell.badge"),
-            style: .plain,
-            target: nil,
-            action: nil
-        )
-        alertButton.accessibilityLabel = "Create price alert for \(symbol)"
-        alertButton.accessibilityIdentifier = "stock_detail_alert_button"
-        navigationItem.rightBarButtonItem = alertButton
-
-        alertButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                TactileFeedback.impact(.light)
-                self?.presenter.didTapAlertButton()
-            })
-            .disposed(by: disposeBag)
-
-        scrollView.alwaysBounceVertical = true
-        view.addSubview(scrollView)
+        let alertButton = navigationItem.rightBarButtonItem
+        alertButton?.accessibilityLabel = "Create price alert for \(symbol)"
+        alertButton?.accessibilityIdentifier = "stock_detail_alert_button"
 
         actionBar.backgroundColor = Theme.Color.surfacePanel
-        let topRule = UIView()
         topRule.backgroundColor = Theme.Color.borderDefault
-        topRule.translatesAutoresizingMaskIntoConstraints = false
-        actionBar.addSubview(topRule)
-        view.addSubview(actionBar)
-
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        actionBar.translatesAutoresizingMaskIntoConstraints = false
-
-        NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: actionBar.topAnchor),
-
-            actionBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            actionBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            actionBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-
-            topRule.topAnchor.constraint(equalTo: actionBar.topAnchor),
-            topRule.leadingAnchor.constraint(equalTo: actionBar.leadingAnchor),
-            topRule.trailingAnchor.constraint(equalTo: actionBar.trailingAnchor),
-            topRule.heightAnchor.constraint(equalToConstant: Theme.Border.hairline)
-        ])
-
-        contentStack.axis = .vertical
-        contentStack.spacing = Theme.Space.s3
-        scrollView.addSubview(contentStack)
-        contentStack.pinEdges(
-            to: scrollView.contentLayoutGuide,
-            insets: UIEdgeInsets(top: Theme.Space.s4, left: Theme.Space.s4, bottom: Theme.Space.s4, right: Theme.Space.s4)
-        )
-        contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -(Theme.Space.s4 * 2)).isActive = true
-
-        // Header card
-        let headerPanel = MeridianPanelView()
-        let headerStack = UIStackView()
-        headerStack.axis = .vertical
-        headerStack.alignment = .leading
-        headerStack.spacing = Theme.Space.s2
 
         companyLabel.font = Theme.Font.heading
         companyLabel.textColor = Theme.Color.textPrimary
         companyLabel.adjustsFontForContentSizeCategory = true
-        companyLabel.numberOfLines = 0
-
-        let badgeRow = UIStackView(arrangedSubviews: [sectorTag, statusTag])
-        badgeRow.axis = .horizontal
-        badgeRow.spacing = Theme.Space.s2
+        companyLabel.text = nil
 
         rollingPriceLabel.accessibilityIdentifier = "stock_detail_price_label"
 
-        headerStack.addArrangedSubview(companyLabel)
-        headerStack.addArrangedSubview(badgeRow)
-        headerStack.addArrangedSubview(rollingPriceLabel)
-        headerStack.addArrangedSubview(deltaTag)
-
-        headerPanel.addSubview(headerStack)
-        headerStack.pinEdges(
-            to: headerPanel,
-            insets: UIEdgeInsets(top: Theme.Space.s4, left: Theme.Space.s4, bottom: Theme.Space.s4, right: Theme.Space.s4)
-        )
-        contentStack.addArrangedSubview(headerPanel)
-
-        // Candlestick Chart
-        chartView.translatesAutoresizingMaskIntoConstraints = false
-        chartView.heightAnchor.constraint(equalToConstant: 260).isActive = true
         chartView.onScrubChanged = { [weak self] candle in
             self?.presenter.scrub(candle: candle)
         }
-        contentStack.addArrangedSubview(chartView)
 
-        // Range Picker
-        rangeControl.selectedSegmentIndex = 0
         rangeControl.backgroundColor = Theme.Color.surfaceRaised
         rangeControl.selectedSegmentTintColor = Theme.Color.actionPrimary
         rangeControl.setTitleTextAttributes([
@@ -160,77 +85,46 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
             .font: Theme.Font.dataStrong
         ], for: .selected)
         rangeControl.accessibilityIdentifier = "stock_detail_range_picker"
-        contentStack.addArrangedSubview(rangeControl)
 
-        // Position Summary Panel
-        setupPositionPanel()
-        positionPanel.isHidden = true
-        contentStack.addArrangedSubview(positionPanel)
+        positionHeader.configure(title: "Your Position")
+        for label in statKeyLabels {
+            label.font = Theme.Font.small
+            label.textColor = Theme.Color.textSecondary
+            label.adjustsFontForContentSizeCategory = true
+        }
+        for label in statValueLabels {
+            label.font = Theme.Font.dataStrong
+            label.textColor = Theme.Color.textPrimary
+            label.adjustsFontForContentSizeCategory = true
+            label.text = nil
+        }
 
-        // Active Price Alerts Panel
-        setupAlertsPanel()
-        alertsPanel.isHidden = true
-        contentStack.addArrangedSubview(alertsPanel)
+        alertsHeader.configure(title: "Active Price Alerts")
 
-        // Action Bar
+        buyButton.variant = .primary
+        buyButton.setTitle("Buy \(symbol)", for: .normal)
         buyButton.accessibilityIdentifier = "stock_detail_buy_button"
+        sellButton.variant = .danger
+        sellButton.setTitle("Sell \(symbol)", for: .normal)
         sellButton.accessibilityIdentifier = "stock_detail_sell_button"
 
         sellHintLabel.font = Theme.Font.small
         sellHintLabel.textColor = Theme.Color.textSecondary
         sellHintLabel.adjustsFontForContentSizeCategory = true
-        sellHintLabel.numberOfLines = 0
-        sellHintLabel.textAlignment = .center
-
-        let buttonsRow = UIStackView(arrangedSubviews: [sellButton, buyButton])
-        buttonsRow.axis = .horizontal
-        buttonsRow.distribution = .fillEqually
-        buttonsRow.spacing = Theme.Space.s3
-
-        let barStack = UIStackView(arrangedSubviews: [buttonsRow, sellHintLabel])
-        barStack.axis = .vertical
-        barStack.spacing = Theme.Space.s1
-        actionBar.addSubview(barStack)
-        barStack.pinEdges(
-            to: actionBar,
-            insets: UIEdgeInsets(top: Theme.Space.s3, left: Theme.Space.s4, bottom: Theme.Space.s3, right: Theme.Space.s4)
-        )
+        sellHintLabel.text = nil
     }
 
-    private func setupPositionPanel() {
-        let header = MeridianSectionHeaderView()
-        header.configure(title: "Your Position")
-
-        let sharesRow = makeStatRow(title: "Shares", valueLabel: positionSharesValue)
-        let avgCostRow = makeStatRow(title: "Average Cost", valueLabel: positionAvgCostValue)
-        let marketValRow = makeStatRow(title: "Market Value", valueLabel: positionMarketValue)
-        let pnlRow = makeStatRow(title: "Total P&L", valueLabel: positionPnLValue)
-
-        let stack = UIStackView(arrangedSubviews: [header, sharesRow, avgCostRow, marketValRow, pnlRow])
-        stack.axis = .vertical
-        stack.spacing = Theme.Space.s2
-        positionPanel.addSubview(stack)
-        stack.pinEdges(
-            to: positionPanel,
-            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s3, bottom: Theme.Space.s3, right: Theme.Space.s3)
-        )
+    @IBAction private func didTapAlert(_ sender: UIBarButtonItem) {
+        TactileFeedback.impact(.light)
+        presenter.didTapAlertButton()
     }
 
-    private func setupAlertsPanel() {
-        let header = MeridianSectionHeaderView()
-        header.configure(title: "Active Price Alerts")
+    @IBAction private func didTapBuy(_ sender: MeridianButton) {
+        presenter.didTapBuy()
+    }
 
-        alertsListStack.axis = .vertical
-        alertsListStack.spacing = Theme.Space.s2
-
-        let containerStack = UIStackView(arrangedSubviews: [header, alertsListStack])
-        containerStack.axis = .vertical
-        containerStack.spacing = Theme.Space.s2
-        alertsPanel.addSubview(containerStack)
-        containerStack.pinEdges(
-            to: alertsPanel,
-            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s3, bottom: Theme.Space.s3, right: Theme.Space.s3)
-        )
+    @IBAction private func didTapSell(_ sender: MeridianButton) {
+        presenter.didTapSell()
     }
 
     private func renderAlerts(_ alerts: [PriceAlertRecord]) {
@@ -257,24 +151,6 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
             row.alignment = .center
             alertsListStack.addArrangedSubview(row)
         }
-    }
-
-    private func makeStatRow(title: String, valueLabel: UILabel) -> UIStackView {
-        let keyLabel = UILabel()
-        keyLabel.font = Theme.Font.small
-        keyLabel.textColor = Theme.Color.textSecondary
-        keyLabel.adjustsFontForContentSizeCategory = true
-        keyLabel.text = title
-
-        valueLabel.font = Theme.Font.dataStrong
-        valueLabel.textColor = Theme.Color.textPrimary
-        valueLabel.adjustsFontForContentSizeCategory = true
-        valueLabel.textAlignment = .right
-
-        let row = UIStackView(arrangedSubviews: [keyLabel, valueLabel])
-        row.axis = .horizontal
-        row.distribution = .equalSpacing
-        return row
     }
 
     private func bind() {
@@ -352,18 +228,6 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
                 guard ranges.indices.contains(index) else { return }
                 TactileFeedback.selection()
                 self?.presenter.selectRange(ranges[index])
-            })
-            .disposed(by: disposeBag)
-
-        buyButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                self?.presenter.didTapBuy()
-            })
-            .disposed(by: disposeBag)
-
-        sellButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                self?.presenter.didTapSell()
             })
             .disposed(by: disposeBag)
     }

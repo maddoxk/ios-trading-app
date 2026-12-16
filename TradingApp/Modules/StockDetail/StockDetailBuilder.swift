@@ -13,7 +13,10 @@ enum StockDetailBuilder {
             interactor: interactor,
             router: router
         )
-        let viewController = StockDetailViewController(symbol: symbol, presenter: presenter)
+        let viewController = UIStoryboard(name: "StockDetail", bundle: nil)
+            .instantiateViewController(identifier: "StockDetailViewController") { coder in
+                StockDetailViewController(coder: coder, symbol: symbol, presenter: presenter)
+            }
         presenter.view = viewController
         router.viewController = viewController
         return viewController
