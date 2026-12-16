@@ -28,16 +28,27 @@ final class StockDetailRouter: StockDetailRouterProtocol {
     }
 
     func presentPriceAlertSheet(symbol: String) {
-        let alertVC = PriceAlertSheetViewController(
-            symbol: symbol,
-            marketSimulator: dependencies.marketSimulator,
-            repository: dependencies.portfolioRepository,
-            notificationDeliverer: dependencies.notificationDeliverer
-        )
+        let dependencies = self.dependencies
+        let alertVC = UIStoryboard(name: "StockDetail", bundle: nil)
+            .instantiateViewController(identifier: "PriceAlertSheetViewController") { coder in
+                PriceAlertSheetViewController(
+                    coder: coder,
+                    symbol: symbol,
+                    marketSimulator: dependencies.marketSimulator,
+                    repository: dependencies.portfolioRepository,
+                    notificationDeliverer: dependencies.notificationDeliverer
+                )
+            }
         let nav = UINavigationController(rootViewController: alertVC)
         if let sheet = nav.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
-            sheet.selectedDetentIdentifier = .medium
+            // A .medium() detent is too short for the price summary plus keypad on small phones.
+            let alertForm = UISheetPresentationController.Detent.custom(
+                identifier: .init("alertForm")
+            ) { context in
+                min(540, context.maximumDetentValue)
+            }
+            sheet.detents = [alertForm, .large()]
+            sheet.selectedDetentIdentifier = alertForm.identifier
             sheet.prefersGrabberVisible = true
         }
         viewController?.present(nav, animated: true)

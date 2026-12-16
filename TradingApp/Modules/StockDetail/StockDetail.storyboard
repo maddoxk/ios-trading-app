@@ -214,6 +214,100 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="detail-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
         </scene>
+        <scene sceneID="alert-vc-scene">
+            <objects>
+                <viewController storyboardIdentifier="PriceAlertSheetViewController" id="alert-vc" customClass="PriceAlertSheetViewController" customModule="TradingApp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="alert-vc-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <scrollView id="al-scroll" translatesAutoresizingMaskIntoConstraints="NO" showsVerticalScrollIndicator="NO">
+                                <subviews>
+                                    <stackView id="al-form" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
+                                        <subviews>
+                                            <segmentedControl id="al-direction" translatesAutoresizingMaskIntoConstraints="NO" selectedSegmentIndex="0" segmentControlStyle="plain">
+                                                <segments>
+                                                    <segment title="Above"/>
+                                                    <segment title="Below"/>
+                                                </segments>
+                                            </segmentedControl>
+                                            <view id="al-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                                <subviews>
+                                                    <stackView id="al-panel-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
+                                                        <subviews>
+                                                            <stackView id="al-row-current" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" distribution="equalSpacing">
+                                                                <subviews>
+                                                                    <label id="al-key-current" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Current Price"/>
+                                                                    <label id="al-val-current" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="$0.00"/>
+                                                                </subviews>
+                                                            </stackView>
+                                                            <stackView id="al-row-target" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" distribution="equalSpacing" alignment="center">
+                                                                <subviews>
+                                                                    <label id="al-key-target" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Target Price ($)"/>
+                                                                    <label id="al-val-target" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="$0.00"/>
+                                                                </subviews>
+                                                            </stackView>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                                <constraints>
+                                                    <constraint firstItem="al-panel-stack" firstAttribute="top" secondItem="al-panel" secondAttribute="top" constant="12" id="c-66"/>
+                                                    <constraint firstItem="al-panel-stack" firstAttribute="leading" secondItem="al-panel" secondAttribute="leading" constant="12" id="c-67"/>
+                                                    <constraint firstItem="al-panel" firstAttribute="trailing" secondItem="al-panel-stack" secondAttribute="trailing" constant="12" id="c-68"/>
+                                                    <constraint firstItem="al-panel" firstAttribute="bottom" secondItem="al-panel-stack" secondAttribute="bottom" constant="12" id="c-69"/>
+                                                </constraints>
+                                            </view>
+                                            <view id="al-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                            <view id="al-keypad" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="KeypadView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                            <button id="al-save" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                                <state key="normal" title="Set Price Alert"/>
+                                                <connections>
+                                                    <action selector="didTapSave:" destination="alert-vc" eventType="touchUpInside" id="a-70"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <viewLayoutGuide key="contentLayoutGuide" id="al-scroll-content"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="al-scroll-frame"/>
+                                <constraints>
+                                    <constraint firstItem="al-form" firstAttribute="top" secondItem="al-scroll-content" secondAttribute="top" constant="8" id="c-71"/>
+                                    <constraint firstItem="al-form" firstAttribute="leading" secondItem="al-scroll-content" secondAttribute="leading" constant="16" id="c-72"/>
+                                    <constraint firstItem="al-scroll-content" firstAttribute="trailing" secondItem="al-form" secondAttribute="trailing" constant="16" id="c-73"/>
+                                    <constraint firstItem="al-scroll-content" firstAttribute="bottom" secondItem="al-form" secondAttribute="bottom" constant="12" id="c-74"/>
+                                    <constraint firstItem="al-form" firstAttribute="width" secondItem="al-scroll-frame" secondAttribute="width" constant="-32" id="c-75"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="alert-vc-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="al-scroll" firstAttribute="top" secondItem="alert-vc-safe" secondAttribute="top" id="c-76"/>
+                            <constraint firstItem="al-scroll" firstAttribute="leading" secondItem="alert-vc-safe" secondAttribute="leading" id="c-77"/>
+                            <constraint firstItem="alert-vc-safe" firstAttribute="trailing" secondItem="al-scroll" secondAttribute="trailing" id="c-78"/>
+                            <constraint firstItem="alert-vc-safe" firstAttribute="bottom" secondItem="al-scroll" secondAttribute="bottom" id="c-79"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="alert-vc-nav">
+                        <barButtonItem key="leftBarButtonItem" id="al-cancel" title="Cancel">
+                            <connections>
+                                <action selector="didTapCancel:" destination="alert-vc" id="a-80"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="directionControl" destination="al-direction" id="o-81"/>
+                        <outlet property="currentCaption" destination="al-key-current" id="o-82"/>
+                        <outlet property="currentPriceLabel" destination="al-val-current" id="o-83"/>
+                        <outlet property="targetCaption" destination="al-key-target" id="o-84"/>
+                        <outlet property="targetPriceLabel" destination="al-val-target" id="o-85"/>
+                        <outlet property="errorCallout" destination="al-error" id="o-86"/>
+                        <outlet property="keypadView" destination="al-keypad" id="o-87"/>
+                        <outlet property="saveButton" destination="al-save" id="o-88"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="alert-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
     </scenes>
     <resources>
         <systemColor name="systemBackgroundColor">

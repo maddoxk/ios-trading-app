@@ -69,6 +69,25 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(app.buttons["trade_hold_confirm_button"].waitForExistence(timeout: 5))
     }
 
+    func testPriceAlertShowsTheTypedPrice() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+        let alertButton = app.buttons["stock_detail_alert_button"]
+        XCTAssertTrue(alertButton.waitForExistence(timeout: 5))
+        alertButton.tap()
+
+        XCTAssertTrue(app.buttons["keypad_key_1"].waitForExistence(timeout: 5))
+        for key in ["1", "9", "5"] {
+            app.buttons["keypad_key_\(key)"].tap()
+        }
+
+        let price = app.staticTexts["alert_target_price_label"]
+        XCTAssertTrue(price.exists)
+        XCTAssertEqual(price.label, "$195")
+        XCTAssertGreaterThanOrEqual(price.frame.height, 16, "typed price is squashed")
+        XCTAssertTrue(price.isHittable, "typed price is not visible")
+    }
+
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-inMemoryPersistence"]

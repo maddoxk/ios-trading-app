@@ -12,19 +12,22 @@ final class PriceAlertSheetViewController: UIViewController {
     private let notificationDeliverer: AlertNotificationDelivering
     private let disposeBag = DisposeBag()
 
-    private let directionControl = UISegmentedControl(items: AlertDirection.allCases.map(\.label))
-    private let currentPriceLabel = UILabel()
-    private let targetPriceLabel = UILabel()
-    private let errorCallout = MeridianCalloutView()
-    private let keypadView = KeypadView()
-    private let saveButton = MeridianButton(title: "Set Price Alert", variant: .primary)
+    @IBOutlet private var directionControl: UISegmentedControl!
+    @IBOutlet private var currentCaption: UILabel!
+    @IBOutlet private var currentPriceLabel: UILabel!
+    @IBOutlet private var targetCaption: UILabel!
+    @IBOutlet private var targetPriceLabel: UILabel!
+    @IBOutlet private var errorCallout: MeridianCalloutView!
+    @IBOutlet private var keypadView: KeypadView!
+    @IBOutlet private var saveButton: MeridianButton!
 
     private let targetInputRelay = BehaviorRelay<String>(value: "")
     /// True while the target still holds the auto-suggested price, so typing replaces it.
     private var targetIsSuggested = false
     private let directionRelay = BehaviorRelay<AlertDirection>(value: .above)
 
-    init(
+    init?(
+        coder: NSCoder,
         symbol: String,
         marketSimulator: MarketSimulatorProtocol,
         repository: PortfolioRepositoryProtocol,
@@ -34,11 +37,11 @@ final class PriceAlertSheetViewController: UIViewController {
         self.marketSimulator = marketSimulator
         self.repository = repository
         self.notificationDeliverer = notificationDeliverer
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("Use init(coder:symbol:marketSimulator:repository:notificationDeliverer:)")
     }
 
     override func viewDidLoad() {
@@ -51,9 +54,7 @@ final class PriceAlertSheetViewController: UIViewController {
         title = "\(symbol) Price Alert"
         view.backgroundColor = Theme.Color.surfaceGround
 
-        let close = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(didTapCancel))
-        close.accessibilityIdentifier = "alert_cancel_button"
-        navigationItem.leftBarButtonItem = close
+        navigationItem.leftBarButtonItem?.accessibilityIdentifier = "alert_cancel_button"
 
         if let initialPrice = marketSimulator.currentQuote(for: symbol)?.price {
             let suggested = (initialPrice * Decimal(string: "1.02")!).rounded(scale: 2)
@@ -63,7 +64,6 @@ final class PriceAlertSheetViewController: UIViewController {
             targetInputRelay.accept("0")
         }
 
-        directionControl.selectedSegmentIndex = 0
         directionControl.backgroundColor = Theme.Color.surfaceRaised
         directionControl.selectedSegmentTintColor = Theme.Color.actionPrimary
         directionControl.setTitleTextAttributes([
@@ -76,68 +76,31 @@ final class PriceAlertSheetViewController: UIViewController {
         ], for: .selected)
         directionControl.accessibilityIdentifier = "alert_direction_picker"
 
-        let summaryPanel = MeridianPanelView()
-        let currentCaption = UILabel()
-        currentCaption.font = Theme.Font.small
-        currentCaption.textColor = Theme.Color.textSecondary
-        currentCaption.adjustsFontForContentSizeCategory = true
-        currentCaption.text = "Current Price"
+        for caption in [currentCaption, targetCaption] {
+            caption?.font = Theme.Font.small
+            caption?.textColor = Theme.Color.textSecondary
+            caption?.adjustsFontForContentSizeCategory = true
+        }
 
         currentPriceLabel.font = Theme.Font.dataStrong
         currentPriceLabel.textColor = Theme.Color.textPrimary
         currentPriceLabel.adjustsFontForContentSizeCategory = true
-
-        let currentRow = UIStackView(arrangedSubviews: [currentCaption, currentPriceLabel])
-        currentRow.axis = .horizontal
-        currentRow.distribution = .equalSpacing
-
-        let targetCaption = UILabel()
-        targetCaption.font = Theme.Font.small
-        targetCaption.textColor = Theme.Color.textSecondary
-        targetCaption.adjustsFontForContentSizeCategory = true
-        targetCaption.text = "Target Price ($)"
+        currentPriceLabel.text = nil
 
         targetPriceLabel.font = Theme.Font.heading
         targetPriceLabel.textColor = Theme.Color.textPrimary
         targetPriceLabel.adjustsFontForContentSizeCategory = true
         targetPriceLabel.accessibilityIdentifier = "alert_target_price_label"
 
-        let targetRow = UIStackView(arrangedSubviews: [targetCaption, targetPriceLabel])
-        targetRow.axis = .horizontal
-        targetRow.alignment = .center
-        targetRow.distribution = .equalSpacing
-
-        let panelStack = UIStackView(arrangedSubviews: [currentRow, targetRow])
-        panelStack.axis = .vertical
-        panelStack.spacing = Theme.Space.s2
-        summaryPanel.addSubview(panelStack)
-        panelStack.pinEdges(
-            to: summaryPanel,
-            insets: UIEdgeInsets(top: Theme.Space.s3, left: Theme.Space.s3, bottom: Theme.Space.s3, right: Theme.Space.s3)
-        )
-
-        errorCallout.isHidden = true
-
         keypadView.onKeyTap = { [weak self] input in
             self?.handleKeypad(input)
         }
 
         saveButton.accessibilityIdentifier = "alert_save_button"
+    }
 
-        let mainStack = UIStackView(arrangedSubviews: [
-            directionControl,
-            summaryPanel,
-            errorCallout,
-            keypadView,
-            saveButton
-        ])
-        mainStack.axis = .vertical
-        mainStack.spacing = Theme.Space.s2
-        view.addSubview(mainStack)
-        mainStack.pinToSafeArea(
-            of: view,
-            insets: UIEdgeInsets(top: Theme.Space.s2, left: Theme.Space.s4, bottom: Theme.Space.s3, right: Theme.Space.s4)
-        )
+    @IBAction private func didTapSave(_ sender: MeridianButton) {
+        saveAlert()
     }
 
     private func bind() {
@@ -172,11 +135,6 @@ final class PriceAlertSheetViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
-        saveButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                self?.saveAlert()
-            })
-            .disposed(by: disposeBag)
     }
 
     private func handleKeypad(_ input: KeypadInput) {
@@ -229,7 +187,7 @@ final class PriceAlertSheetViewController: UIViewController {
             .disposed(by: disposeBag)
     }
 
-    @objc private func didTapCancel() {
+    @IBAction private func didTapCancel(_ sender: UIBarButtonItem) {
         dismiss(animated: true)
     }
 }
