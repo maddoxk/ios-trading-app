@@ -15,7 +15,10 @@ final class WatchlistRouter: WatchlistRouterProtocol {
     }
 
     func presentAddTickerModal(presenter: WatchlistPresenterProtocol) {
-        let addVC = WatchlistAddViewController(presenter: presenter)
+        let addVC = UIStoryboard(name: "Watchlist", bundle: nil)
+            .instantiateViewController(identifier: "WatchlistAddViewController") { coder in
+                WatchlistAddViewController(coder: coder, presenter: presenter)
+            }
         let nav = UINavigationController(rootViewController: addVC)
         if let sheet = nav.sheetPresentationController {
             sheet.detents = [.medium(), .large()]

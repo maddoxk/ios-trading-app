@@ -7,22 +7,22 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
     private let presenter: WatchlistPresenterProtocol
     private let disposeBag = DisposeBag()
 
-    private let tableView = UITableView(frame: .zero, style: .plain)
+    @IBOutlet private var tableView: UITableView!
+    @IBOutlet private var emptyStateView: MeridianEmptyStateView!
+    @IBOutlet private var statusHeaderView: UIView!
+    @IBOutlet private var statusTag: MeridianTagView!
     private let refreshControl = UIRefreshControl()
-    private let emptyStateView = MeridianEmptyStateView()
-    private let statusHeaderView = UIView()
-    private let statusTag = MeridianTagView()
 
     private var dataSource: UITableViewDiffableDataSource<Int, String>!
     private var viewModelsBySymbol: [String: WatchlistRowViewModel] = [:]
 
-    init(presenter: WatchlistPresenterProtocol) {
+    init?(coder: NSCoder, presenter: WatchlistPresenterProtocol) {
         self.presenter = presenter
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("Use init(coder:presenter:)")
     }
 
     override func viewDidLoad() {
@@ -36,40 +36,18 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
         title = "Watchlist"
         view.backgroundColor = Theme.Color.surfaceGround
 
-        let addButton = UIBarButtonItem(
-            image: UIImage(systemName: "plus"),
-            style: .plain,
-            target: nil,
-            action: nil
-        )
-        addButton.accessibilityLabel = "Add ticker to watchlist"
-        addButton.accessibilityIdentifier = "watchlist_add_button"
-        navigationItem.rightBarButtonItem = addButton
-
-        addButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                TactileFeedback.impact(.light)
-                self?.presenter.didTapAddButton()
-            })
-            .disposed(by: disposeBag)
+        let addButton = navigationItem.rightBarButtonItem
+        addButton?.accessibilityLabel = "Add ticker to watchlist"
+        addButton?.accessibilityIdentifier = "watchlist_add_button"
 
         statusTag.configure(text: "Simulated · Live", intent: .success, showDot: true)
         statusHeaderView.backgroundColor = Theme.Color.surfaceGround
-        statusHeaderView.addSubview(statusTag)
-        statusTag.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            statusTag.leadingAnchor.constraint(equalTo: statusHeaderView.leadingAnchor, constant: Theme.Space.s4),
-            statusTag.topAnchor.constraint(equalTo: statusHeaderView.topAnchor, constant: Theme.Space.s2),
-            statusTag.bottomAnchor.constraint(equalTo: statusHeaderView.bottomAnchor, constant: -Theme.Space.s2)
-        ])
-        statusHeaderView.frame = CGRect(x: 0, y: 0, width: 320, height: 40)
 
         tableView.backgroundColor = Theme.Color.surfaceGround
         tableView.separatorColor = Theme.Color.borderSubtle
         tableView.separatorInset = UIEdgeInsets(top: 0, left: Theme.Space.s4, bottom: 0, right: Theme.Space.s4)
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 62
-        tableView.tableHeaderView = statusHeaderView
         tableView.tableFooterView = UIView()
         tableView.register(WatchlistCell.self, forCellReuseIdentifier: WatchlistCell.reuseIdentifier)
         tableView.delegate = self
@@ -84,9 +62,6 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
         )
         tableView.refreshControl = refreshControl
 
-        view.addSubview(tableView)
-        tableView.pinToSafeArea(of: view)
-
         emptyStateView.configure(
             title: "No tickers in watchlist",
             message: "Add symbols from the simulated market to monitor live prices and charts.",
@@ -96,8 +71,11 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
             self?.presenter.didTapAddButton()
         }
         emptyStateView.isHidden = true
-        view.addSubview(emptyStateView)
-        emptyStateView.pinToSafeArea(of: view)
+    }
+
+    @IBAction private func didTapAdd(_ sender: UIBarButtonItem) {
+        TactileFeedback.impact(.light)
+        presenter.didTapAddButton()
     }
 
     private func configureDataSource() {

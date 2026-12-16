@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="watchlist-vc-scene">
+            <objects>
+                <viewController storyboardIdentifier="WatchlistViewController" id="watchlist-vc" customClass="WatchlistViewController" customModule="TradingApp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="watchlist-vc-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <tableView id="table" translatesAutoresizingMaskIntoConstraints="NO" style="plain" clipsSubviews="YES" dragInteractionEnabled="YES">
+                                <view id="status-header" translatesAutoresizingMaskIntoConstraints="YES" key="tableHeaderView">
+                                    <rect key="frame" x="0" y="0" width="393" height="40"/>
+                                    <subviews>
+                                        <view id="status-tag" translatesAutoresizingMaskIntoConstraints="NO" customClass="MeridianTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                    </subviews>
+                                    <constraints>
+                                        <constraint firstItem="status-tag" firstAttribute="leading" secondItem="status-header" secondAttribute="leading" constant="16" id="c-1"/>
+                                        <constraint firstItem="status-tag" firstAttribute="top" secondItem="status-header" secondAttribute="top" constant="8" id="c-2"/>
+                                        <constraint firstItem="status-header" firstAttribute="bottom" secondItem="status-tag" secondAttribute="bottom" constant="8" id="c-3"/>
+                                    </constraints>
+                                </view>
+                            </tableView>
+                            <view id="empty" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" customClass="MeridianEmptyStateView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="watchlist-vc-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="table" firstAttribute="top" secondItem="watchlist-vc-safe" secondAttribute="top" id="c-4"/>
+                            <constraint firstItem="table" firstAttribute="leading" secondItem="watchlist-vc-safe" secondAttribute="leading" id="c-5"/>
+                            <constraint firstItem="watchlist-vc-safe" firstAttribute="trailing" secondItem="table" secondAttribute="trailing" id="c-6"/>
+                            <constraint firstItem="watchlist-vc-safe" firstAttribute="bottom" secondItem="table" secondAttribute="bottom" id="c-7"/>
+                            <constraint firstItem="empty" firstAttribute="top" secondItem="watchlist-vc-safe" secondAttribute="top" id="c-8"/>
+                            <constraint firstItem="empty" firstAttribute="leading" secondItem="watchlist-vc-safe" secondAttribute="leading" id="c-9"/>
+                            <constraint firstItem="watchlist-vc-safe" firstAttribute="trailing" secondItem="empty" secondAttribute="trailing" id="c-10"/>
+                            <constraint firstItem="watchlist-vc-safe" firstAttribute="bottom" secondItem="empty" secondAttribute="bottom" id="c-11"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Watchlist" id="watchlist-vc-nav">
+                        <barButtonItem key="rightBarButtonItem" id="add-item" image="plus" catalog="system">
+                            <connections>
+                                <action selector="didTapAdd:" destination="watchlist-vc" id="a-12"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="tableView" destination="table" id="o-13"/>
+                        <outlet property="statusHeaderView" destination="status-header" id="o-14"/>
+                        <outlet property="statusTag" destination="status-tag" id="o-15"/>
+                        <outlet property="emptyStateView" destination="empty" id="o-16"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="watchlist-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="add-vc-scene">
+            <objects>
+                <viewController storyboardIdentifier="WatchlistAddViewController" id="add-vc" customClass="WatchlistAddViewController" customModule="TradingApp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="add-vc-view">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <tableView id="add-table" translatesAutoresizingMaskIntoConstraints="NO" style="plain" clipsSubviews="YES" rowHeight="-1" estimatedRowHeight="-1"/>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="add-vc-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="add-table" firstAttribute="top" secondItem="add-vc-safe" secondAttribute="top" id="c-17"/>
+                            <constraint firstItem="add-table" firstAttribute="leading" secondItem="add-vc-safe" secondAttribute="leading" id="c-18"/>
+                            <constraint firstItem="add-vc-safe" firstAttribute="trailing" secondItem="add-table" secondAttribute="trailing" id="c-19"/>
+                            <constraint firstItem="add-vc-safe" firstAttribute="bottom" secondItem="add-table" secondAttribute="bottom" id="c-20"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Add Ticker" id="add-vc-nav">
+                        <barButtonItem key="rightBarButtonItem" id="done-item" title="Done" style="done">
+                            <connections>
+                                <action selector="didTapDone:" destination="add-vc" id="a-21"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="tableView" destination="add-table" id="o-22"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="add-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

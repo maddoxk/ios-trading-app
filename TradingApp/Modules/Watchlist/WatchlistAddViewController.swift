@@ -8,17 +8,17 @@ final class WatchlistAddViewController: UIViewController {
     private let presenter: WatchlistPresenterProtocol
     private let disposeBag = DisposeBag()
 
-    private let tableView = UITableView(frame: .zero, style: .plain)
+    @IBOutlet private var tableView: UITableView!
     private let searchController = UISearchController(searchResultsController: nil)
     private var items: [WatchlistUniverseItem] = []
 
-    init(presenter: WatchlistPresenterProtocol) {
+    init?(coder: NSCoder, presenter: WatchlistPresenterProtocol) {
         self.presenter = presenter
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("Use init(coder:presenter:)")
     }
 
     override func viewDidLoad() {
@@ -30,13 +30,6 @@ final class WatchlistAddViewController: UIViewController {
     private func setupUI() {
         title = "Add Ticker"
         view.backgroundColor = Theme.Color.surfaceGround
-
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Done",
-            style: .done,
-            target: self,
-            action: #selector(didTapDone)
-        )
 
         searchController.obscuresBackgroundDuringPresentation = false
         searchController.searchBar.placeholder = "Search symbol, company, or sector"
@@ -51,8 +44,6 @@ final class WatchlistAddViewController: UIViewController {
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "UniverseCell")
         tableView.dataSource = self
         tableView.delegate = self
-        view.addSubview(tableView)
-        tableView.pinToSafeArea(of: view)
     }
 
     private func bind() {
@@ -71,7 +62,7 @@ final class WatchlistAddViewController: UIViewController {
             .disposed(by: disposeBag)
     }
 
-    @objc private func didTapDone() {
+    @IBAction private func didTapDone(_ sender: UIBarButtonItem) {
         presenter.updateSearchQuery("")
         dismiss(animated: true)
     }

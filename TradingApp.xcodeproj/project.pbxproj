@@ -44,6 +44,7 @@
 		5E252BEE506778E154A8DAE4 /* TradeViewController.swift */ = {isa = PBXBuildFile; fileRef = 0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */; };
 		5629ED6F2968345A982D0EB2 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
 		9C7321AECDD578ACA7E769E9 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
+		A48788B297A36FF68E037DE5 /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
 		9EC6C32A91FF0E95E868CE17 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
 		05FD329F0D55B29463A5B770 /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
 		DD4C0561E646FC923BC67D7D /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
@@ -162,6 +163,7 @@
 		0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeViewController.swift; sourceTree = "<group>"; };
 		3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparklineView.swift; sourceTree = "<group>"; };
 		783189CD05113E4F5B340C9E /* WatchlistCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistCell.swift; sourceTree = "<group>"; };
+		4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Watchlist.storyboard; sourceTree = "<group>"; };
 		AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistAddViewController.swift; sourceTree = "<group>"; };
 		48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistBuilder.swift; sourceTree = "<group>"; };
 		C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistInteractor.swift; sourceTree = "<group>"; };
@@ -337,6 +339,7 @@
 			isa = PBXGroup;
 			children = (
 				AE6F373C5289168B08FF605F /* Cells */,
+				4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */,
 				AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */,
 				48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */,
 				C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */,
@@ -648,6 +651,7 @@
 			files = (
 				78A385AB743F90C50CC76A36 /* Assets.xcassets */,
 				7E0133D3496BC51E99ABB23A /* LaunchScreen.storyboard */,
+				A48788B297A36FF68E037DE5 /* Watchlist.storyboard */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
