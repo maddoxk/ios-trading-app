@@ -1,8 +1,8 @@
 import UIKit
 
-/// Meridian Tag chip (`radiusSm`, semantic `-bg` and `-text` pair, tabular mono or small text).
+/// Tag chip (`radiusSm`, semantic `-bg` and `-text` pair, tabular mono or small text).
 /// Always carries text so color never conveys meaning alone.
-final class MeridianTagView: UIView {
+final class AppTagView: UIView {
 
     enum Intent {
         case neutral

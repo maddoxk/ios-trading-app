@@ -10,7 +10,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     @IBOutlet private var orderFormContainer: UIView!
     @IBOutlet private var headerLabel: UILabel!
     @IBOutlet private var orderTypeControl: UISegmentedControl!
-    @IBOutlet private var summaryPanel: MeridianPanelView!
+    @IBOutlet private var summaryPanel: AppPanelView!
     @IBOutlet private var priceLabel: UILabel!
 
     @IBOutlet private var qtyRowButton: UIControl!
@@ -26,16 +26,16 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     @IBOutlet private var balanceRow: UIStackView!
     @IBOutlet private var estimatedTotalLabel: UILabel!
     @IBOutlet private var balanceLabel: UILabel!
-    @IBOutlet private var errorCallout: MeridianCalloutView!
+    @IBOutlet private var errorCallout: AppCalloutView!
     @IBOutlet private var keypadView: KeypadView!
     @IBOutlet private var confirmButton: HoldConfirmButton!
 
-    @IBOutlet private var successPanel: MeridianPanelView!
+    @IBOutlet private var successPanel: AppPanelView!
     @IBOutlet private var successBadge: UIImageView!
     @IBOutlet private var successTitleLabel: UILabel!
     @IBOutlet private var successDetailLabel: UILabel!
     @IBOutlet private var successTotalLabel: UILabel!
-    @IBOutlet private var doneButton: MeridianButton!
+    @IBOutlet private var doneButton: AppButton!
 
     private var didShowSuccess = false
 

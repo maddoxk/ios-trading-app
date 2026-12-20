@@ -68,13 +68,13 @@
 		4BF9CC699A52E36EC05B45F9 /* PortfolioMath.swift */ = {isa = PBXBuildFile; fileRef = 1E0DC0BE01382F68A50993D2 /* PortfolioMath.swift */; };
 		7A4BF61CE76C41A63187D7D0 /* PortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = 0E3480FA6494738236657DA1 /* PortfolioRepository.swift */; };
 		F1FEB0EEDA1E090571B57233 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
-		01232274AF75461EA16D7D53 /* MeridianButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* MeridianButton.swift */; };
-		8F5BFA5F7F6DA60C13957652 /* MeridianCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */; };
-		7FD630EB092B56BDF53796AD /* MeridianEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */; };
-		F5D6F54886181DC10A779435 /* MeridianPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* MeridianPanelView.swift */; };
-		177684810E6AB09197349350 /* MeridianSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */; };
-		58092AC9026601DA2963A246 /* MeridianTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */; };
-		31FEFA1F7D299902E3DDCDFC /* MeridianToastBanner.swift */ = {isa = PBXBuildFile; fileRef = 9B24EE5C04CBCB3D22581AC6 /* MeridianToastBanner.swift */; };
+		01232274AF75461EA16D7D53 /* AppButton.swift */ = {isa = PBXBuildFile; fileRef = 9E87A4EC0A0B4381147805DF /* AppButton.swift */; };
+		8F5BFA5F7F6DA60C13957652 /* AppCalloutView.swift */ = {isa = PBXBuildFile; fileRef = 1EFD41343A780CE52B676A5E /* AppCalloutView.swift */; };
+		7FD630EB092B56BDF53796AD /* AppEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = B190278B135A30236357AC12 /* AppEmptyStateView.swift */; };
+		F5D6F54886181DC10A779435 /* AppPanelView.swift */ = {isa = PBXBuildFile; fileRef = 682AB2198870673287AEA102 /* AppPanelView.swift */; };
+		177684810E6AB09197349350 /* AppSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = DB981B924F0DDF23B42E4275 /* AppSectionHeaderView.swift */; };
+		58092AC9026601DA2963A246 /* AppTagView.swift */ = {isa = PBXBuildFile; fileRef = 7757E952ADA5C1EE79E466B2 /* AppTagView.swift */; };
+		31FEFA1F7D299902E3DDCDFC /* AppToastBanner.swift */ = {isa = PBXBuildFile; fileRef = 9B24EE5C04CBCB3D22581AC6 /* AppToastBanner.swift */; };
 		1EDB60EB0FCBFD8A7D78ACC0 /* TactileFeedback.swift */ = {isa = PBXBuildFile; fileRef = 4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */; };
 		9C904DEE45BC73EE7F1AD31B /* TactilePhysics.swift */ = {isa = PBXBuildFile; fileRef = F5AC621B88F44B95445600BD /* TactilePhysics.swift */; };
 		338BE5EE36C8CD7312054C07 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
@@ -190,13 +190,13 @@
 		1E0DC0BE01382F68A50993D2 /* PortfolioMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioMath.swift; sourceTree = "<group>"; };
 		0E3480FA6494738236657DA1 /* PortfolioRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioRepository.swift; sourceTree = "<group>"; };
 		E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioRepositoryProtocol.swift; sourceTree = "<group>"; };
-		9E87A4EC0A0B4381147805DF /* MeridianButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianButton.swift; sourceTree = "<group>"; };
-		1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianCalloutView.swift; sourceTree = "<group>"; };
-		B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianEmptyStateView.swift; sourceTree = "<group>"; };
-		682AB2198870673287AEA102 /* MeridianPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianPanelView.swift; sourceTree = "<group>"; };
-		DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianSectionHeaderView.swift; sourceTree = "<group>"; };
-		7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianTagView.swift; sourceTree = "<group>"; };
-		9B24EE5C04CBCB3D22581AC6 /* MeridianToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeridianToastBanner.swift; sourceTree = "<group>"; };
+		9E87A4EC0A0B4381147805DF /* AppButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppButton.swift; sourceTree = "<group>"; };
+		1EFD41343A780CE52B676A5E /* AppCalloutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCalloutView.swift; sourceTree = "<group>"; };
+		B190278B135A30236357AC12 /* AppEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEmptyStateView.swift; sourceTree = "<group>"; };
+		682AB2198870673287AEA102 /* AppPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPanelView.swift; sourceTree = "<group>"; };
+		DB981B924F0DDF23B42E4275 /* AppSectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSectionHeaderView.swift; sourceTree = "<group>"; };
+		7757E952ADA5C1EE79E466B2 /* AppTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTagView.swift; sourceTree = "<group>"; };
+		9B24EE5C04CBCB3D22581AC6 /* AppToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppToastBanner.swift; sourceTree = "<group>"; };
 		4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactileFeedback.swift; sourceTree = "<group>"; };
 		F5AC621B88F44B95445600BD /* TactilePhysics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TactilePhysics.swift; sourceTree = "<group>"; };
 		192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Decimal+Helpers.swift"; sourceTree = "<group>"; };
@@ -407,18 +407,18 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
-		12B515A858852E2DF68453E5 /* MeridianComponents */ = {
+		12B515A858852E2DF68453E5 /* Components */ = {
 			isa = PBXGroup;
 			children = (
-				9E87A4EC0A0B4381147805DF /* MeridianButton.swift */,
-				1EFD41343A780CE52B676A5E /* MeridianCalloutView.swift */,
-				B190278B135A30236357AC12 /* MeridianEmptyStateView.swift */,
-				682AB2198870673287AEA102 /* MeridianPanelView.swift */,
-				DB981B924F0DDF23B42E4275 /* MeridianSectionHeaderView.swift */,
-				7757E952ADA5C1EE79E466B2 /* MeridianTagView.swift */,
-				9B24EE5C04CBCB3D22581AC6 /* MeridianToastBanner.swift */,
+				9E87A4EC0A0B4381147805DF /* AppButton.swift */,
+				1EFD41343A780CE52B676A5E /* AppCalloutView.swift */,
+				B190278B135A30236357AC12 /* AppEmptyStateView.swift */,
+				682AB2198870673287AEA102 /* AppPanelView.swift */,
+				DB981B924F0DDF23B42E4275 /* AppSectionHeaderView.swift */,
+				7757E952ADA5C1EE79E466B2 /* AppTagView.swift */,
+				9B24EE5C04CBCB3D22581AC6 /* AppToastBanner.swift */,
 			);
-			path = MeridianComponents;
+			path = Components;
 			sourceTree = "<group>";
 		};
 		75B776C5217C569553B0D910 /* Tactile */ = {
@@ -433,7 +433,7 @@
 		47B75F5E2D15762C3C983FB0 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				12B515A858852E2DF68453E5 /* MeridianComponents */,
+				12B515A858852E2DF68453E5 /* Components */,
 				75B776C5217C569553B0D910 /* Tactile */,
 				192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */,
 				13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */,
@@ -743,13 +743,13 @@
 				4BF9CC699A52E36EC05B45F9 /* PortfolioMath.swift */,
 				7A4BF61CE76C41A63187D7D0 /* PortfolioRepository.swift */,
 				F1FEB0EEDA1E090571B57233 /* PortfolioRepositoryProtocol.swift */,
-				01232274AF75461EA16D7D53 /* MeridianButton.swift */,
-				8F5BFA5F7F6DA60C13957652 /* MeridianCalloutView.swift */,
-				7FD630EB092B56BDF53796AD /* MeridianEmptyStateView.swift */,
-				F5D6F54886181DC10A779435 /* MeridianPanelView.swift */,
-				177684810E6AB09197349350 /* MeridianSectionHeaderView.swift */,
-				58092AC9026601DA2963A246 /* MeridianTagView.swift */,
-				31FEFA1F7D299902E3DDCDFC /* MeridianToastBanner.swift */,
+				01232274AF75461EA16D7D53 /* AppButton.swift */,
+				8F5BFA5F7F6DA60C13957652 /* AppCalloutView.swift */,
+				7FD630EB092B56BDF53796AD /* AppEmptyStateView.swift */,
+				F5D6F54886181DC10A779435 /* AppPanelView.swift */,
+				177684810E6AB09197349350 /* AppSectionHeaderView.swift */,
+				58092AC9026601DA2963A246 /* AppTagView.swift */,
+				31FEFA1F7D299902E3DDCDFC /* AppToastBanner.swift */,
 				1EDB60EB0FCBFD8A7D78ACC0 /* TactileFeedback.swift */,
 				9C904DEE45BC73EE7F1AD31B /* TactilePhysics.swift */,
 				338BE5EE36C8CD7312054C07 /* Decimal+Helpers.swift */,

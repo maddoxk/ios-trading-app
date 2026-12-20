@@ -1,11 +1,11 @@
 import UIKit
 
-/// Meridian button adhering to Meridian Design System rules:
+/// button:
 /// - Variants: `.primary`, `.secondary`, `.danger`, `.minimal`
 /// - States: default, highlighted/pressed (darker hue), disabled (muted + explanation support),
 ///   loading (spinner replaces title), success (check + past-tense verb)
 /// - `radiusSm` (2pt) near-square geometry, 44pt minimum touch height on mobile.
-final class MeridianButton: UIButton {
+final class AppButton: UIButton {
 
     enum Variant {
         case primary
@@ -79,7 +79,7 @@ final class MeridianButton: UIButton {
     private func setup() {
         titleLabel?.font = Theme.Font.title
         titleLabel?.adjustsFontForContentSizeCategory = true
-        layer.cornerRadius = Theme.Radius.sm
+        layer.cornerRadius = 22
         contentEdgeInsets = UIEdgeInsets(
             top: Theme.Space.s2,
             left: Theme.Space.s4,
@@ -94,7 +94,7 @@ final class MeridianButton: UIButton {
 
         addTarget(self, action: #selector(didTapFireHaptic), for: .touchUpInside)
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: MeridianButton, _) in
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: AppButton, _) in
             self.applyStyle()
         }
 

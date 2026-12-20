@@ -4,11 +4,11 @@ final class PortfolioPendingOrderCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PortfolioPendingOrderCell"
 
-    private let panel = MeridianPanelView()
-    private let sideTag = MeridianTagView()
+    private let panel = AppPanelView()
+    private let sideTag = AppTagView()
     private let symbolLabel = UILabel()
     private let detailLabel = UILabel()
-    private let cancelButton = MeridianButton(title: "Cancel", variant: .secondary)
+    private let cancelButton = AppButton(title: "Cancel", variant: .secondary)
     private var onCancel: (() -> Void)?
 
     override init(frame: CGRect) {

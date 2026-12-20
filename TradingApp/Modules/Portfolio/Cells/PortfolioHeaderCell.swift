@@ -4,10 +4,10 @@ final class PortfolioHeaderCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PortfolioHeaderCell"
 
-    private let panel = MeridianPanelView()
+    private let panel = AppPanelView()
     private let captionLabel = UILabel()
     private let totalValueLabel = UILabel()
-    private let pnlTag = MeridianTagView()
+    private let pnlTag = AppTagView()
     private let chartView = PortfolioLineChartView()
     private let cashValueLabel = UILabel()
     private let buyingPowerValueLabel = UILabel()

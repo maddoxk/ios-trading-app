@@ -26,7 +26,7 @@
                                                             <segment title="Limit"/>
                                                         </segments>
                                                     </segmentedControl>
-                                                    <view id="summary-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                                    <view id="summary-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                         <subviews>
                                                             <stackView id="summary-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="4">
                                                                 <subviews>
@@ -92,7 +92,7 @@
                                                             <constraint firstItem="summary-panel" firstAttribute="bottom" secondItem="summary-stack" secondAttribute="bottom" constant="8" id="c-16"/>
                                                         </constraints>
                                                     </view>
-                                                    <view id="trade-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                    <view id="trade-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="AppCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                                     <view id="spacer" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" userInteractionEnabled="NO">
                                                         <constraints>
                                                             <constraint firstItem="spacer" firstAttribute="height" constant="0" priority="1" id="c-17"/>
@@ -127,7 +127,7 @@
                                     <constraint firstItem="form-container" firstAttribute="height" secondItem="form-scroll-frame" secondAttribute="height" constant="-12" priority="740" id="c-29"/>
                                 </constraints>
                             </scrollView>
-                            <view id="success-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                            <view id="success-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                 <subviews>
                                     <stackView id="success-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="12" alignment="center">
                                         <subviews>
@@ -135,7 +135,7 @@
                                             <label id="success-title" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Order Filled" textAlignment="center"/>
                                             <label id="success-detail" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Bought 1 share" textAlignment="center" numberOfLines="0"/>
                                             <label id="success-total" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Total $0.00" textAlignment="center"/>
-                                            <button id="done" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                            <button id="done" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
                                                 <state key="normal" title="Done"/>
                                                 <connections>
                                                     <action selector="didTapClose:" destination="trade-vc" eventType="touchUpInside" id="a-30"/>

@@ -1,7 +1,7 @@
 import UIKit
 
-/// Meridian uppercase tracked section label (`label` typography + optional mono count).
-final class MeridianSectionHeaderView: UIView {
+/// uppercase tracked section label (`label` typography + optional mono count).
+final class AppSectionHeaderView: UIView {
 
     private let titleLabel = UILabel()
     private let countLabel = UILabel()

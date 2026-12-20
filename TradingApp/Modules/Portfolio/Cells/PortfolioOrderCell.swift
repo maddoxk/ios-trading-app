@@ -4,8 +4,8 @@ final class PortfolioOrderCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PortfolioOrderCell"
 
-    private let panel = MeridianPanelView()
-    private let sideTag = MeridianTagView()
+    private let panel = AppPanelView()
+    private let sideTag = AppTagView()
     private let symbolLabel = UILabel()
     private let detailLabel = UILabel()
     private let totalLabel = UILabel()

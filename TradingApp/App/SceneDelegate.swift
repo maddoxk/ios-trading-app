@@ -58,7 +58,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] order in
                 let verb = order.side == .buy ? "Bought" : "Sold"
-                MeridianToastBanner.show(
+                AppToastBanner.show(
                     in: self?.window,
                     severity: .success,
                     title: "Limit Order Filled",
@@ -70,7 +70,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         deps.priceAlertMonitor.triggeredAlerts
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] triggered in
-                MeridianToastBanner.show(
+                AppToastBanner.show(
                     in: self?.window,
                     severity: .info,
                     title: "\(triggered.alert.symbol) Price Alert",

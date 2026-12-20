@@ -558,7 +558,7 @@ def main() -> None:
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingApp;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingApp;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tSUPPORTS_MACCATALYST = NO;
@@ -582,7 +582,7 @@ def main() -> None:
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingApp;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingApp;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tSUPPORTS_MACCATALYST = NO;
@@ -605,7 +605,7 @@ def main() -> None:
 \t\t\t\t\t"@loader_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingAppTests;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingAppTests;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tTARGETED_DEVICE_FAMILY = 1;
@@ -626,7 +626,7 @@ def main() -> None:
 \t\t\t\t\t"@loader_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingAppTests;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingAppTests;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tTARGETED_DEVICE_FAMILY = 1;
@@ -646,7 +646,7 @@ def main() -> None:
 \t\t\t\t\t"@loader_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingAppUITests;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingAppUITests;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tTARGETED_DEVICE_FAMILY = 1;
@@ -666,7 +666,7 @@ def main() -> None:
 \t\t\t\t\t"@loader_path/Frameworks",
 \t\t\t\t);
 \t\t\t\tMARKETING_VERSION = 1.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.meridiantrade.TradingAppUITests;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.tradingapp.TradingAppUITests;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 \t\t\t\tTARGETED_DEVICE_FAMILY = 1;

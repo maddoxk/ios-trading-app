@@ -1,16 +1,16 @@
 import UIKit
 
-/// Floating Meridian Callout toast presented over the top safe area for live fills and alerts.
-enum MeridianToastBanner {
+/// Floating callout toast presented over the top safe area for live fills and alerts.
+enum AppToastBanner {
 
     static func show(
         in window: UIWindow?,
-        severity: MeridianCalloutView.Severity,
+        severity: AppCalloutView.Severity,
         title: String,
         message: String
     ) {
         guard let window else { return }
-        let callout = MeridianCalloutView()
+        let callout = AppCalloutView()
         callout.configure(severity: severity, title: title, message: message)
         callout.layer.borderWidth = Theme.Border.hairline
         callout.layer.borderColor = Theme.Color.borderDefault.resolvedColor(with: window.traitCollection).cgColor

@@ -9,16 +9,16 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     private let disposeBag = DisposeBag()
 
     @IBOutlet private var companyLabel: UILabel!
-    @IBOutlet private var sectorTag: MeridianTagView!
-    @IBOutlet private var statusTag: MeridianTagView!
+    @IBOutlet private var sectorTag: AppTagView!
+    @IBOutlet private var statusTag: AppTagView!
     @IBOutlet private var rollingPriceLabel: RollingPriceLabel!
-    @IBOutlet private var deltaTag: MeridianTagView!
+    @IBOutlet private var deltaTag: AppTagView!
 
     @IBOutlet private var chartView: CandlestickChartView!
     @IBOutlet private var rangeControl: UISegmentedControl!
 
-    @IBOutlet private var positionPanel: MeridianPanelView!
-    @IBOutlet private var positionHeader: MeridianSectionHeaderView!
+    @IBOutlet private var positionPanel: AppPanelView!
+    @IBOutlet private var positionHeader: AppSectionHeaderView!
     @IBOutlet private var positionSharesValue: UILabel!
     @IBOutlet private var positionAvgCostValue: UILabel!
     @IBOutlet private var positionMarketValue: UILabel!
@@ -26,14 +26,14 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     @IBOutlet private var statKeyLabels: [UILabel]!
     @IBOutlet private var statValueLabels: [UILabel]!
 
-    @IBOutlet private var alertsPanel: MeridianPanelView!
-    @IBOutlet private var alertsHeader: MeridianSectionHeaderView!
+    @IBOutlet private var alertsPanel: AppPanelView!
+    @IBOutlet private var alertsHeader: AppSectionHeaderView!
     @IBOutlet private var alertsListStack: UIStackView!
 
     @IBOutlet private var actionBar: UIView!
     @IBOutlet private var topRule: UIView!
-    @IBOutlet private var buyButton: MeridianButton!
-    @IBOutlet private var sellButton: MeridianButton!
+    @IBOutlet private var buyButton: AppButton!
+    @IBOutlet private var sellButton: AppButton!
     @IBOutlet private var sellHintLabel: UILabel!
 
     init?(coder: NSCoder, symbol: String, presenter: StockDetailPresenterProtocol) {
@@ -119,11 +119,11 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         presenter.didTapAlertButton()
     }
 
-    @IBAction private func didTapBuy(_ sender: MeridianButton) {
+    @IBAction private func didTapBuy(_ sender: AppButton) {
         presenter.didTapBuy()
     }
 
-    @IBAction private func didTapSell(_ sender: MeridianButton) {
+    @IBAction private func didTapSell(_ sender: AppButton) {
         presenter.didTapSell()
     }
 
@@ -131,13 +131,13 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         alertsListStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         alertsPanel.isHidden = alerts.isEmpty
         for alert in alerts {
-            let tag = MeridianTagView()
+            let tag = AppTagView()
             tag.configure(
                 text: "\(alert.direction.label.uppercased()) \(Formatters.currency(alert.targetPrice))",
                 intent: .accent,
                 showDot: true
             )
-            let deleteBtn = MeridianButton(title: "Remove", variant: .minimal)
+            let deleteBtn = AppButton(title: "Remove", variant: .minimal)
             deleteBtn.rx.tap
                 .take(1)
                 .subscribe(onNext: { [weak self] in

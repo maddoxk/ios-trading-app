@@ -4,11 +4,11 @@ final class PortfolioAlertCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PortfolioAlertCell"
 
-    private let panel = MeridianPanelView()
+    private let panel = AppPanelView()
     private let symbolLabel = UILabel()
-    private let statusTag = MeridianTagView()
+    private let statusTag = AppTagView()
     private let targetLabel = UILabel()
-    private let deleteButton = MeridianButton(title: "Remove", variant: .minimal)
+    private let deleteButton = AppButton(title: "Remove", variant: .minimal)
     private var onDelete: (() -> Void)?
 
     override init(frame: CGRect) {

@@ -24,7 +24,7 @@ final class MarketSimulator: MarketSimulatorProtocol {
     let defaultWatchlistTickers: [Ticker]
 
     private let tickInterval: TimeInterval
-    private let queue = DispatchQueue(label: "com.meridiantrade.marketsimulator", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.tradingapp.marketsimulator", qos: .userInitiated)
     private var generator: SeededGenerator
     private var timer: DispatchSourceTimer?
 

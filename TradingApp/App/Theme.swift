@@ -1,6 +1,6 @@
 import UIKit
 
-/// Meridian Design System v2 tokens mapped to native UIKit semantic colors,
+/// Design tokens mapped to native UIKit semantic colors,
 /// Dynamic Type-scaled typography, 4pt spacing grid, and component radii.
 enum Theme {
 
@@ -8,83 +8,83 @@ enum Theme {
 
     enum Color {
         // Surfaces
-        static let surfaceGround = dynamic(dark: 0x0E1116, light: 0xF4F6F8)
-        static let surfacePanel = dynamic(dark: 0x151A21, light: 0xFFFFFF)
-        static let surfaceRaised = dynamic(dark: 0x1C232C, light: 0xEEF1F4)
-        static let surfacePressed = dynamic(dark: 0x26303B, light: 0xE1E6EB)
-        static let surfaceField = dynamic(dark: 0x0B0E12, light: 0xFFFFFF)
-        static let surfaceChrome = hex(0x660033) // Wine #660033 in both themes
-        static let surfaceDisabled = dynamic(dark: 0x1C232C, light: 0xEEF1F4)
-        static let surfaceTooltip = dynamic(dark: 0xF4F6F8, light: 0x11161C)
+        static let surfaceGround = dynamic(dark: 0x000000, light: 0xFFFFFF)
+        static let surfacePanel = dynamic(dark: 0x0D0D0D, light: 0xF5F5F5)
+        static let surfaceRaised = dynamic(dark: 0x1A1A1A, light: 0xEDEDED)
+        static let surfacePressed = dynamic(dark: 0x262626, light: 0xE0E0E0)
+        static let surfaceField = dynamic(dark: 0x1A1A1A, light: 0xF5F5F5)
+        static let surfaceChrome = dynamic(dark: 0x000000, light: 0xFFFFFF)
+        static let surfaceDisabled = dynamic(dark: 0x1A1A1A, light: 0xEDEDED)
+        static let surfaceTooltip = dynamic(dark: 0xFFFFFF, light: 0x000000)
 
         // Text
-        static let textPrimary = dynamic(dark: 0xF4F6F8, light: 0x11161C)
-        static let textSecondary = dynamic(dark: 0x9AA6B2, light: 0x56636F)
-        static let textDisabled = hex(0x6B7885)
-        static let textOnChrome = hex(0xFBEEF4)
-        static let textOnAction = hex(0xFFFFFF)
-        static let textOnTooltip = dynamic(dark: 0x11161C, light: 0xF4F6F8)
-        static let textLink = dynamic(dark: 0x9BD36A, light: 0x00520A)
+        static let textPrimary = dynamic(dark: 0xFFFFFF, light: 0x000000)
+        static let textSecondary = dynamic(dark: 0x8C8C8C, light: 0x6B6B6B)
+        static let textDisabled = hex(0x6B6B6B)
+        static let textOnChrome = dynamic(dark: 0xFFFFFF, light: 0x000000)
+        static let textOnAction = hex(0x000000)
+        static let textOnTooltip = dynamic(dark: 0x000000, light: 0xFFFFFF)
+        static let textLink = dynamic(dark: 0xFFD60A, light: 0xB38F00)
 
-        // Borders
-        static let borderDefault = dynamic(dark: 0x2E3844, light: 0xD3DAE1)
-        static let borderSubtle = dynamic(dark: 0x222A34, light: 0xE5E9ED)
-        static let borderControl = hex(0x6B7885)
-        static let borderDisabled = dynamic(dark: 0x222A34, light: 0xE1E6EB)
+        // Borders (kept very subtle; the design relies on spacing, not outlines)
+        static let borderDefault = dynamic(dark: 0x1F1F1F, light: 0xEBEBEB)
+        static let borderSubtle = dynamic(dark: 0x161616, light: 0xF2F2F2)
+        static let borderControl = dynamic(dark: 0x3A3A3A, light: 0xCFCFCF)
+        static let borderDisabled = dynamic(dark: 0x1F1F1F, light: 0xEBEBEB)
 
         // Actions
-        static let actionPrimary = dynamic(dark: 0x3A7A0D, light: 0x00520A)
-        static let actionPrimaryHover = dynamic(dark: 0x2F650A, light: 0x0A6B14)
-        static let actionPrimaryActive = dynamic(dark: 0x24500A, light: 0x003D07)
-        static let actionDanger = dynamic(dark: 0xC93A33, light: 0xC0322B)
-        static let actionDangerHover = dynamic(dark: 0xC0322B, light: 0xA8261F)
+        static let actionPrimary = hex(0xFFD60A)
+        static let actionPrimaryHover = hex(0xE6C009)
+        static let actionPrimaryActive = hex(0xCCAB08)
+        static let actionDanger = hex(0xFF5000)
+        static let actionDangerHover = hex(0xE64800)
 
         // Accent & Focus
-        static let focusRing = dynamic(dark: 0xE673AC, light: 0x660033)
-        static let accent = dynamic(dark: 0xE673AC, light: 0x660033)
+        static let focusRing = dynamic(dark: 0xFFD60A, light: 0xB38F00)
+        static let accent = dynamic(dark: 0xFFD60A, light: 0xB38F00)
         static let selectionBg = dynamicRGBA(
-            dark: (70, 145, 16, 0.24),
-            light: (0, 82, 10, 0.10)
+            dark: (255, 214, 10, 0.16),
+            light: (255, 214, 10, 0.25)
         )
-        static let chromeHover = UIColor(red: 251 / 255, green: 238 / 255, blue: 244 / 255, alpha: 0.12)
+        static let chromeHover = dynamicRGBA(
+            dark: (255, 255, 255, 0.08),
+            light: (0, 0, 0, 0.06)
+        )
 
         // Status
-        static let statusSuccess = dynamic(dark: 0x2AA58A, light: 0x0F7A66)
-        static let statusSuccessText = dynamic(dark: 0x5FD6BD, light: 0x0B6B59)
-        static let statusSuccessBg = dynamicRGBA(
-            dark: (42, 165, 138, 0.20),
-            light: (15, 122, 102, 0.12)
-        )
+        static let statusSuccess = hex(0xFFD60A)
+        static let statusSuccessText = dynamic(dark: 0xFFD60A, light: 0x8A6D00)
+        static let statusSuccessBg = selectionBg
 
-        static let statusWarning = dynamic(dark: 0xD98E1F, light: 0xB06B00)
-        static let statusWarningText = dynamic(dark: 0xF0B155, light: 0x8A5400)
+        static let statusWarning = hex(0xFF9F0A)
+        static let statusWarningText = dynamic(dark: 0xFF9F0A, light: 0x9A5F00)
         static let statusWarningBg = dynamicRGBA(
-            dark: (217, 142, 31, 0.20),
-            light: (176, 107, 0, 0.12)
+            dark: (255, 159, 10, 0.16),
+            light: (255, 159, 10, 0.20)
         )
 
-        static let statusDanger = dynamic(dark: 0xC93A33, light: 0xC0322B)
-        static let statusDangerText = dynamic(dark: 0xFF8A80, light: 0xA8261F)
+        static let statusDanger = hex(0xFF5000)
+        static let statusDangerText = dynamic(dark: 0xFF5000, light: 0xD94400)
         static let statusDangerBg = dynamicRGBA(
-            dark: (201, 58, 51, 0.22),
-            light: (192, 50, 43, 0.12)
+            dark: (255, 80, 0, 0.16),
+            light: (255, 80, 0, 0.12)
         )
 
-        // Market direction (one green + one red semantic family across charts and pills)
-        static let marketUp = dynamic(dark: 0x5FAE2A, light: 0x3A7A0D)
-        static let marketUpText = dynamic(dark: 0x9BD36A, light: 0x00520A)
+        // Market direction: yellow up, orange-red down
+        static let marketUp = hex(0xFFD60A)
+        static let marketUpText = dynamic(dark: 0xFFD60A, light: 0x8A6D00)
         static let marketUpBg = selectionBg
         static let marketDown = statusDanger
         static let marketDownText = statusDangerText
         static let marketDownBg = statusDangerBg
 
         // Categorical series
-        static let viz1 = dynamic(dark: 0x5FAE2A, light: 0x3A7A0D)
-        static let viz2 = dynamic(dark: 0xE673AC, light: 0xC2447F)
-        static let viz3 = dynamic(dark: 0xD98E1F, light: 0xB06B00)
-        static let viz4 = dynamic(dark: 0x4A9AF0, light: 0x1F6FD1)
-        static let viz5 = dynamic(dark: 0xC25A8C, light: 0x660033)
-        static let viz6 = dynamic(dark: 0xB4A2F2, light: 0x6A55C7)
+        static let viz1 = hex(0xFFD60A)
+        static let viz2 = hex(0xFF5000)
+        static let viz3 = hex(0x4A9AF0)
+        static let viz4 = hex(0xB4A2F2)
+        static let viz5 = hex(0x8C8C8C)
+        static let viz6 = hex(0xFF9F0A)
 
         // MARK: - Helpers
 
@@ -172,9 +172,9 @@ enum Theme {
     }
 
     enum Radius {
-        static let sm: CGFloat = 2
-        static let md: CGFloat = 4
-        static let lg: CGFloat = 6
+        static let sm: CGFloat = 8
+        static let md: CGFloat = 12
+        static let lg: CGFloat = 16
     }
 
     enum Border {
@@ -200,17 +200,17 @@ enum Theme {
             .foregroundColor: Color.textOnChrome,
             .font: Font.display
         ]
-        navAppearance.shadowColor = Color.borderDefault
+        navAppearance.shadowColor = .clear
 
         let navBar = UINavigationBar.appearance()
         navBar.standardAppearance = navAppearance
         navBar.scrollEdgeAppearance = navAppearance
         navBar.compactAppearance = navAppearance
-        navBar.tintColor = Color.textOnChrome
+        navBar.tintColor = Color.accent
 
         let tabAppearance = UITabBarAppearance()
         tabAppearance.configureWithOpaqueBackground()
-        tabAppearance.backgroundColor = Color.surfacePanel
+        tabAppearance.backgroundColor = Color.surfaceGround
         tabAppearance.shadowColor = Color.borderDefault
 
         let itemAppearance = tabAppearance.stackedLayoutAppearance
