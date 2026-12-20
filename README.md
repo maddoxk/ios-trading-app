@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  Native iPhone paper-trading application built in programmatic <strong>UIKit</strong> with <strong>VIPER</strong>, <strong>RxSwift 6</strong>, <strong>Core Graphics</strong>, <strong>Core Animation</strong>, <strong>Core Data</strong>, and the <strong>Meridian Design System</strong>.<br/>
+  Native iPhone paper-trading application built in programmatic <strong>UIKit</strong> with <strong>VIPER</strong>, <strong>RxSwift 6</strong>, <strong>Core Graphics</strong>, <strong>Core Animation</strong>, <strong>Core Data</strong>, and a flat black-and-yellow theme.<br/>
   Zero backend, zero API keys, zero storyboards. Clone, press Run in Xcode 15+, and trade simulated equities against a $10,000 ledger within 30 seconds.
 </p>
 
@@ -32,12 +32,6 @@
 
 A clean, flat, black-and-yellow look: pure black surfaces, minimal outlines, pill buttons, and a single yellow accent. Colors, type, spacing and radii live in [`Theme.swift`](./TradingApp/App/Theme.swift); reusable primitives (`AppButton`, `AppPanelView`, `AppTagView`, `AppCalloutView`, `AppEmptyStateView`, `AppSectionHeaderView`) live in [`Shared/Components`](./TradingApp/Shared/Components).
 
---- | --- |
-| **Semantic tokens & themes** | Dynamic `UIColor` pairs for Dark and Light mode (`surfaceGround`, `surfacePanel`, `surfaceRaised`, `surfaceField`, `surfaceChrome`, `surfaceTooltip`) with `registerForTraitChanges` updating `CALayer` borders live. |
-| **4 px grid & geometry** | `Theme.Space` (`4, 8, 12, 16, 24, 32`) and near-square `Theme.Radius` (`2px` controls/tags, `4px` panels, `6px` dialogs) with 1 pt `borderDefault` separation instead of drop shadows. |
-| **Typography & Dynamic Type** | `Theme.Font` scales interface text and tabular monospaced figures (`data`, `dataStrong`, `priceHero`) via `UIFontMetrics` with `adjustsFontForContentSizeCategory = true`. |
-| **Accessibility** | Color never carries meaning alone (`+` / `-` signs, `BUY` / `SELL` tags, descriptive disabled-button reasons, spoken VoiceOver price strings, and chart summary labels). |
-| **Reusable primitives** | [`MeridianButton`](./TradingApp/Shared/Components/MeridianButton.swift), [`MeridianPanelView`](./TradingApp/Shared/Components/MeridianPanelView.swift), [`MeridianTagView`](./TradingApp/Shared/Components/MeridianTagView.swift), [`MeridianCalloutView`](./TradingApp/Shared/Components/MeridianCalloutView.swift), [`MeridianEmptyStateView`](./TradingApp/Shared/Components/MeridianEmptyStateView.swift), [`MeridianSectionHeaderView`](./TradingApp/Shared/Components/MeridianSectionHeaderView.swift). |
 
 ---
 
