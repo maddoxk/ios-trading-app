@@ -1,12 +1,12 @@
 import UIKit
 
-/// Meridian empty state view: states what is missing and offers one primary next-step action.
-final class MeridianEmptyStateView: UIView {
+/// empty state view: states what is missing and offers one primary next-step action.
+final class AppEmptyStateView: UIView {
 
-    private let panel = MeridianPanelView()
+    private let panel = AppPanelView()
     private let titleLabel = UILabel()
     private let messageLabel = UILabel()
-    private lazy var actionButton = MeridianButton(title: "", variant: .primary)
+    private lazy var actionButton = AppButton(title: "", variant: .primary)
     private var actionHandler: (() -> Void)?
 
     override init(frame: CGRect) {

@@ -1,8 +1,8 @@
 import UIKit
 
-/// Meridian Callout: tinted block with icon, bold title, and concise guidance.
-/// Uses tint as the signal (no heavy side borders per Meridian Callout spec).
-final class MeridianCalloutView: UIView {
+/// Callout: tinted block with icon, bold title, and concise guidance.
+/// Uses tint as the signal (no heavy side borders).
+final class AppCalloutView: UIView {
 
     enum Severity {
         case info

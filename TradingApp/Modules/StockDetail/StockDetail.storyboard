@@ -17,19 +17,19 @@
                                 <subviews>
                                     <stackView id="content" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="12">
                                         <subviews>
-                                            <view id="header-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                            <view id="header-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                 <subviews>
                                                     <stackView id="header-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8" alignment="leading">
                                                         <subviews>
                                                             <label id="company" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Company Name" numberOfLines="0"/>
                                                             <stackView id="badges" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="8">
                                                                 <subviews>
-                                                                    <view id="sector-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
-                                                                    <view id="status-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                                    <view id="sector-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                                    <view id="status-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                                                 </subviews>
                                                             </stackView>
                                                             <view id="price" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="RollingPriceLabel" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
-                                                            <view id="delta-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                            <view id="delta-tag" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppTagView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                                         </subviews>
                                                     </stackView>
                                                 </subviews>
@@ -52,11 +52,11 @@
                                                     <segment title="1M"/>
                                                 </segments>
                                             </segmentedControl>
-                                            <view id="position-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                            <view id="position-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                 <subviews>
                                                     <stackView id="position-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
                                                         <subviews>
-                                                            <view id="position-header" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianSectionHeaderView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                            <view id="position-header" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppSectionHeaderView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                                             <stackView id="row-shares" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" distribution="equalSpacing">
                                                                 <subviews>
                                                                     <label id="key-shares" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Shares"/>
@@ -91,11 +91,11 @@
                                                     <constraint firstItem="position-panel" firstAttribute="bottom" secondItem="position-stack" secondAttribute="bottom" constant="12" id="c-9"/>
                                                 </constraints>
                                             </view>
-                                            <view id="alerts-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                            <view id="alerts-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                 <subviews>
                                                     <stackView id="alerts-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
                                                         <subviews>
-                                                            <view id="alerts-header" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianSectionHeaderView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                                            <view id="alerts-header" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppSectionHeaderView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                                             <stackView id="alerts-list" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8"/>
                                                         </subviews>
                                                     </stackView>
@@ -131,13 +131,13 @@
                                         <subviews>
                                             <stackView id="buttons" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="12" distribution="fillEqually">
                                                 <subviews>
-                                                    <button id="sell" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                                    <button id="sell" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
                                                         <state key="normal" title="Sell"/>
                                                         <connections>
                                                             <action selector="didTapSell:" destination="detail-vc" eventType="touchUpInside" id="a-20"/>
                                                         </connections>
                                                     </button>
-                                                    <button id="buy" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                                    <button id="buy" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
                                                         <state key="normal" title="Buy"/>
                                                         <connections>
                                                             <action selector="didTapBuy:" destination="detail-vc" eventType="touchUpInside" id="a-21"/>
@@ -230,7 +230,7 @@
                                                     <segment title="Below"/>
                                                 </segments>
                                             </segmentedControl>
-                                            <view id="al-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="MeridianPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
+                                            <view id="al-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                 <subviews>
                                                     <stackView id="al-panel-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="8">
                                                         <subviews>
@@ -256,9 +256,9 @@
                                                     <constraint firstItem="al-panel" firstAttribute="bottom" secondItem="al-panel-stack" secondAttribute="bottom" constant="12" id="c-69"/>
                                                 </constraints>
                                             </view>
-                                            <view id="al-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="MeridianCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
+                                            <view id="al-error" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="AppCalloutView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
                                             <view id="al-keypad" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="KeypadView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44"/>
-                                            <button id="al-save" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="MeridianButton" customModule="TradingApp" customModuleProvider="target">
+                                            <button id="al-save" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
                                                 <state key="normal" title="Set Price Alert"/>
                                                 <connections>
                                                     <action selector="didTapSave:" destination="alert-vc" eventType="touchUpInside" id="a-70"/>

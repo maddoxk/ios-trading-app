@@ -90,7 +90,7 @@ extension WatchlistAddViewController: UITableViewDataSource, UITableViewDelegate
         cell.backgroundColor = Theme.Color.surfacePanel
         cell.selectionStyle = item.isInWatchlist ? .none : .default
 
-        let tag = MeridianTagView()
+        let tag = AppTagView()
         if item.isInWatchlist {
             tag.configure(text: "Tracked", intent: .success, showDot: true)
         } else {

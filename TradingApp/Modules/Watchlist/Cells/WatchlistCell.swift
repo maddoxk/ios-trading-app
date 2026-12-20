@@ -1,7 +1,7 @@
 import UIKit
 
 /// Custom UITableViewCell displaying ticker, company name, Core Graphics sparkline,
-/// live price, and MeridianTagView % change pill.
+/// live price, and AppTagView % change pill.
 final class WatchlistCell: UITableViewCell {
 
     static let reuseIdentifier = "WatchlistCell"
@@ -11,7 +11,7 @@ final class WatchlistCell: UITableViewCell {
     private let sparklineView = SparklineView()
     private let priceBadgeView = UIView()
     private let priceLabel = UILabel()
-    private let changePill = MeridianTagView()
+    private let changePill = AppTagView()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)

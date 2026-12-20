@@ -8,9 +8,9 @@ final class WatchlistViewController: UIViewController, WatchlistViewProtocol {
     private let disposeBag = DisposeBag()
 
     @IBOutlet private var tableView: UITableView!
-    @IBOutlet private var emptyStateView: MeridianEmptyStateView!
+    @IBOutlet private var emptyStateView: AppEmptyStateView!
     @IBOutlet private var statusHeaderView: UIView!
-    @IBOutlet private var statusTag: MeridianTagView!
+    @IBOutlet private var statusTag: AppTagView!
     private let refreshControl = UIRefreshControl()
 
     private var dataSource: UITableViewDiffableDataSource<Int, String>!

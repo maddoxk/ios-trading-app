@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="./docs/assets/meridian-hero.svg" alt="Meridian Trade — Native UIKit Paper-Trading Console" width="100%" />
-</p>
+<h1 align="center">Trading</h1>
 
 <p align="center">
   <a href="https://github.com/maddoxk/ios-trading-app/actions/workflows/ci.yml">
@@ -21,34 +19,25 @@
 
 ## Screen Flow
 
-<p align="center">
-  <img src="./docs/assets/meridian-screens.svg" alt="Watchlist, Stock Detail, Trade Sheet, and Portfolio screens in Meridian Dark Theme" width="100%" />
-</p>
-
 | Module | What the user sees | Interactions & UIKit craft | Source |
 | --- | --- | --- | --- |
 | **Watchlist** | Live prices for 9 default tickers (`AAPL`–`AMD`), Core Graphics sparklines, `%` change pills | `UITableViewDiffableDataSource` updates visible cells without row reloads; `CABasicAnimation` 0.6 s price flash; swipe to remove; `+` `UISearchController` modal across 14 tickers; pull-to-refresh day reset | [`Modules/Watchlist`](./TradingApp/Modules/Watchlist) |
 | **Stock Detail** | Hero price with rolling digits, `$` / `%` delta, candlestick chart, `1D / 1W / 1M` range picker, position card | `RollingPriceLabel` (`CATransition` push per digit); Core Graphics `CandlestickChartView` with cached geometry & 100 ms RxSwift throttling; long-press crosshair scrubbing + `UISelectionFeedbackGenerator` | [`Modules/StockDetail`](./TradingApp/Modules/StockDetail) |
 | **Trade Sheet** | Market order ticket, share quantity, estimated total, buying power or owned shares, inline error callout | `UISheetPresentationController` (`.medium()` / `.large()`); custom 4×3 `KeypadView`; `HoldConfirmButton` (`CAShapeLayer` progress ring + VoiceOver activation); `UIViewPropertyAnimator` spring fill confirmation | [`Modules/Trade`](./TradingApp/Modules/Trade) |
-| **Portfolio** | Total value hero, equity curve, cash, buying power, live positions, append-only order history | `UICollectionViewCompositionalLayout`; `PortfolioLineChartView` (`strokeEnd` 0 → 1 draw-in animation); tap position to inspect detail; Meridian empty-state callouts | [`Modules/Portfolio`](./TradingApp/Modules/Portfolio) |
+| **Portfolio** | Total value hero, equity curve, cash, buying power, live positions, append-only order history | `UICollectionViewCompositionalLayout`; `PortfolioLineChartView` (`strokeEnd` 0 → 1 draw-in animation); tap position to inspect detail; empty-state callouts | [`Modules/Portfolio`](./TradingApp/Modules/Portfolio) |
 
 ---
 
-## Meridian Design System
+## Design
 
-Every surface, border, label, status pill, callout, and chart color maps to semantic tokens from [`Meridian Design System/`](./Meridian%20Design%20System/README.md) inside [`Theme.swift`](./TradingApp/App/Theme.swift)—zero raw hex values inside feature views.
+A clean, flat, black-and-yellow look: pure black surfaces, minimal outlines, pill buttons, and a single yellow accent. Colors, type, spacing and radii live in [`Theme.swift`](./TradingApp/App/Theme.swift); reusable primitives (`AppButton`, `AppPanelView`, `AppTagView`, `AppCalloutView`, `AppEmptyStateView`, `AppSectionHeaderView`) live in [`Shared/Components`](./TradingApp/Shared/Components).
 
-<p align="center">
-  <img src="./docs/assets/meridian-tokens.svg" alt="Meridian Design System Semantic Tokens and Contrast Audit" width="100%" />
-</p>
-
-| Rule | Implementation in `TradingApp` |
-| --- | --- |
+--- | --- |
 | **Semantic tokens & themes** | Dynamic `UIColor` pairs for Dark and Light mode (`surfaceGround`, `surfacePanel`, `surfaceRaised`, `surfaceField`, `surfaceChrome`, `surfaceTooltip`) with `registerForTraitChanges` updating `CALayer` borders live. |
 | **4 px grid & geometry** | `Theme.Space` (`4, 8, 12, 16, 24, 32`) and near-square `Theme.Radius` (`2px` controls/tags, `4px` panels, `6px` dialogs) with 1 pt `borderDefault` separation instead of drop shadows. |
 | **Typography & Dynamic Type** | `Theme.Font` scales interface text and tabular monospaced figures (`data`, `dataStrong`, `priceHero`) via `UIFontMetrics` with `adjustsFontForContentSizeCategory = true`. |
 | **Accessibility** | Color never carries meaning alone (`+` / `-` signs, `BUY` / `SELL` tags, descriptive disabled-button reasons, spoken VoiceOver price strings, and chart summary labels). |
-| **Reusable primitives** | [`MeridianButton`](./TradingApp/Shared/MeridianComponents/MeridianButton.swift), [`MeridianPanelView`](./TradingApp/Shared/MeridianComponents/MeridianPanelView.swift), [`MeridianTagView`](./TradingApp/Shared/MeridianComponents/MeridianTagView.swift), [`MeridianCalloutView`](./TradingApp/Shared/MeridianComponents/MeridianCalloutView.swift), [`MeridianEmptyStateView`](./TradingApp/Shared/MeridianComponents/MeridianEmptyStateView.swift), [`MeridianSectionHeaderView`](./TradingApp/Shared/MeridianComponents/MeridianSectionHeaderView.swift). |
+| **Reusable primitives** | [`MeridianButton`](./TradingApp/Shared/Components/MeridianButton.swift), [`MeridianPanelView`](./TradingApp/Shared/Components/MeridianPanelView.swift), [`MeridianTagView`](./TradingApp/Shared/Components/MeridianTagView.swift), [`MeridianCalloutView`](./TradingApp/Shared/Components/MeridianCalloutView.swift), [`MeridianEmptyStateView`](./TradingApp/Shared/Components/MeridianEmptyStateView.swift), [`MeridianSectionHeaderView`](./TradingApp/Shared/Components/MeridianSectionHeaderView.swift). |
 
 ---
 
@@ -111,8 +100,6 @@ All monetary calculations, average cost updates, and balance checks use Swift `D
 ```text
 ios-trading-app/
 ├── .github/workflows/ci.yml              # macOS-15 xcodebuild test pipeline
-├── Meridian Design System/               # Token specs, component docs, contrast audit
-├── docs/assets/                          # Meridian README visual assets
 ├── scripts/generate_pbxproj.py           # Deterministic Xcode project generator
 ├── TradingApp/
 │   ├── App/                              # AppDelegate, SceneDelegate, AppDependencies, Theme
@@ -124,7 +111,7 @@ ios-trading-app/
 │   ├── Services/
 │   │   ├── Market/                       # MarketModels, SeededGenerator, CandleAggregator, MarketSimulator
 │   │   └── Persistence/                  # Model.xcdatamodeld, ManagedObjects, PersistenceController, PortfolioMath, Repository
-│   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, MeridianComponents/
+│   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, Components/
 ├── TradingAppTests/                      # 37 XCTest + RxTest + in-memory Core Data unit tests
 └── TradingAppUITests/                    # End-to-end XCUITest smoke test
 ```

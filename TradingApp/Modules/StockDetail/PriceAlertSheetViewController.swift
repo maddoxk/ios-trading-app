@@ -17,9 +17,9 @@ final class PriceAlertSheetViewController: UIViewController {
     @IBOutlet private var currentPriceLabel: UILabel!
     @IBOutlet private var targetCaption: UILabel!
     @IBOutlet private var targetPriceLabel: UILabel!
-    @IBOutlet private var errorCallout: MeridianCalloutView!
+    @IBOutlet private var errorCallout: AppCalloutView!
     @IBOutlet private var keypadView: KeypadView!
-    @IBOutlet private var saveButton: MeridianButton!
+    @IBOutlet private var saveButton: AppButton!
 
     private let targetInputRelay = BehaviorRelay<String>(value: "")
     /// True while the target still holds the auto-suggested price, so typing replaces it.
@@ -99,7 +99,7 @@ final class PriceAlertSheetViewController: UIViewController {
         saveButton.accessibilityIdentifier = "alert_save_button"
     }
 
-    @IBAction private func didTapSave(_ sender: MeridianButton) {
+    @IBAction private func didTapSave(_ sender: AppButton) {
         saveAlert()
     }
 

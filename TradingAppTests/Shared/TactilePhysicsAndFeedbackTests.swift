@@ -52,7 +52,7 @@ final class TactilePhysicsAndFeedbackTests: XCTestCase {
         XCTAssertEqual(expanded.height, 44, accuracy: 0.001)
         XCTAssertTrue(expanded.contains(CGPoint(x: -5, y: 12)))
 
-        let button = MeridianButton(title: "OK", variant: .primary)
+        let button = AppButton(title: "OK", variant: .primary)
         button.frame = CGRect(x: 0, y: 0, width: 30, height: 30)
         XCTAssertTrue(button.point(inside: CGPoint(x: -4, y: 15), with: nil))
     }

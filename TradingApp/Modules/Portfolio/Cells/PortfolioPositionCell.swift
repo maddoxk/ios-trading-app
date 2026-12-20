@@ -4,11 +4,11 @@ final class PortfolioPositionCell: UICollectionViewCell {
 
     static let reuseIdentifier = "PortfolioPositionCell"
 
-    private let panel = MeridianPanelView()
+    private let panel = AppPanelView()
     private let symbolLabel = UILabel()
     private let sharesLabel = UILabel()
     private let marketValueLabel = UILabel()
-    private let pnlTag = MeridianTagView()
+    private let pnlTag = AppTagView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)

@@ -22,7 +22,7 @@ private enum PortfolioItem: Hashable {
 
 final class PortfolioSectionSupplementaryView: UICollectionReusableView {
     static let reuseIdentifier = "PortfolioSectionSupplementaryView"
-    private let header = MeridianSectionHeaderView()
+    private let header = AppSectionHeaderView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -42,8 +42,8 @@ final class PortfolioSectionSupplementaryView: UICollectionReusableView {
 final class PortfolioEmptyCalloutCell: UICollectionViewCell {
     static let reuseIdentifier = "PortfolioEmptyCalloutCell"
 
-    private let callout = MeridianCalloutView()
-    private lazy var browseButton = MeridianButton(title: "Browse Watchlist", variant: .secondary)
+    private let callout = AppCalloutView()
+    private lazy var browseButton = AppButton(title: "Browse Watchlist", variant: .secondary)
     private var onTapAction: (() -> Void)?
 
     override init(frame: CGRect) {

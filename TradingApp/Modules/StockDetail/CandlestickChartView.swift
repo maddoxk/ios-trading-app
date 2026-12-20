@@ -54,7 +54,7 @@ final class CandlestickChartView: UIView {
             self.setNeedsDisplay()
         }
 
-        // Floating Meridian tooltip for scrubbing OHLC readout
+        // Floating tooltip for scrubbing OHLC readout
         tooltipView.backgroundColor = Theme.Color.surfaceTooltip
         tooltipView.layer.cornerRadius = Theme.Radius.sm
         tooltipView.isHidden = true
