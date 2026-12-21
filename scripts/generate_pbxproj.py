@@ -63,6 +63,13 @@ def main() -> None:
                     )
                     add_build_file(ref_id, entry.name, app_resources)
                     children.append((ref_id, entry.name))
+                elif entry.name.endswith(".icon"):
+                    ref_id = make_id(f"ref:{rpath}")
+                    pbx_file_refs.append(
+                        f"\t\t{ref_id} /* {entry.name} */ = {{isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = {pbx_quote(entry.name)}; sourceTree = \"<group>\"; }};"
+                    )
+                    add_build_file(ref_id, entry.name, app_resources)
+                    children.append((ref_id, entry.name))
                 elif entry.name.endswith(".xcdatamodeld"):
                     model_dirs = sorted([d for d in entry.iterdir() if d.name.endswith(".xcdatamodel")])
                     vg_id = make_id(f"vg:{rpath}")
