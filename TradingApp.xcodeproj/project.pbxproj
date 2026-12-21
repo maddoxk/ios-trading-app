@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		88B41BF1E809B47CDB01514F /* AppIcon.icon */ = {isa = PBXBuildFile; fileRef = C6F6118590577F334155867F /* AppIcon.icon */; };
 		78A385AB743F90C50CC76A36 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = 25BCA7A5D60F1726D6175378 /* Assets.xcassets */; };
 		71C5B3CA548120300385C2E8 /* AppDelegate.swift */ = {isa = PBXBuildFile; fileRef = 3F43143973365685DCF541F8 /* AppDelegate.swift */; };
 		21013AEA861C280E8088E42D /* AppDependencies.swift */ = {isa = PBXBuildFile; fileRef = 6FC4E6E42BEC80F3C412E5F6 /* AppDependencies.swift */; };
@@ -128,6 +129,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C6F6118590577F334155867F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		25BCA7A5D60F1726D6175378 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Assets.xcassets; sourceTree = "<group>"; };
 		3F43143973365685DCF541F8 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		6FC4E6E42BEC80F3C412E5F6 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
@@ -263,6 +265,7 @@
 		C71D965E44A4303B9984E9AA /* App */ = {
 			isa = PBXGroup;
 			children = (
+				C6F6118590577F334155867F /* AppIcon.icon */,
 				25BCA7A5D60F1726D6175378 /* Assets.xcassets */,
 				3F43143973365685DCF541F8 /* AppDelegate.swift */,
 				6FC4E6E42BEC80F3C412E5F6 /* AppDependencies.swift */,
@@ -658,6 +661,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				88B41BF1E809B47CDB01514F /* AppIcon.icon */,
 				78A385AB743F90C50CC76A36 /* Assets.xcassets */,
 				7E0133D3496BC51E99ABB23A /* LaunchScreen.storyboard */,
 				A91CC11DF55730BF986C68BD /* Portfolio.storyboard */,
