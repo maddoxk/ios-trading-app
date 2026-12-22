@@ -136,18 +136,24 @@ enum AllocationInsight: Equatable {
         case .allCash:
             return "You're all in cash. Buy a stock to see how your portfolio is spread."
         case .singleSector(let name):
-            return "All of your money in stocks is in \(Self.phrase(name)). When one industry has a bad day, everything you own feels it."
+            return "All of your money in stocks is in \(Self.inPhrase(name)). When that industry has a bad day, all of your stocks feel it."
         case .concentrated(let name, let percent):
-            return "\(Self.percentText(percent)) of your money in stocks is in \(Self.phrase(name)). Spreading across more sectors can reduce how much one industry's bad day affects you."
+            return "\(Self.percentText(percent)) of your money in stocks is in \(Self.inPhrase(name)). Spreading across more sectors can reduce how much one industry's bad day affects you."
         case .wellSpread(let count, let largest):
             return "Nicely spread: your money in stocks is across \(count) sectors, and none is more than \(Self.percentText(largest))."
         case .neutral(let name, let percent):
-            return "Your largest sector is \(Self.phrase(name)), at \(Self.percentText(percent)) of your money in stocks."
+            return "Your largest sector is \(Self.subjectPhrase(name)), at \(Self.percentText(percent)) of your money in stocks."
         }
     }
 
-    private static func phrase(_ sector: String) -> String {
-        sector == AllocationCalculator.otherSectorName ? "other sectors" : sector
+    /// "... is in Technology" / "... is in a sector the app doesn't list".
+    private static func inPhrase(_ sector: String) -> String {
+        sector == AllocationCalculator.otherSectorName ? "a sector the app doesn't list" : sector
+    }
+
+    /// "Your largest sector is Technology" / "Your largest sector is one the app doesn't list".
+    private static func subjectPhrase(_ sector: String) -> String {
+        sector == AllocationCalculator.otherSectorName ? "one the app doesn't list" : sector
     }
 
     private static func percentText(_ percent: Decimal) -> String {

@@ -152,7 +152,7 @@ final class AllocationCalculatorTests: XCTestCase {
     }
 
     func testInsightIgnoresCashWhenWeighting() {
-        // Technology is only 6% of the whole account, but 60% of the money in stocks.
+        // Technology is only about 1.2% of the whole account (600 of 51,000), but 60% of the money in stocks.
         let slices = [sector("Technology", 600), sector("Media", 400), cash]
         XCTAssertEqual(AllocationInsight.evaluate(slices), .concentrated(name: "Technology", percent: 60))
     }
@@ -176,7 +176,7 @@ final class AllocationCalculatorTests: XCTestCase {
         )
     }
 
-    func testInsightNeutralForTwoSectorsBelowFifty() {
+    func testInsightNeutralBetweenSpreadAndConcentrated() {
         // 45/30/25: not concentrated, not spread.
         XCTAssertEqual(
             AllocationInsight.evaluate([sector("Technology", 45), sector("Media", 30), sector("Consumer", 25)]),
@@ -185,22 +185,37 @@ final class AllocationCalculatorTests: XCTestCase {
     }
 
     func testInsightCopyIsEducationalAndNamesTheSector() {
+        let other = AllocationCalculator.otherSectorName
         let messages = [
             AllocationInsight.allCash,
             .singleSector(name: "Media"),
             .concentrated(name: "Technology", percent: 68),
             .wellSpread(sectorCount: 4, largestPercent: 30),
-            .neutral(name: AllocationCalculator.otherSectorName, percent: 40)
+            .neutral(name: other, percent: 40),
+            .singleSector(name: other),
+            .neutral(name: "Technology", percent: 42)
         ].map(\.message)
+
+        XCTAssertEqual(messages[0], "You're all in cash. Buy a stock to see how your portfolio is spread.")
+        // Stays within stocks: cash isn't affected by a sector's bad day.
+        XCTAssertEqual(
+            messages[1],
+            "All of your money in stocks is in Media. When that industry has a bad day, all of your stocks feel it."
+        )
 
         XCTAssertEqual(
             messages[2],
             "68% of your money in stocks is in Technology. Spreading across more sectors can reduce how much one industry's bad day affects you."
         )
         XCTAssertEqual(messages[3], "Nicely spread: your money in stocks is across 4 sectors, and none is more than 30%.")
-        XCTAssertTrue(messages[4].contains("other sectors"))
+        XCTAssertEqual(messages[4], "Your largest sector is one the app doesn't list, at 40% of your money in stocks.")
+        XCTAssertEqual(
+            messages[5],
+            "All of your money in stocks is in a sector the app doesn't list. When that industry has a bad day, all of your stocks feel it."
+        )
+        XCTAssertEqual(messages[6], "Your largest sector is Technology, at 42% of your money in stocks.")
 
-        let banned = ["you should", "guarantee", "recommend", "best time", "will rise", "will fall"]
+        let banned = ["you should", "guarantee", "recommend", "best time", "will rise", "will fall", "everything you own"]
         for message in messages {
             for phrase in banned {
                 XCTAssertFalse(message.lowercased().contains(phrase), message)
