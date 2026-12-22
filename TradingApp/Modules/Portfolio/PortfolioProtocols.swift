@@ -13,6 +13,31 @@ struct PortfolioSummaryViewModel: Equatable {
     let accessibilitySummary: String
 }
 
+/// Palette slot for an allocation slice. The view maps it to `Theme.Color.vizN`,
+/// so the presenter stays free of UIKit.
+enum AllocationSwatch: Int, Equatable, CaseIterable {
+    case viz1 = 1, viz2, viz3, viz4, viz5, viz6, viz7, viz8, viz9
+}
+
+struct PortfolioAllocationSliceViewModel: Equatable {
+    let name: String
+    let swatch: AllocationSwatch
+    /// Whole-number share of the total, used to size the bar segment.
+    let percent: Int
+    /// e.g. "42%". A real holding that rounds to 0 reads "<1%" instead.
+    let percentText: String
+    let valueText: String
+    /// e.g. "Technology, 42 percent, $4,210.00".
+    let accessibilityLabel: String
+}
+
+struct PortfolioAllocationViewModel: Equatable {
+    let slices: [PortfolioAllocationSliceViewModel]
+    let insightText: String
+    /// One summary for the whole bar, e.g. "Technology 42 percent, Cash 58 percent".
+    let barAccessibilityValue: String
+}
+
 struct PortfolioPositionViewModel: Equatable {
     let symbol: String
     let sharesAndCostText: String
@@ -69,6 +94,8 @@ protocol PortfolioInteractorProtocol: AnyObject {
 
 protocol PortfolioPresenterProtocol: AnyObject {
     var summaryDriver: Driver<PortfolioSummaryViewModel> { get }
+    /// Sector mix, throttled to at most one update per second.
+    var allocationDriver: Driver<PortfolioAllocationViewModel> { get }
     var positionsDriver: Driver<[PortfolioPositionViewModel]> { get }
     var pendingOrdersDriver: Driver<[PortfolioPendingOrderViewModel]> { get }
     var alertsDriver: Driver<[PortfolioAlertViewModel]> { get }

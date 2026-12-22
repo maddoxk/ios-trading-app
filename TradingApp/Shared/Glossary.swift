@@ -12,6 +12,7 @@ enum GlossaryKey: String, CaseIterable {
     case cashAndBuyingPower = "cash_and_buying_power"
     case totalReturn = "total_return"
     case positionGainLoss = "position_gain_loss"
+    case diversification
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -176,6 +177,15 @@ enum Glossary {
                 definition: "How much a stock you own is up or down compared with your average cost, the average price you paid per share. It's not locked in until you sell.",
                 fallbackExample: "Buy 10 shares at an average cost of $100.00. If the price is now $110.00, you're up $100.00 (+10.00%).",
                 liveExample: positionGainLossExample
+            )
+
+        case .diversification:
+            return GlossaryTerm(
+                key: key,
+                title: "Diversification",
+                spokenName: "diversification",
+                definition: "Spreading your money across different kinds of businesses, called sectors. Companies in the same sector often move together, so a spread-out portfolio depends less on any one industry.",
+                fallbackExample: "If all your money in stocks is in Technology and tech stocks fall 10%, your stocks fall about 10%. If a third is in Technology and the rest is in other sectors that hold steady, the same drop moves your stocks about 3%."
             )
         }
     }

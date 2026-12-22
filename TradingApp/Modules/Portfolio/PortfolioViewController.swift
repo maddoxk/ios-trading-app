@@ -4,6 +4,7 @@ import UIKit
 
 private enum PortfolioSection: Int, CaseIterable {
     case summary
+    case allocation
     case positions
     case openOrders
     case alerts
@@ -12,6 +13,7 @@ private enum PortfolioSection: Int, CaseIterable {
 
 private enum PortfolioItem: Hashable {
     case summary
+    case allocation
     case position(String)
     case emptyPositions
     case pendingOrder(UUID)
@@ -82,6 +84,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
     private var dataSource: UICollectionViewDiffableDataSource<PortfolioSection, PortfolioItem>!
 
     private var latestSummary: PortfolioSummaryViewModel?
+    private var latestAllocation: PortfolioAllocationViewModel?
     private var positionsBySymbol: [String: PortfolioPositionViewModel] = [:]
     private var pendingOrdersById: [UUID: PortfolioPendingOrderViewModel] = [:]
     private var alertsById: [UUID: PortfolioAlertViewModel] = [:]
@@ -118,6 +121,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         collectionView.delegate = self
 
         collectionView.register(PortfolioHeaderCell.self, forCellWithReuseIdentifier: PortfolioHeaderCell.reuseIdentifier)
+        collectionView.register(PortfolioAllocationCell.self, forCellWithReuseIdentifier: PortfolioAllocationCell.reuseIdentifier)
         collectionView.register(PortfolioPositionCell.self, forCellWithReuseIdentifier: PortfolioPositionCell.reuseIdentifier)
         collectionView.register(PortfolioPendingOrderCell.self, forCellWithReuseIdentifier: PortfolioPendingOrderCell.reuseIdentifier)
         collectionView.register(PortfolioAlertCell.self, forCellWithReuseIdentifier: PortfolioAlertCell.reuseIdentifier)
@@ -140,12 +144,12 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
 
             let itemSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .estimated(section == .summary ? 260 : 72)
+                heightDimension: .estimated(Self.estimatedHeight(for: section))
             )
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
             let groupSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1.0),
-                heightDimension: .estimated(section == .summary ? 260 : 72)
+                heightDimension: .estimated(Self.estimatedHeight(for: section))
             )
             let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
 
@@ -174,6 +178,14 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         }
     }
 
+    private static func estimatedHeight(for section: PortfolioSection) -> CGFloat {
+        switch section {
+        case .summary: return 260
+        case .allocation: return 160
+        default: return 72
+        }
+    }
+
     private func configureDataSource() {
         dataSource = UICollectionViewDiffableDataSource<PortfolioSection, PortfolioItem>(
             collectionView: collectionView
@@ -190,6 +202,16 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                 }
                 cell.onInfoTap = { [weak self] key in
                     self?.presenter.didTapInfo(key)
+                }
+                return cell
+
+            case .allocation:
+                let cell = collectionView.dequeueReusableCell(
+                    withReuseIdentifier: PortfolioAllocationCell.reuseIdentifier,
+                    for: indexPath
+                ) as! PortfolioAllocationCell
+                if let allocation = self.latestAllocation {
+                    cell.configure(with: allocation)
                 }
                 return cell
 
@@ -280,6 +302,10 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             switch sections[indexPath.section] {
             case .summary:
                 break
+            case .allocation:
+                view.configure(title: "Diversification", count: nil, info: .diversification) { [weak self] key in
+                    self?.presenter.didTapInfo(key)
+                }
             case .positions:
                 // One explainer for gain/loss and average cost, instead of a button on every row.
                 view.configure(
@@ -318,6 +344,32 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             )
         })
         .disposed(by: disposeBag)
+
+        // Separate from the 500 ms stream above: the presenter throttles this to about 1 s.
+        presenter.allocationDriver
+            .drive(onNext: { [weak self] allocation in
+                self?.applyAllocation(allocation)
+            })
+            .disposed(by: disposeBag)
+    }
+
+    /// Updates the diversification card in place. When the card's height can change (a slice
+    /// added or removed, new insight copy), the item is reconfigured so self-sizing re-runs;
+    /// it is never deleted and re-inserted, and the rest of the list is untouched.
+    private func applyAllocation(_ allocation: PortfolioAllocationViewModel) {
+        let previous = latestAllocation
+        latestAllocation = allocation
+        guard let indexPath = dataSource.indexPath(for: .allocation) else { return }
+
+        let heightMayChange = previous?.slices.count != allocation.slices.count
+            || previous?.insightText != allocation.insightText
+        if heightMayChange {
+            var snapshot = dataSource.snapshot()
+            snapshot.reconfigureItems([.allocation])
+            dataSource.apply(snapshot, animatingDifferences: false)
+        } else {
+            (collectionView.cellForItem(at: indexPath) as? PortfolioAllocationCell)?.configure(with: allocation)
+        }
     }
 
     private func apply(
@@ -351,13 +403,14 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
 
         if structureChanged {
             var snapshot = NSDiffableDataSourceSnapshot<PortfolioSection, PortfolioItem>()
-            var activeSections: [PortfolioSection] = [.summary, .positions]
+            var activeSections: [PortfolioSection] = [.summary, .allocation, .positions]
             if !newPendingIds.isEmpty { activeSections.append(.openOrders) }
             if !newAlertIds.isEmpty { activeSections.append(.alerts) }
             activeSections.append(.orders)
 
             snapshot.appendSections(activeSections)
             snapshot.appendItems([.summary], toSection: .summary)
+            snapshot.appendItems([.allocation], toSection: .allocation)
             snapshot.appendItems(
                 newPositionSymbols.isEmpty ? [.emptyPositions] : newPositionSymbols.map { .position($0) },
                 toSection: .positions
@@ -383,7 +436,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                     if let vm = positionsBySymbol[symbol] {
                         (collectionView.cellForItem(at: indexPath) as? PortfolioPositionCell)?.configure(with: vm)
                     }
-                case .pendingOrder, .priceAlert, .order, .emptyPositions, .emptyOrders:
+                case .allocation, .pendingOrder, .priceAlert, .order, .emptyPositions, .emptyOrders:
                     break
                 }
             }

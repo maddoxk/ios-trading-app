@@ -40,7 +40,15 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(portfolioTab.waitForExistence(timeout: 5))
         portfolioTab.tap()
 
+        // The diversification card sits above positions and shows the new Technology slice.
+        XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Technology"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Cash"].exists)
+
+        // Positions now start below the card, so scroll until the row is on screen.
         let portfolioPosition = app.cells["portfolio_position_AAPL"]
+        for _ in 0..<3 where !portfolioPosition.exists {
+            app.collectionViews.firstMatch.swipeUp()
+        }
         XCTAssertTrue(portfolioPosition.waitForExistence(timeout: 5))
     }
 
@@ -53,6 +61,10 @@ final class TradingAppUITests: XCTestCase {
         app.terminate()
         app.launch()
         app.tabBars.buttons["Portfolio"].tap()
+        let allocationBar = app.images["portfolio_allocation_bar"]
+        XCTAssertTrue(allocationBar.waitForExistence(timeout: 5))
+        XCTAssertEqual(allocationBar.value as? String, "Cash 100 percent")
+        XCTAssertTrue(app.staticTexts["portfolio_allocation_insight"].label.hasPrefix("You're all in cash"))
         XCTAssertTrue(app.staticTexts["No open positions"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Watchlist"].tap()
@@ -129,7 +141,7 @@ final class TradingAppUITests: XCTestCase {
 
         app.buttons["trade_cancel_button"].tap()
         app.tabBars.buttons["Portfolio"].tap()
-        for key in ["info_portfolio_value", "info_total_return", "info_cash_and_buying_power", "info_position_gain_loss"] {
+        for key in ["info_portfolio_value", "info_total_return", "info_cash_and_buying_power", "info_diversification", "info_position_gain_loss"] {
             XCTAssertTrue(app.buttons[key].waitForExistence(timeout: 5), key)
         }
         app.buttons["info_cash_and_buying_power"].tap()

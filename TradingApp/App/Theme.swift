@@ -78,13 +78,18 @@ enum Theme {
         static let marketDownText = statusDangerText
         static let marketDownBg = statusDangerBg
 
-        // Categorical series
-        static let viz1 = hex(0xFFD60A)
-        static let viz2 = hex(0xFF5000)
-        static let viz3 = hex(0x4A9AF0)
-        static let viz4 = hex(0xB4A2F2)
-        static let viz5 = hex(0x8C8C8C)
-        static let viz6 = hex(0xFF9F0A)
+        // Categorical series. Light variants are darkened so every swatch keeps at least 4:1
+        // against `surfacePanel` in both appearances (dark on #0D0D0D, light on #F5F5F5).
+        // viz5 is the neutral grey (used for Cash).
+        static let viz1 = dynamic(dark: 0xFFD60A, light: 0x8A6D00)
+        static let viz2 = dynamic(dark: 0xFF5000, light: 0xD94400)
+        static let viz3 = dynamic(dark: 0x4A9AF0, light: 0x1F6FCC)
+        static let viz4 = dynamic(dark: 0xB4A2F2, light: 0x7A5FD6)
+        static let viz5 = dynamic(dark: 0x8C8C8C, light: 0x6B6B6B)
+        static let viz6 = dynamic(dark: 0xFF9F0A, light: 0xB35900)
+        static let viz7 = dynamic(dark: 0x2EC4B6, light: 0x00806F)
+        static let viz8 = dynamic(dark: 0xFF6FB5, light: 0xC22E7A)
+        static let viz9 = dynamic(dark: 0x7BD88F, light: 0x2E7D3E)
 
         // MARK: - Helpers
 
