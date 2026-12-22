@@ -110,9 +110,11 @@ protocol TradePresenterProtocol: AnyObject {
     func selectInputField(_ field: TradeInputField)
     func handleKeypad(_ input: KeypadInput)
     func confirmOrder()
+    func didTapInfo(_ key: GlossaryKey)
     func dismiss()
 }
 
 protocol TradeRouterProtocol: AnyObject {
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext)
     func dismiss()
 }

@@ -14,6 +14,10 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
     private let selectedRangeRelay = BehaviorRelay<ChartRange>(value: .oneDay)
     private let scrubbedCandleRelay = BehaviorRelay<Candle?>(value: nil)
 
+    /// Latest position and price, kept so info taps can build examples from live numbers.
+    private var latestPosition: PositionRecord?
+    private var latestPrice: Decimal?
+
     init(
         symbol: String,
         interactor: StockDetailInteractorProtocol,
@@ -84,6 +88,13 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     lazy var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> = {
         Observable.combineLatest(interactor.position, interactor.quote)
+            // Quotes tick on the simulator queue. The Driver delivers on main (via `SharingScheduler`),
+            // so cache after it: info taps read these on main.
+            .asDriver(onErrorDriveWith: .empty())
+            .do(onNext: { [weak self] position, quote in
+                self?.latestPosition = position
+                self?.latestPrice = quote.price
+            })
             .map { position, quote -> StockPositionSummaryViewModel? in
                 guard let position, position.shares > .zero else { return nil }
                 let marketValue = (position.shares * quote.price).rounded(scale: 2)
@@ -98,7 +109,6 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
                     isPositive: pnl >= .zero
                 )
             }
-            .asDriver(onErrorJustReturn: nil)
     }()
 
     lazy var activeAlertsDriver: Driver<[PriceAlertRecord]> = {
@@ -141,5 +151,15 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     func deleteAlert(id: UUID) {
         interactor.deleteAlert(id: id)
+    }
+
+    func didTapInfo(_ key: GlossaryKey) {
+        let owned = latestPosition.flatMap { $0.shares > .zero ? $0 : nil }
+        router.presentGlossary(key, context: GlossaryExampleContext(
+            symbol: symbol,
+            shares: owned?.shares,
+            avgCost: owned?.avgCost,
+            lastPrice: latestPrice
+        ))
     }
 }

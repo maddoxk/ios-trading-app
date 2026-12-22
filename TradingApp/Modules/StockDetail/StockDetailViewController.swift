@@ -36,6 +36,9 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     @IBOutlet private var sellButton: AppButton!
     @IBOutlet private var sellHintLabel: UILabel!
 
+    private let candlestickInfoButton = AppInfoButton(key: .candlestick)
+    private let averageCostInfoButton = AppInfoButton(key: .averageCost)
+
     init?(coder: NSCoder, symbol: String, presenter: StockDetailPresenterProtocol) {
         self.symbol = symbol
         self.presenter = presenter
@@ -100,6 +103,7 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         }
 
         alertsHeader.configure(title: "Active Price Alerts")
+        installInfoButtons()
 
         buyButton.variant = .primary
         buyButton.setTitle("Buy \(symbol)", for: .normal)
@@ -112,6 +116,36 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         sellHintLabel.textColor = Theme.Color.textSecondary
         sellHintLabel.adjustsFontForContentSizeCategory = true
         sellHintLabel.text = nil
+    }
+
+    /// Inserted in code, matching the Trade sheet: the chart explainer sits beside the range
+    /// picker and the average cost explainer beside its caption.
+    private func installInfoButtons() {
+        if let contentStack = rangeControl.superview as? UIStackView,
+           let index = contentStack.arrangedSubviews.firstIndex(of: rangeControl) {
+            contentStack.removeArrangedSubview(rangeControl)
+            let pickerRow = UIStackView(arrangedSubviews: [rangeControl, candlestickInfoButton])
+            pickerRow.axis = .horizontal
+            pickerRow.alignment = .center
+            pickerRow.spacing = Theme.Space.s1
+            contentStack.insertArrangedSubview(pickerRow, at: index)
+        }
+
+        if let avgRow = positionAvgCostValue.superview as? UIStackView,
+           let caption = avgRow.arrangedSubviews.first,
+           caption !== positionAvgCostValue {
+            avgRow.removeArrangedSubview(caption)
+            avgRow.insertArrangedSubview(AppInfoButton.captionRow(caption, button: averageCostInfoButton), at: 0)
+            avgRow.alignment = .center
+        }
+
+        for button in [candlestickInfoButton, averageCostInfoButton] {
+            button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
+        }
+    }
+
+    @objc private func didTapInfo(_ sender: AppInfoButton) {
+        presenter.didTapInfo(sender.key)
     }
 
     @IBAction private func didTapAlert(_ sender: UIBarButtonItem) {

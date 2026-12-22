@@ -53,4 +53,8 @@ final class StockDetailRouter: StockDetailRouterProtocol {
         }
         viewController?.present(nav, animated: true)
     }
+
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
+        GlossaryRouting.present(term, context: context, from: viewController)
+    }
 }

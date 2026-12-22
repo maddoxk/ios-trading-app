@@ -32,6 +32,11 @@ private final class SpyPortfolioRouter: PortfolioRouterProtocol {
     func switchToWatchlistTab() {
         switchedToWatchlist = true
     }
+
+    var glossaryRequests: [(GlossaryKey, GlossaryExampleContext)] = []
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
+        glossaryRequests.append((term, context))
+    }
 }
 
 final class PortfolioPresenterTests: XCTestCase {
@@ -103,5 +108,53 @@ final class PortfolioPresenterTests: XCTestCase {
         presenter.didTapBrowseWatchlist()
         XCTAssertEqual(router.selectedSymbols, ["AAPL"])
         XCTAssertTrue(router.switchedToWatchlist)
+    }
+
+    func testInfoTapRoutesKeyWithLivePortfolioContext() {
+        let scheduler = TestScheduler(initialClock: 0)
+        // Drivers deliver on the mocked SharingScheduler, so caching and assertions are
+        // deterministic and independent of main-queue timing.
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let router = SpyPortfolioRouter()
+            let presenter = PortfolioPresenter(interactor: interactor, router: router)
+            let summaryObserver = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            presenter.summaryDriver.drive(summaryObserver).disposed(by: disposeBag)
+
+            let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Tech", initialPrice: 100, annualDrift: 0.1, annualVolatility: 0.2)
+            let now = Date(timeIntervalSince1970: 1_700_000_000)
+            let quote = Quote(ticker: apple, price: Decimal(110), openPrice: 100, highPrice: 110, lowPrice: 100, volume: 100, timestamp: now)
+
+            scheduler.scheduleAt(5) { presenter.didTapInfo(.portfolioValue) }
+            scheduler.scheduleAt(10) {
+                interactor.snapshotSubject.onNext(PortfolioSnapshotData(
+                    account: AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: now),
+                    positions: [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))],
+                    orders: [],
+                    limitOrders: [],
+                    priceAlerts: [],
+                    quotesBySymbol: ["AAPL": quote]
+                ))
+            }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.totalReturn) }
+            scheduler.scheduleAt(30) { presenter.didTapInfo(.positionGainLoss) }
+            scheduler.start()
+
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.portfolioValue, .totalReturn, .positionGainLoss])
+            XCTAssertEqual(router.glossaryRequests[0].1, .empty, "Before any data arrives, examples fall back")
+
+            let context = router.glossaryRequests[1].1
+            XCTAssertEqual(context.cash, Decimal(9_000))
+            XCTAssertEqual(context.equity, Decimal(10_100))
+            XCTAssertEqual(context.startingCash, Decimal(10_000))
+            XCTAssertEqual(context.symbol, "AAPL")
+            XCTAssertEqual(context.avgCost, Decimal(100))
+            XCTAssertEqual(context.lastPrice, Decimal(110))
+            XCTAssertEqual(
+                Glossary.term(.totalReturn).example(context: context),
+                "You started with $10,000.00 and now have $10,100.00. That's a total return of +$100.00 (+1.00%)."
+            )
+        }
     }
 }

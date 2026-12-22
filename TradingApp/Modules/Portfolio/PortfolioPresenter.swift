@@ -8,6 +8,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     private let interactor: PortfolioInteractorProtocol
     private let router: PortfolioRouterProtocol
     private let disposeBag = DisposeBag()
+    /// Most recent snapshot, kept so info taps can build examples from the user's own numbers.
+    private var latestSnapshot: PortfolioSnapshotData?
 
     init(
         interactor: PortfolioInteractorProtocol,
@@ -21,10 +23,18 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         interactor.portfolioSnapshot.share(replay: 1, scope: .whileConnected)
     }()
 
+    /// Snapshots can arrive on the simulator queue. The Driver delivers on main (via
+    /// `SharingScheduler`), so the cache read by info taps is only ever touched on main.
+    private lazy var cachingSnapshotDriver: Driver<PortfolioSnapshotData> = {
+        sharedSnapshot
+            .asDriver(onErrorDriveWith: .empty())
+            .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
+    }()
+
     lazy var summaryDriver: Driver<PortfolioSummaryViewModel> = {
         var equityHistory: [Double] = []
 
-        return sharedSnapshot
+        return cachingSnapshotDriver
             .map { snapshot in
                 let totalEquity = PortfolioMath.totalEquity(
                     cash: snapshot.account.cash,
@@ -61,7 +71,6 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                     accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))"
                 )
             }
-            .asDriver(onErrorDriveWith: .empty())
     }()
 
     lazy var positionsDriver: Driver<[PortfolioPositionViewModel]> = {
@@ -175,5 +184,30 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     func deletePriceAlert(id: UUID) {
         interactor.deletePriceAlert(id: id)
+    }
+
+    func didTapInfo(_ key: GlossaryKey) {
+        router.presentGlossary(key, context: glossaryContext())
+    }
+
+    /// Account-level numbers plus the first position (for the positions header example).
+    /// Without a snapshot yet, the empty context makes every term use its generic example.
+    private func glossaryContext() -> GlossaryExampleContext {
+        guard let snapshot = latestSnapshot else { return .empty }
+        let equity = PortfolioMath.totalEquity(
+            cash: snapshot.account.cash,
+            positions: snapshot.positions,
+            quotesBySymbol: snapshot.quotesBySymbol
+        )
+        let position = snapshot.positions.first
+        return GlossaryExampleContext(
+            symbol: position?.symbol,
+            cash: snapshot.account.cash,
+            equity: equity,
+            startingCash: snapshot.account.startingCash,
+            shares: position?.shares,
+            avgCost: position?.avgCost,
+            lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost }
+        )
     }
 }

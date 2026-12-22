@@ -5,6 +5,10 @@ final class AppSectionHeaderView: UIView {
 
     private let titleLabel = UILabel()
     private let countLabel = UILabel()
+    private let infoButton = AppInfoButton(key: .orderType)
+
+    /// Called with the header's glossary key when its info button is tapped.
+    var onInfoTap: ((GlossaryKey) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -26,7 +30,14 @@ final class AppSectionHeaderView: UIView {
         countLabel.adjustsFontForContentSizeCategory = true
         countLabel.setContentHuggingPriority(.required, for: .horizontal)
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, countLabel])
+        // Placeholder until `configure(info:)` sets a real term: hidden and silent to VoiceOver/UI tests.
+        infoButton.isHidden = true
+        infoButton.isAccessibilityElement = false
+        infoButton.accessibilityIdentifier = nil
+        infoButton.accessibilityLabel = nil
+        infoButton.addTarget(self, action: #selector(didTapInfo), for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, countLabel, infoButton])
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = Theme.Space.s2
@@ -37,7 +48,8 @@ final class AppSectionHeaderView: UIView {
         )
     }
 
-    func configure(title: String, count: String? = nil) {
+    /// - Parameter info: Shows a trailing "What's this?" button for that term when set.
+    func configure(title: String, count: String? = nil, info: GlossaryKey? = nil) {
         let attributed = NSAttributedString(
             string: title.uppercased(),
             attributes: [
@@ -49,5 +61,14 @@ final class AppSectionHeaderView: UIView {
         titleLabel.attributedText = attributed
         countLabel.text = count
         countLabel.isHidden = (count == nil)
+        if let info {
+            infoButton.configure(key: info)
+        }
+        infoButton.isHidden = (info == nil)
+        infoButton.isAccessibilityElement = (info != nil)
+    }
+
+    @objc private func didTapInfo() {
+        onInfoTap?(infoButton.key)
     }
 }

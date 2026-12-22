@@ -39,6 +39,10 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
 
     private var didShowSuccess = false
 
+    private let orderTypeInfoButton = AppInfoButton(key: .orderType)
+    private let estimatedTotalInfoButton = AppInfoButton(key: .estimatedTotal)
+    private let buyingPowerInfoButton = AppInfoButton(key: .buyingPower)
+
     init?(coder: NSCoder, presenter: TradePresenterProtocol) {
         self.presenter = presenter
         super.init(coder: coder)
@@ -99,6 +103,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         priceLabel.adjustsFontForContentSizeCategory = true
         priceLabel.text = nil
 
+        installInfoButtons()
         updateSummaryRowAxes()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: TradeViewController, _) in
             self.updateSummaryRowAxes()
@@ -113,6 +118,40 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         }
 
         setupSuccessPanel()
+    }
+
+    /// Info buttons are inserted in code (rather than the storyboard) so the 44pt targets and
+    /// caption rows are built the same way on every screen.
+    private func installInfoButtons() {
+        if let formStack = orderTypeControl.superview as? UIStackView,
+           let index = formStack.arrangedSubviews.firstIndex(of: orderTypeControl) {
+            formStack.removeArrangedSubview(orderTypeControl)
+            let pickerRow = UIStackView(arrangedSubviews: [orderTypeControl, orderTypeInfoButton])
+            pickerRow.axis = .horizontal
+            pickerRow.alignment = .center
+            pickerRow.spacing = Theme.Space.s1
+            formStack.insertArrangedSubview(pickerRow, at: index)
+        }
+
+        estCaption.numberOfLines = 0
+        wrap(caption: estCaption, in: estRow, with: estimatedTotalInfoButton)
+        wrap(caption: balanceLabel, in: balanceRow, with: buyingPowerInfoButton)
+        // The 44pt info targets already pad these rows, so drop the extra gap between them.
+        (estRow.superview as? UIStackView)?.setCustomSpacing(0, after: estRow)
+
+        for button in [orderTypeInfoButton, estimatedTotalInfoButton, buyingPowerInfoButton] {
+            button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
+        }
+    }
+
+    private func wrap(caption: UILabel, in row: UIStackView, with button: AppInfoButton) {
+        guard let index = row.arrangedSubviews.firstIndex(of: caption) else { return }
+        row.removeArrangedSubview(caption)
+        row.insertArrangedSubview(AppInfoButton.captionRow(caption, button: button), at: index)
+    }
+
+    @objc private func didTapInfo(_ sender: AppInfoButton) {
+        presenter.didTapInfo(sender.key)
     }
 
     private func style(caption: UILabel) {
@@ -140,6 +179,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         for row in [estRow!, balanceRow!] {
             row.axis = isAccessibilitySize ? .vertical : .horizontal
             row.distribution = isAccessibilitySize ? .fill : .equalSpacing
+            // Leading alignment keeps each info icon next to its caption instead of the far edge.
+            row.alignment = isAccessibilitySize ? .leading : .center
         }
         priceLabel.textAlignment = isAccessibilitySize ? .natural : .right
     }
@@ -260,6 +301,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             self.limitPriceValueLabel.text = vm.limitPriceText
             self.estimatedTotalLabel.text = vm.estimatedTotalText
             self.balanceLabel.text = vm.balanceLabelText
+            // Sell orders show shares owned here, not buying power.
+            self.buyingPowerInfoButton.isHidden = vm.side != .buy
 
             let isLimit = vm.orderType == .limit
             self.limitPriceRowButton.isHidden = !isLimit
