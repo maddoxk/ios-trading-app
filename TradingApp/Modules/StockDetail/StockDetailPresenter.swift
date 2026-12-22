@@ -14,6 +14,10 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
     private let selectedRangeRelay = BehaviorRelay<ChartRange>(value: .oneDay)
     private let scrubbedCandleRelay = BehaviorRelay<Candle?>(value: nil)
 
+    /// Latest position and price, kept so info taps can build examples from live numbers.
+    private var latestPosition: PositionRecord?
+    private var latestPrice: Decimal?
+
     init(
         symbol: String,
         interactor: StockDetailInteractorProtocol,
@@ -84,7 +88,9 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     lazy var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> = {
         Observable.combineLatest(interactor.position, interactor.quote)
-            .map { position, quote -> StockPositionSummaryViewModel? in
+            .map { [weak self] position, quote -> StockPositionSummaryViewModel? in
+                self?.latestPosition = position
+                self?.latestPrice = quote.price
                 guard let position, position.shares > .zero else { return nil }
                 let marketValue = (position.shares * quote.price).rounded(scale: 2)
                 let costBasis = (position.shares * position.avgCost).rounded(scale: 2)
@@ -141,5 +147,15 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     func deleteAlert(id: UUID) {
         interactor.deleteAlert(id: id)
+    }
+
+    func didTapInfo(_ key: GlossaryKey) {
+        let owned = latestPosition.flatMap { $0.shares > .zero ? $0 : nil }
+        router.presentGlossary(key, context: GlossaryExampleContext(
+            symbol: symbol,
+            shares: owned?.shares,
+            avgCost: owned?.avgCost,
+            lastPrice: latestPrice
+        ))
     }
 }

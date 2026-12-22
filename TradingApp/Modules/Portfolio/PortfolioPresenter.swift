@@ -8,6 +8,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     private let interactor: PortfolioInteractorProtocol
     private let router: PortfolioRouterProtocol
     private let disposeBag = DisposeBag()
+    /// Most recent snapshot, kept so info taps can build examples from the user's own numbers.
+    private var latestSnapshot: PortfolioSnapshotData?
 
     init(
         interactor: PortfolioInteractorProtocol,
@@ -18,7 +20,9 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }
 
     private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
-        interactor.portfolioSnapshot.share(replay: 1, scope: .whileConnected)
+        interactor.portfolioSnapshot
+            .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
+            .share(replay: 1, scope: .whileConnected)
     }()
 
     lazy var summaryDriver: Driver<PortfolioSummaryViewModel> = {
@@ -175,5 +179,30 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     func deletePriceAlert(id: UUID) {
         interactor.deletePriceAlert(id: id)
+    }
+
+    func didTapInfo(_ key: GlossaryKey) {
+        router.presentGlossary(key, context: glossaryContext())
+    }
+
+    /// Account-level numbers plus the first position (for the positions header example).
+    /// Without a snapshot yet, the empty context makes every term use its generic example.
+    private func glossaryContext() -> GlossaryExampleContext {
+        guard let snapshot = latestSnapshot else { return .empty }
+        let equity = PortfolioMath.totalEquity(
+            cash: snapshot.account.cash,
+            positions: snapshot.positions,
+            quotesBySymbol: snapshot.quotesBySymbol
+        )
+        let position = snapshot.positions.first
+        return GlossaryExampleContext(
+            symbol: position?.symbol,
+            cash: snapshot.account.cash,
+            equity: equity,
+            startingCash: snapshot.account.startingCash,
+            shares: position?.shares,
+            avgCost: position?.avgCost,
+            lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost }
+        )
     }
 }

@@ -17,4 +17,8 @@ final class PortfolioRouter: PortfolioRouterProtocol {
     func switchToWatchlistTab() {
         viewController?.tabBarController?.selectedIndex = 0
     }
+
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
+        GlossaryRouting.present(term, context: context, from: viewController)
+    }
 }

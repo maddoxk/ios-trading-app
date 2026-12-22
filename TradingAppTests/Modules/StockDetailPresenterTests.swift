@@ -53,6 +53,11 @@ private final class SpyStockDetailRouter: StockDetailRouterProtocol {
     func presentPriceAlertSheet(symbol: String) {
         presentedAlertSymbols.append(symbol)
     }
+
+    var glossaryRequests: [(GlossaryKey, GlossaryExampleContext)] = []
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
+        glossaryRequests.append((term, context))
+    }
 }
 
 final class StockDetailPresenterTests: XCTestCase {
@@ -167,5 +172,26 @@ final class StockDetailPresenterTests: XCTestCase {
 
         let emitted = candlesObserver.events.compactMap { $0.value.element }
         XCTAssertEqual(emitted.last?.first?.open, Decimal(170))
+    }
+
+    func testInfoTapRoutesAverageCostWithPositionOrFallback() {
+        let disposeBag = DisposeBag()
+        let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 180, annualDrift: 0.1, annualVolatility: 0.2)
+        let interactor = FakeStockDetailInteractor(ticker: apple)
+        let router = SpyStockDetailRouter()
+        let presenter = StockDetailPresenter(symbol: "AAPL", interactor: interactor, router: router)
+        presenter.positionSummaryDriver.drive().disposed(by: disposeBag)
+
+        presenter.didTapInfo(.candlestick)
+        XCTAssertEqual(router.glossaryRequests.last?.0, .candlestick)
+        XCTAssertNil(router.glossaryRequests.last?.1.shares, "No position yet")
+
+        interactor.positionSubject.accept(PositionRecord(symbol: "AAPL", shares: Decimal(3), avgCost: Decimal(string: "170.50")!))
+        presenter.didTapInfo(.averageCost)
+        let context = router.glossaryRequests.last!.1
+        XCTAssertEqual(router.glossaryRequests.last?.0, .averageCost)
+        XCTAssertEqual(context.shares, Decimal(3))
+        XCTAssertEqual(context.avgCost, Decimal(string: "170.50"))
+        XCTAssertEqual(context.lastPrice, Decimal(string: "180.00"))
     }
 }

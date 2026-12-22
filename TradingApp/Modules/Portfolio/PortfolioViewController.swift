@@ -34,8 +34,9 @@ final class PortfolioSectionSupplementaryView: UICollectionReusableView {
         super.init(coder: coder)
     }
 
-    func configure(title: String, count: String?) {
-        header.configure(title: title, count: count)
+    func configure(title: String, count: String?, info: GlossaryKey? = nil, onInfoTap: ((GlossaryKey) -> Void)? = nil) {
+        header.configure(title: title, count: count, info: info)
+        header.onInfoTap = onInfoTap
     }
 }
 
@@ -187,6 +188,9 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                 if let summary = self.latestSummary {
                     cell.configure(with: summary)
                 }
+                cell.onInfoTap = { [weak self] key in
+                    self?.presenter.didTapInfo(key)
+                }
                 return cell
 
             case .position(let symbol):
@@ -277,7 +281,14 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             case .summary:
                 break
             case .positions:
-                view.configure(title: "Positions", count: "\(self.positionOrder.count)")
+                // One explainer for gain/loss and average cost, instead of a button on every row.
+                view.configure(
+                    title: "Positions",
+                    count: "\(self.positionOrder.count)",
+                    info: .positionGainLoss
+                ) { [weak self] key in
+                    self?.presenter.didTapInfo(key)
+                }
             case .openOrders:
                 view.configure(title: "Open Limit Orders", count: "\(self.pendingOrderIds.count)")
             case .alerts:

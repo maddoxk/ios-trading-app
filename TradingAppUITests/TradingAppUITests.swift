@@ -93,6 +93,50 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(price.isHittable, "typed price is not visible")
     }
 
+    func testExplainerStacksOnTradeSheetAndKeepsKeypadState() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+
+        let chartInfo = app.buttons["info_candlestick"]
+        XCTAssertTrue(chartInfo.waitForExistence(timeout: 5))
+        XCTAssertEqual(chartInfo.label, "What is a candlestick chart?")
+        chartInfo.tap()
+        XCTAssertTrue(app.staticTexts["glossary_title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["glossary_title"].label, "Candlestick chart")
+        app.buttons["glossary_done_button"].tap()
+        XCTAssertTrue(app.staticTexts["glossary_title"].waitForNonExistence(timeout: 5))
+
+        app.buttons["stock_detail_buy_button"].tap()
+        let keyOne = app.buttons["keypad_key_1"]
+        XCTAssertTrue(keyOne.waitForExistence(timeout: 5))
+        keyOne.tap()
+        app.buttons["Limit"].tap()
+
+        for key in ["info_order_type", "info_estimated_total", "info_buying_power"] {
+            let info = app.buttons[key]
+            XCTAssertTrue(info.waitForExistence(timeout: 5), key)
+            info.tap()
+            let title = app.staticTexts["glossary_title"]
+            XCTAssertTrue(title.waitForExistence(timeout: 5), key)
+            app.buttons["glossary_done_button"].tap()
+            XCTAssertTrue(title.waitForNonExistence(timeout: 5), key)
+        }
+
+        // The trade form underneath is untouched: same quantity, still limit, still confirmable.
+        XCTAssertEqual(app.staticTexts["trade_quantity_label"].label, "1")
+        XCTAssertTrue(app.descendants(matching: .any)["trade_limit_price_field_row"].exists)
+        XCTAssertTrue(app.buttons["trade_hold_confirm_button"].isHittable)
+
+        app.buttons["trade_cancel_button"].tap()
+        app.tabBars.buttons["Portfolio"].tap()
+        for key in ["info_portfolio_value", "info_total_return", "info_cash_and_buying_power", "info_position_gain_loss"] {
+            XCTAssertTrue(app.buttons[key].waitForExistence(timeout: 5), key)
+        }
+        app.buttons["info_cash_and_buying_power"].tap()
+        XCTAssertEqual(app.staticTexts["glossary_title"].label, "Cash and buying power")
+        app.buttons["glossary_done_button"].tap()
+    }
+
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-inMemoryPersistence"]

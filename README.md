@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/iOS-17%2B%20Portrait-660033?style=flat-square&labelColor=151a21" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Swift-5.9%2B%20UIKit-3a7a0d?style=flat-square&labelColor=151a21" alt="Swift 5.9+ UIKit" />
   <img src="https://img.shields.io/badge/Architecture-VIPER%20%2B%20RxSwift%206-151a21?style=flat-square&labelColor=0e1116" alt="VIPER + RxSwift 6" />
-  <img src="https://img.shields.io/badge/Tests-38%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="38 Passing Tests" />
+  <img src="https://img.shields.io/badge/Tests-74%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="74 Passing Tests" />
 </p>
 
 <p align="center">
@@ -24,13 +24,14 @@
 | **Watchlist** | Live prices for 9 default tickers (`AAPL`–`AMD`), Core Graphics sparklines, `%` change pills | `UITableViewDiffableDataSource` updates visible cells without row reloads; `CABasicAnimation` 0.6 s price flash; swipe to remove; `+` `UISearchController` modal across 14 tickers; pull-to-refresh day reset | [`Modules/Watchlist`](./TradingApp/Modules/Watchlist) |
 | **Stock Detail** | Hero price with rolling digits, `$` / `%` delta, candlestick chart, `1D / 1W / 1M` range picker, position card | `RollingPriceLabel` (`CATransition` push per digit); Core Graphics `CandlestickChartView` with cached geometry & 100 ms RxSwift throttling; long-press crosshair scrubbing + `UISelectionFeedbackGenerator` | [`Modules/StockDetail`](./TradingApp/Modules/StockDetail) |
 | **Trade Sheet** | Market order ticket, share quantity, estimated total, buying power or owned shares, inline error callout | `UISheetPresentationController` (`.medium()` / `.large()`); custom 4×3 `KeypadView`; `HoldConfirmButton` (`CAShapeLayer` progress ring + VoiceOver activation); `UIViewPropertyAnimator` spring fill confirmation | [`Modules/Trade`](./TradingApp/Modules/Trade) |
+| **"What's this?" explainers** | An `info.circle` button beside trading terms (market vs. limit, buying power, estimated total, candlesticks, average cost, portfolio value, cash vs. buying power, total return, position gain/loss) opens a plain-language sheet with an example built from the user's own numbers | `Glossary` catalog in [`Shared/Glossary.swift`](./TradingApp/Shared/Glossary.swift); `AppInfoButton` (true 44×44 pt target, "What is …?" VoiceOver label); `GlossarySheetViewController` with a content-sized custom detent that grows with Dynamic Type and stacks over the Trade sheet without touching its keypad state | [`Shared/Components`](./TradingApp/Shared/Components) |
 | **Portfolio** | Total value hero, equity curve, cash, buying power, live positions, append-only order history | `UICollectionViewCompositionalLayout`; `PortfolioLineChartView` (`strokeEnd` 0 → 1 draw-in animation); tap position to inspect detail; empty-state callouts | [`Modules/Portfolio`](./TradingApp/Modules/Portfolio) |
 
 ---
 
 ## Design
 
-A clean, flat, black-and-yellow look: pure black surfaces, minimal outlines, pill buttons, and a single yellow accent. Colors, type, spacing and radii live in [`Theme.swift`](./TradingApp/App/Theme.swift); reusable primitives (`AppButton`, `AppPanelView`, `AppTagView`, `AppCalloutView`, `AppEmptyStateView`, `AppSectionHeaderView`) live in [`Shared/Components`](./TradingApp/Shared/Components).
+A clean, flat, black-and-yellow look: pure black surfaces, minimal outlines, pill buttons, and a single yellow accent. Colors, type, spacing and radii live in [`Theme.swift`](./TradingApp/App/Theme.swift); reusable primitives (`AppButton`, `AppPanelView`, `AppTagView`, `AppCalloutView`, `AppEmptyStateView`, `AppSectionHeaderView`, `AppInfoButton`, `GlossarySheetViewController`) live in [`Shared/Components`](./TradingApp/Shared/Components).
 
 
 ---
@@ -106,8 +107,8 @@ ios-trading-app/
 │   │   ├── Market/                       # MarketModels, SeededGenerator, CandleAggregator, MarketSimulator
 │   │   └── Persistence/                  # Model.xcdatamodeld, ManagedObjects, PersistenceController, PortfolioMath, Repository
 │   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, Components/
-├── TradingAppTests/                      # 37 XCTest + RxTest + in-memory Core Data unit tests
-└── TradingAppUITests/                    # End-to-end XCUITest smoke test
+├── TradingAppTests/                      # 70 XCTest + RxTest + in-memory Core Data unit tests
+└── TradingAppUITests/                    # 4 end-to-end XCUITest flows
 ```
 
 ---
@@ -133,4 +134,5 @@ GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds
 | `TradingAppTests` | `SeededGeneratorTests`, `MarketSimulatorTests`, `CandleAggregatorTests` | Same-seed determinism, positive GBM bounds, OHLC bucket rollups and invariants (`12 tests`) |
 | `TradingAppTests` | `PortfolioMathTests`, `PortfolioRepositoryTests`, `FormattersAndDecimalTests` | `Decimal` weighted avg cost, equity/P&L, atomic Core Data trades & rollbacks on `/dev/null` store (`11 tests`) |
 | `TradingAppTests` | `Watchlist*Tests`, `StockDetail*Tests`, `Trade*Tests`, `Portfolio*Tests` | VIPER interactors & RxTest `TestScheduler` presenters with fake services (`14 tests`) |
+| `TradingAppTests` | `GlossaryTests` | Every `GlossaryKey` has a complete entry, live-number vs. fallback examples, descriptive-only copy, 44 pt info button, sheet content (`12 tests`) |
 | `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence`, opens `AAPL`, buys 1 share via keypad + hold-to-confirm, verifies position in `Portfolio` (`1 test`) |

@@ -48,9 +48,11 @@ protocol StockDetailPresenterProtocol: AnyObject {
     func didTapSell()
     func didTapAlertButton()
     func deleteAlert(id: UUID)
+    func didTapInfo(_ key: GlossaryKey)
 }
 
 protocol StockDetailRouterProtocol: AnyObject {
     func presentTradeSheet(symbol: String, side: TradeSide)
     func presentPriceAlertSheet(symbol: String)
+    func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext)
 }

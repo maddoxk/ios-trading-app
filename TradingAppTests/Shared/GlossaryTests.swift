@@ -1,0 +1,159 @@
+import UIKit
+import XCTest
+@testable import TradingApp
+
+final class GlossaryTests: XCTestCase {
+
+    // MARK: - Catalog
+
+    func testEveryKeyHasACompleteEntry() {
+        for key in GlossaryKey.allCases {
+            let term = Glossary.term(key)
+            XCTAssertEqual(term.key, key)
+            XCTAssertFalse(term.title.trimmingCharacters(in: .whitespaces).isEmpty, "\(key) title")
+            XCTAssertFalse(term.definition.trimmingCharacters(in: .whitespaces).isEmpty, "\(key) definition")
+            XCTAssertFalse(term.fallbackExample.trimmingCharacters(in: .whitespaces).isEmpty, "\(key) fallback")
+            XCTAssertFalse(term.example(context: .empty).isEmpty, "\(key) example with no data")
+            XCTAssertEqual(term.example(context: .empty), term.fallbackExample)
+        }
+        XCTAssertEqual(Glossary.allTerms.count, GlossaryKey.allCases.count)
+    }
+
+    func testAccessibilityLabelsAndIdentifiers() {
+        XCTAssertEqual(Glossary.term(.buyingPower).accessibilityLabel, "What is buying power?")
+        XCTAssertEqual(GlossaryKey.buyingPower.accessibilityIdentifier, "info_buying_power")
+        let identifiers = Set(GlossaryKey.allCases.map(\.accessibilityIdentifier))
+        XCTAssertEqual(identifiers.count, GlossaryKey.allCases.count, "Identifiers must be unique")
+        for key in GlossaryKey.allCases {
+            XCTAssertTrue(Glossary.term(key).accessibilityLabel.hasPrefix("What is "))
+            XCTAssertTrue(Glossary.term(key).accessibilityLabel.hasSuffix("?"))
+        }
+    }
+
+    func testCopyStaysDescriptive() {
+        // Explainers describe; they never advise or promise returns.
+        let banned = ["you should", "guarantee", "recommend", "best time"]
+        for term in Glossary.allTerms {
+            let text = [term.title, term.definition, term.fallbackExample].joined(separator: " ").lowercased()
+            for phrase in banned {
+                XCTAssertFalse(text.contains(phrase), "\(term.key) contains \"\(phrase)\"")
+            }
+        }
+    }
+
+    func testCashCopyIsHonestAboutNoMargin() {
+        XCTAssertTrue(Glossary.term(.cashAndBuyingPower).definition.contains("same"))
+        XCTAssertTrue(Glossary.term(.buyingPower).definition.contains("margin"))
+    }
+
+    // MARK: - Live examples
+
+    func testBuyingPowerUsesLiveCash() {
+        let context = GlossaryExampleContext(cash: Decimal(string: "2340")!)
+        XCTAssertEqual(
+            Glossary.term(.buyingPower).example(context: context),
+            "You have $2,340.00 you can spend on stock right now."
+        )
+        XCTAssertEqual(
+            Glossary.term(.cashAndBuyingPower).example(context: context),
+            "Both rows show $2,340.00 today."
+        )
+    }
+
+    func testAverageCostWithPositionAndFallbackWithoutOne() {
+        let owned = GlossaryExampleContext(symbol: "AAPL", shares: Decimal(3), avgCost: Decimal(string: "182.10")!)
+        XCTAssertEqual(
+            Glossary.term(.averageCost).example(context: owned),
+            "You own 3 shares of AAPL at an average of $182.10 each, so you've paid $546.30 in total."
+        )
+
+        let noPosition = GlossaryExampleContext(symbol: "AAPL", shares: .zero, avgCost: nil)
+        XCTAssertEqual(Glossary.term(.averageCost).example(context: noPosition), Glossary.term(.averageCost).fallbackExample)
+    }
+
+    func testOrderTypeExampleForBuyAndSell() {
+        let buy = GlossaryExampleContext(symbol: "AAPL", side: .buy, lastPrice: Decimal(200))
+        XCTAssertEqual(
+            Glossary.term(.orderType).example(context: buy),
+            "AAPL is $200.00 right now. A market buy fills at about that price. A limit buy at $190.00 waits until the price drops to $190.00 or lower."
+        )
+
+        let sell = GlossaryExampleContext(symbol: "AAPL", side: .sell, lastPrice: Decimal(200), limitPrice: Decimal(215))
+        XCTAssertEqual(
+            Glossary.term(.orderType).example(context: sell),
+            "AAPL is $200.00 right now. A market sell fills at about that price. A limit sell at $215.00 waits until the price rises to $215.00 or higher."
+        )
+    }
+
+    func testEstimatedTotalForLimitOrdersAndMissingShares() {
+        let limit = GlossaryExampleContext(side: .buy, shares: Decimal(5), lastPrice: Decimal(200), limitPrice: Decimal(180))
+        XCTAssertEqual(
+            Glossary.term(.estimatedTotal).example(context: limit),
+            "5 shares at your $180.00 limit is $900.00. A limit order only fills at your price or better, so that's at most what the order is worth."
+        )
+        let noShares = GlossaryExampleContext(lastPrice: Decimal(200))
+        XCTAssertEqual(Glossary.term(.estimatedTotal).example(context: noShares), Glossary.term(.estimatedTotal).fallbackExample)
+    }
+
+    func testPortfolioValueAndTotalReturnLossCase() {
+        let context = GlossaryExampleContext(cash: Decimal(2_000), equity: Decimal(9_500), startingCash: Decimal(10_000))
+        XCTAssertEqual(
+            Glossary.term(.portfolioValue).example(context: context),
+            "$2,000.00 in cash plus $7,500.00 in shares is $9,500.00."
+        )
+        XCTAssertEqual(
+            Glossary.term(.totalReturn).example(context: context),
+            "You started with $10,000.00 and now have $9,500.00. That's a total return of -$500.00 (-5.00%)."
+        )
+    }
+
+    func testPositionGainLossUsesLivePrice() {
+        let context = GlossaryExampleContext(symbol: "MSFT", shares: Decimal(10), avgCost: Decimal(100), lastPrice: Decimal(110))
+        XCTAssertEqual(
+            Glossary.term(.positionGainLoss).example(context: context),
+            "You own 10 shares of MSFT at an average cost of $100.00. At $110.00 each, that's +$100.00 (+10.00%) so far."
+        )
+    }
+
+    // MARK: - Component
+
+    func testInfoButtonMeetsMinimumHitTargetAndAccessibility() {
+        let button = AppInfoButton(key: .estimatedTotal)
+        // Lay it out the way screens do (hugging inside a stack) and measure the real frame.
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
+        let label = UILabel()
+        label.text = "Estimated Total"
+        let row = AppInfoButton.captionRow(label, button: button)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            row.topAnchor.constraint(equalTo: container.topAnchor)
+        ])
+        container.layoutIfNeeded()
+        XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+        XCTAssertEqual(button.accessibilityLabel, "What is the estimated total?")
+        XCTAssertEqual(button.accessibilityIdentifier, "info_estimated_total")
+        XCTAssertTrue(button.accessibilityTraits.contains(.button))
+    }
+
+    func testSheetShowsTermAndLiveExample() {
+        let sheet = GlossarySheetViewController.makeSheet(for: .buyingPower, context: GlossaryExampleContext(cash: Decimal(50)))
+        sheet.loadViewIfNeeded()
+        let labels = allLabels(in: sheet.view).compactMap(\.text)
+        XCTAssertTrue(labels.contains("Buying power"))
+        XCTAssertTrue(labels.contains(Glossary.term(.buyingPower).definition))
+        XCTAssertTrue(labels.contains("You have $50.00 you can spend on stock right now."))
+        XCTAssertEqual(sheet.sheetPresentationController?.detents.count, 1)
+        XCTAssertTrue(sheet.sheetPresentationController?.prefersGrabberVisible ?? false)
+        XCTAssertGreaterThan(sheet.fittingHeight(maxHeight: 10_000), 100)
+    }
+
+    private func allLabels(in view: UIView) -> [UILabel] {
+        view.subviews.flatMap { sub -> [UILabel] in
+            if let label = sub as? UILabel { return [label] }
+            return allLabels(in: sub)
+        }
+    }
+}

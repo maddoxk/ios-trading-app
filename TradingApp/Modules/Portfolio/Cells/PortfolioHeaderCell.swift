@@ -11,6 +11,12 @@ final class PortfolioHeaderCell: UICollectionViewCell {
     private let chartView = PortfolioLineChartView()
     private let cashValueLabel = UILabel()
     private let buyingPowerValueLabel = UILabel()
+    private let portfolioValueInfo = AppInfoButton(key: .portfolioValue)
+    private let totalReturnInfo = AppInfoButton(key: .totalReturn)
+    private let buyingPowerInfo = AppInfoButton(key: .cashAndBuyingPower)
+
+    /// Called with the tapped term's key; the view controller forwards it to the presenter.
+    var onInfoTap: ((GlossaryKey) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -48,12 +54,21 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         divider.heightAnchor.constraint(equalToConstant: Theme.Border.hairline).isActive = true
 
         let cashRow = makeBalanceRow(title: "Cash", valueLabel: cashValueLabel)
-        let bpRow = makeBalanceRow(title: "Buying Power", valueLabel: buyingPowerValueLabel)
+        // One explainer covers both rows, since "why are there two?" is the question.
+        let bpRow = makeBalanceRow(title: "Buying Power", valueLabel: buyingPowerValueLabel, info: buyingPowerInfo)
+
+        for button in [portfolioValueInfo, totalReturnInfo, buyingPowerInfo] {
+            button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
+        }
+
+        let captionRow = AppInfoButton.captionRow(captionLabel, button: portfolioValueInfo, fillsWidth: true)
+        let tagRow = AppInfoButton.captionRow(pnlTag, button: totalReturnInfo, fillsWidth: true)
+        tagRow.spacing = Theme.Space.s1
 
         let stack = UIStackView(arrangedSubviews: [
-            captionLabel,
+            captionRow,
             totalValueLabel,
-            pnlTag,
+            tagRow,
             chartView,
             divider,
             cashRow,
@@ -62,11 +77,9 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = Theme.Space.s2
-        stack.setCustomSpacing(Theme.Space.s1, after: captionLabel)
-
-        let tagWrapper = UIStackView(arrangedSubviews: [pnlTag, UIView()])
-        tagWrapper.axis = .horizontal
-        stack.insertArrangedSubview(tagWrapper, at: 2)
+        // The caption row's 44pt info target already adds vertical room.
+        stack.setCustomSpacing(0, after: captionRow)
+        stack.setCustomSpacing(0, after: totalValueLabel)
 
         panel.addSubview(stack)
         stack.pinEdges(
@@ -75,7 +88,7 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         )
     }
 
-    private func makeBalanceRow(title: String, valueLabel: UILabel) -> UIStackView {
+    private func makeBalanceRow(title: String, valueLabel: UILabel, info: AppInfoButton? = nil) -> UIStackView {
         let key = UILabel()
         key.font = Theme.Font.small
         key.textColor = Theme.Color.textSecondary
@@ -87,10 +100,16 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         valueLabel.adjustsFontForContentSizeCategory = true
         valueLabel.textAlignment = .right
 
-        let row = UIStackView(arrangedSubviews: [key, valueLabel])
+        let caption: UIView = info.map { AppInfoButton.captionRow(key, button: $0) } ?? key
+        let row = UIStackView(arrangedSubviews: [caption, valueLabel])
         row.axis = .horizontal
+        row.alignment = .center
         row.distribution = .equalSpacing
         return row
+    }
+
+    @objc private func didTapInfo(_ sender: AppInfoButton) {
+        onInfoTap?(sender.key)
     }
 
     func configure(with vm: PortfolioSummaryViewModel) {

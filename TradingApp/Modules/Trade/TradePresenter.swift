@@ -21,6 +21,7 @@ final class TradePresenter: TradePresenterProtocol {
     private let isSubmittingRelay = BehaviorRelay<Bool>(value: false)
 
     private var latestQuote: Quote?
+    private var latestCash: Decimal?
 
     init(
         symbol: String,
@@ -64,6 +65,7 @@ final class TradePresenter: TradePresenterProtocol {
                 )
             }
             self.latestQuote = quote
+            self.latestCash = account.cash
             let shares = Decimal(string: rawQty) ?? .zero
             let limitDecimal = Decimal(string: rawLimit) ?? .zero
             let effectivePrice = orderType == .market ? quote.price : limitDecimal
@@ -237,6 +239,26 @@ final class TradePresenter: TradePresenterProtocol {
                 )
                 .disposed(by: disposeBag)
         }
+    }
+
+    func didTapInfo(_ key: GlossaryKey) {
+        router.presentGlossary(key, context: glossaryContext())
+    }
+
+    /// Live numbers for the explainer examples. The limit price is only included for limit
+    /// orders so a market-order example never quotes a stale limit.
+    private func glossaryContext() -> GlossaryExampleContext {
+        let shares = Decimal(string: quantityStringRelay.value) ?? .zero
+        let limit = Decimal(string: limitPriceStringRelay.value) ?? .zero
+        let isLimit = orderTypeRelay.value == .limit
+        return GlossaryExampleContext(
+            symbol: symbol,
+            side: side,
+            cash: latestCash,
+            shares: shares > .zero ? shares : nil,
+            lastPrice: latestQuote?.price,
+            limitPrice: isLimit && limit > .zero ? limit : nil
+        )
     }
 
     func dismiss() {

@@ -1,0 +1,228 @@
+import Foundation
+
+/// Every trading term the app can explain in plain language.
+/// The raw value doubles as the info button's accessibility identifier suffix (`info_<rawValue>`).
+enum GlossaryKey: String, CaseIterable {
+    case orderType = "order_type"
+    case buyingPower = "buying_power"
+    case estimatedTotal = "estimated_total"
+    case candlestick
+    case averageCost = "average_cost"
+    case portfolioValue = "portfolio_value"
+    case cashAndBuyingPower = "cash_and_buying_power"
+    case totalReturn = "total_return"
+    case positionGainLoss = "position_gain_loss"
+
+    var accessibilityIdentifier: String { "info_\(rawValue)" }
+}
+
+/// Live numbers a presenter hands to the glossary so examples can use the user's own figures.
+/// Every field is optional: a missing value makes the term fall back to a generic example.
+struct GlossaryExampleContext: Equatable {
+    var symbol: String?
+    var side: TradeSide?
+    var cash: Decimal?
+    var equity: Decimal?
+    var startingCash: Decimal?
+    var shares: Decimal?
+    var avgCost: Decimal?
+    var lastPrice: Decimal?
+    var limitPrice: Decimal?
+
+    static let empty = GlossaryExampleContext()
+}
+
+/// One explainer: a short title, a one-line definition, and an example.
+struct GlossaryTerm {
+    let key: GlossaryKey
+    let title: String
+    /// Spoken after "What is" in the info button's VoiceOver label, e.g. "What is buying power?".
+    let spokenName: String
+    let definition: String
+    let fallbackExample: String
+    private let liveExample: (GlossaryExampleContext) -> String?
+
+    init(
+        key: GlossaryKey,
+        title: String,
+        spokenName: String,
+        definition: String,
+        fallbackExample: String,
+        liveExample: @escaping (GlossaryExampleContext) -> String? = { _ in nil }
+    ) {
+        self.key = key
+        self.title = title
+        self.spokenName = spokenName
+        self.definition = definition
+        self.fallbackExample = fallbackExample
+        self.liveExample = liveExample
+    }
+
+    var accessibilityLabel: String { "What is \(spokenName)?" }
+
+    /// An example built from live numbers when they're available, otherwise the generic one.
+    func example(context: GlossaryExampleContext) -> String {
+        liveExample(context) ?? fallbackExample
+    }
+}
+
+/// Single source of truth for every explainer's copy. Strings live here so they're easy to localize later.
+///
+/// Copy rules: plain words, one idea per sentence, descriptive only (no advice, no promised returns),
+/// and say when something is specific to this simulated practice account.
+enum Glossary {
+
+    static func term(_ key: GlossaryKey) -> GlossaryTerm {
+        switch key {
+        case .orderType:
+            return GlossaryTerm(
+                key: key,
+                title: "Market and limit orders",
+                spokenName: "a market or limit order",
+                definition: "A market order trades right away at the current price. A limit order waits and only trades at the price you pick or better.",
+                fallbackExample: "If a stock is $100.00, a market buy fills at about $100.00 now. A limit buy at $95.00 waits until the price drops to $95.00 or lower.",
+                liveExample: orderTypeExample
+            )
+
+        case .buyingPower:
+            return GlossaryTerm(
+                key: key,
+                title: "Buying power",
+                spokenName: "buying power",
+                definition: "The money you can spend on stock right now. In this practice account it's the same as your cash, because there's no borrowing (margin).",
+                fallbackExample: "If you have $1,000.00 in cash, your buying power is $1,000.00.",
+                liveExample: { context in
+                    guard let cash = context.cash else { return nil }
+                    return "You have \(Formatters.currency(cash)) you can spend on stock right now."
+                }
+            )
+
+        case .estimatedTotal:
+            return GlossaryTerm(
+                key: key,
+                title: "Estimated total",
+                spokenName: "the estimated total",
+                definition: "About how much this order will cost or pay, using the current simulated price. It's an estimate, because prices can move before the order fills.",
+                fallbackExample: "5 shares at $100.00 each is an estimated $500.00. If the price moves before the order fills, the final total moves with it.",
+                liveExample: estimatedTotalExample
+            )
+
+        case .candlestick:
+            return GlossaryTerm(
+                key: key,
+                title: "Candlestick chart",
+                spokenName: "a candlestick chart",
+                definition: "Each candle shows how the price moved during one stretch of time: where it opened, its high and low, and where it closed.",
+                fallbackExample: "A yellow candle closed higher than it opened. An orange candle closed lower. The thin line above and below the body marks the high and low. Touch and hold the chart to see each candle's price."
+            )
+
+        case .averageCost:
+            return GlossaryTerm(
+                key: key,
+                title: "Average cost",
+                spokenName: "average cost",
+                definition: "The average price you paid for each share you own, across all your buys.",
+                fallbackExample: "If you buy 1 share at $100.00 and another at $110.00, your average cost is $105.00 per share.",
+                liveExample: { context in
+                    guard let shares = context.shares, shares > .zero, let avgCost = context.avgCost else { return nil }
+                    let paid = PortfolioMath.estimatedOrderTotal(shares: shares, price: avgCost)
+                    let stock = context.symbol.map { " of \($0)" } ?? ""
+                    return "You own \(Formatters.sharesLabel(shares))\(stock) at an average of \(Formatters.currency(avgCost)) each, so you've paid \(Formatters.currency(paid)) in total."
+                }
+            )
+
+        case .portfolioValue:
+            return GlossaryTerm(
+                key: key,
+                title: "Total portfolio value",
+                spokenName: "total portfolio value",
+                definition: "Your cash plus what all your shares are worth at today's simulated prices.",
+                fallbackExample: "$2,000.00 in cash plus $8,000.00 in shares is a total portfolio value of $10,000.00.",
+                liveExample: { context in
+                    guard let cash = context.cash, let equity = context.equity else { return nil }
+                    let invested = (equity - cash).rounded(scale: 2)
+                    return "\(Formatters.currency(cash)) in cash plus \(Formatters.currency(invested)) in shares is \(Formatters.currency(equity))."
+                }
+            )
+
+        case .cashAndBuyingPower:
+            return GlossaryTerm(
+                key: key,
+                title: "Cash and buying power",
+                spokenName: "cash and buying power",
+                definition: "Cash is money in your account that isn't in stocks. Buying power is how much you can spend on stock. In this practice account they're always the same, because there's no borrowing (margin).",
+                fallbackExample: "If you have $1,000.00 in cash, both rows show $1,000.00.",
+                liveExample: { context in
+                    guard let cash = context.cash else { return nil }
+                    return "Both rows show \(Formatters.currency(cash)) today."
+                }
+            )
+
+        case .totalReturn:
+            return GlossaryTerm(
+                key: key,
+                title: "Total return",
+                spokenName: "total return",
+                definition: "How much your whole account is up or down since you started, in dollars and as a percent.",
+                fallbackExample: "If you start with $10,000.00 and now have $10,500.00, your total return is +$500.00 (+5.00%).",
+                liveExample: totalReturnExample
+            )
+
+        case .positionGainLoss:
+            return GlossaryTerm(
+                key: key,
+                title: "Gain or loss on a stock",
+                spokenName: "the gain or loss on a stock",
+                definition: "How much a stock you own is up or down compared with your average cost, the average price you paid per share. It's not locked in until you sell.",
+                fallbackExample: "Buy 10 shares at an average cost of $100.00. If the price is now $110.00, you're up $100.00 (+10.00%).",
+                liveExample: positionGainLossExample
+            )
+        }
+    }
+
+    static var allTerms: [GlossaryTerm] { GlossaryKey.allCases.map(term) }
+
+    // MARK: - Live examples
+
+    private static func orderTypeExample(_ context: GlossaryExampleContext) -> String? {
+        guard let price = context.lastPrice, price > .zero else { return nil }
+        let stock = context.symbol ?? "this stock"
+        let isSell = context.side == .sell
+        let defaultLimit = (price * Decimal(string: isSell ? "1.05" : "0.95")!).rounded(scale: 2)
+        let limit = context.limitPrice.flatMap { $0 > .zero ? $0 : nil } ?? defaultLimit
+        let verb = isSell ? "sell" : "buy"
+        let wait = isSell
+            ? "waits until the price rises to \(Formatters.currency(limit)) or higher"
+            : "waits until the price drops to \(Formatters.currency(limit)) or lower"
+        return "\(stock) is \(Formatters.currency(price)) right now. A market \(verb) fills at about that price. A limit \(verb) at \(Formatters.currency(limit)) \(wait)."
+    }
+
+    private static func estimatedTotalExample(_ context: GlossaryExampleContext) -> String? {
+        guard let shares = context.shares, shares > .zero else { return nil }
+        if let limit = context.limitPrice, limit > .zero {
+            let total = PortfolioMath.estimatedOrderTotal(shares: shares, price: limit)
+            let bound = context.side == .sell ? "at least" : "at most"
+            return "\(Formatters.sharesLabel(shares)) at your \(Formatters.currency(limit)) limit is \(Formatters.currency(total)). A limit order only fills at your price or better, so that's \(bound) what the order is worth."
+        }
+        guard let price = context.lastPrice, price > .zero else { return nil }
+        let total = PortfolioMath.estimatedOrderTotal(shares: shares, price: price)
+        return "\(Formatters.sharesLabel(shares)) at \(Formatters.currency(price)) each is an estimated \(Formatters.currency(total)). If the price moves before the order fills, the final total moves with it."
+    }
+
+    private static func totalReturnExample(_ context: GlossaryExampleContext) -> String? {
+        guard let start = context.startingCash, start > .zero, let equity = context.equity else { return nil }
+        let delta = (equity - start).rounded(scale: 2)
+        let change = Formatters.signedDeltaAndPercent(delta: delta, percentRatio: delta / start)
+        return "You started with \(Formatters.currency(start)) and now have \(Formatters.currency(equity)). That's a total return of \(change)."
+    }
+
+    private static func positionGainLossExample(_ context: GlossaryExampleContext) -> String? {
+        guard let shares = context.shares, shares > .zero,
+              let avgCost = context.avgCost, avgCost > .zero,
+              let price = context.lastPrice else { return nil }
+        let pnl = PortfolioMath.positionUnrealizedPnL(shares: shares, avgCost: avgCost, currentPrice: price)
+        let ratio = PortfolioMath.positionUnrealizedPnLPercent(avgCost: avgCost, currentPrice: price)
+        let stock = context.symbol.map { " of \($0)" } ?? ""
+        return "You own \(Formatters.sharesLabel(shares))\(stock) at an average cost of \(Formatters.currency(avgCost)). At \(Formatters.currency(price)) each, that's \(Formatters.signedDeltaAndPercent(delta: pnl, percentRatio: ratio)) so far."
+    }
+}
