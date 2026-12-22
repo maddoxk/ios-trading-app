@@ -125,9 +125,9 @@ enum Glossary {
                 fallbackExample: "If you buy 1 share at $100.00 and another at $110.00, your average cost is $105.00 per share.",
                 liveExample: { context in
                     guard let shares = context.shares, shares > .zero, let avgCost = context.avgCost else { return nil }
-                    let paid = PortfolioMath.estimatedOrderTotal(shares: shares, price: avgCost)
+                    let heldCost = PortfolioMath.estimatedOrderTotal(shares: shares, price: avgCost)
                     let stock = context.symbol.map { " of \($0)" } ?? ""
-                    return "You own \(Formatters.sharesLabel(shares))\(stock) at an average of \(Formatters.currency(avgCost)) each, so you've paid \(Formatters.currency(paid)) in total."
+                    return "You own \(Formatters.sharesLabel(shares))\(stock) at an average of \(Formatters.currency(avgCost)) each, so the shares you own now cost \(Formatters.currency(heldCost)) in total."
                 }
             )
 
@@ -201,8 +201,8 @@ enum Glossary {
         guard let shares = context.shares, shares > .zero else { return nil }
         if let limit = context.limitPrice, limit > .zero {
             let total = PortfolioMath.estimatedOrderTotal(shares: shares, price: limit)
-            let bound = context.side == .sell ? "at least" : "at most"
-            return "\(Formatters.sharesLabel(shares)) at your \(Formatters.currency(limit)) limit is \(Formatters.currency(total)). A limit order only fills at your price or better, so that's \(bound) what the order is worth."
+            let bound = context.side == .sell ? "you'll get at least this" : "the order will cost at most this"
+            return "\(Formatters.sharesLabel(shares)) at your \(Formatters.currency(limit)) limit is \(Formatters.currency(total)). A limit order only fills at your price or better, so \(bound)."
         }
         guard let price = context.lastPrice, price > .zero else { return nil }
         let total = PortfolioMath.estimatedOrderTotal(shares: shares, price: price)

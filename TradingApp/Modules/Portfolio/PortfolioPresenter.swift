@@ -21,6 +21,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
         interactor.portfolioSnapshot
+            // Snapshots can arrive on the simulator queue; cache on main, where info taps read it.
+            .observe(on: MainScheduler.instance)
             .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
             .share(replay: 1, scope: .whileConnected)
     }()

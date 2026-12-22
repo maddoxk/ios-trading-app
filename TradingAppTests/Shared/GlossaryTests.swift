@@ -64,8 +64,18 @@ final class GlossaryTests: XCTestCase {
         let owned = GlossaryExampleContext(symbol: "AAPL", shares: Decimal(3), avgCost: Decimal(string: "182.10")!)
         XCTAssertEqual(
             Glossary.term(.averageCost).example(context: owned),
-            "You own 3 shares of AAPL at an average of $182.10 each, so you've paid $546.30 in total."
+            "You own 3 shares of AAPL at an average of $182.10 each, so the shares you own now cost $546.30 in total."
         )
+
+        // After buying 10 at $100 and selling 5, avg cost stays $100: describe the 5 still held,
+        // not what was originally paid ($1,000).
+        let afterPartialSell = GlossaryExampleContext(symbol: "AAPL", shares: Decimal(5), avgCost: Decimal(100))
+        let partial = Glossary.term(.averageCost).example(context: afterPartialSell)
+        XCTAssertEqual(
+            partial,
+            "You own 5 shares of AAPL at an average of $100.00 each, so the shares you own now cost $500.00 in total."
+        )
+        XCTAssertFalse(partial.contains("paid"), "Must not claim a lifetime amount paid")
 
         let noPosition = GlossaryExampleContext(symbol: "AAPL", shares: .zero, avgCost: nil)
         XCTAssertEqual(Glossary.term(.averageCost).example(context: noPosition), Glossary.term(.averageCost).fallbackExample)
@@ -89,8 +99,14 @@ final class GlossaryTests: XCTestCase {
         let limit = GlossaryExampleContext(side: .buy, shares: Decimal(5), lastPrice: Decimal(200), limitPrice: Decimal(180))
         XCTAssertEqual(
             Glossary.term(.estimatedTotal).example(context: limit),
-            "5 shares at your $180.00 limit is $900.00. A limit order only fills at your price or better, so that's at most what the order is worth."
+            "5 shares at your $180.00 limit is $900.00. A limit order only fills at your price or better, so the order will cost at most this."
         )
+        let sellLimit = GlossaryExampleContext(side: .sell, shares: Decimal(2), lastPrice: Decimal(200), limitPrice: Decimal(210))
+        XCTAssertEqual(
+            Glossary.term(.estimatedTotal).example(context: sellLimit),
+            "2 shares at your $210.00 limit is $420.00. A limit order only fills at your price or better, so you'll get at least this."
+        )
+        XCTAssertFalse(Glossary.term(.estimatedTotal).example(context: limit).contains("worth"))
         let noShares = GlossaryExampleContext(lastPrice: Decimal(200))
         XCTAssertEqual(Glossary.term(.estimatedTotal).example(context: noShares), Glossary.term(.estimatedTotal).fallbackExample)
     }

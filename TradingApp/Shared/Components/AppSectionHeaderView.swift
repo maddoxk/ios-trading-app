@@ -30,7 +30,11 @@ final class AppSectionHeaderView: UIView {
         countLabel.adjustsFontForContentSizeCategory = true
         countLabel.setContentHuggingPriority(.required, for: .horizontal)
 
+        // Placeholder until `configure(info:)` sets a real term: hidden and silent to VoiceOver/UI tests.
         infoButton.isHidden = true
+        infoButton.isAccessibilityElement = false
+        infoButton.accessibilityIdentifier = nil
+        infoButton.accessibilityLabel = nil
         infoButton.addTarget(self, action: #selector(didTapInfo), for: .touchUpInside)
 
         let stack = UIStackView(arrangedSubviews: [titleLabel, countLabel, infoButton])
@@ -61,6 +65,7 @@ final class AppSectionHeaderView: UIView {
             infoButton.configure(key: info)
         }
         infoButton.isHidden = (info == nil)
+        infoButton.isAccessibilityElement = (info != nil)
     }
 
     @objc private func didTapInfo() {

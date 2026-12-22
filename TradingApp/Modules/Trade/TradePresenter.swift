@@ -45,6 +45,14 @@ final class TradePresenter: TradePresenterProtocol {
             quantityStringRelay.asObservable(),
             limitPriceStringRelay.asObservable()
         )
+        // Market ticks arrive on the simulator's queue. Hop to main before caching, because
+        // taps (confirm, order type, info) read these caches on main. `MainScheduler` runs
+        // inline when already on main, so this adds no latency for UI-driven emissions.
+        .observe(on: MainScheduler.instance)
+        .do(onNext: { [weak self] quote, account, _, _, _, _, _ in
+            self?.latestQuote = quote
+            self?.latestCash = account.cash
+        })
         .map { [weak self] quote, account, position, orderType, activeField, rawQty, rawLimit -> TradeViewModel in
             guard let self else {
                 return TradeViewModel(
@@ -64,8 +72,6 @@ final class TradePresenter: TradePresenterProtocol {
                     confirmTitle: ""
                 )
             }
-            self.latestQuote = quote
-            self.latestCash = account.cash
             let shares = Decimal(string: rawQty) ?? .zero
             let limitDecimal = Decimal(string: rawLimit) ?? .zero
             let effectivePrice = orderType == .market ? quote.price : limitDecimal

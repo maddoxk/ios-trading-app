@@ -88,9 +88,13 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     lazy var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> = {
         Observable.combineLatest(interactor.position, interactor.quote)
-            .map { [weak self] position, quote -> StockPositionSummaryViewModel? in
+            // Cache on main: info taps read these on main, while quotes tick on the simulator queue.
+            .observe(on: MainScheduler.instance)
+            .do(onNext: { [weak self] position, quote in
                 self?.latestPosition = position
                 self?.latestPrice = quote.price
+            })
+            .map { position, quote -> StockPositionSummaryViewModel? in
                 guard let position, position.shares > .zero else { return nil }
                 let marketValue = (position.shares * quote.price).rounded(scale: 2)
                 let costBasis = (position.shares * position.avgCost).rounded(scale: 2)

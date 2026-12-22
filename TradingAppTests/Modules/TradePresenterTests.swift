@@ -209,48 +209,6 @@ final class TradePresenterTests: XCTestCase {
 
         XCTAssertEqual(latest?.quantityText, "7")
     }
-}
-
-final class KeypadEntryBufferTests: XCTestCase {
-
-    func testFirstDigitReplacesPrefilledValueThenAppends() {
-        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
-        buffer.apply(.digit("1"))
-        buffer.apply(.digit("5"))
-        XCTAssertEqual(buffer.text, "15")
-    }
-
-    func testDecimalPointReplacesPrefilledValueWithLeadingZero() {
-        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
-        buffer.apply(.decimalPoint)
-        buffer.apply(.digit("5"))
-        XCTAssertEqual(buffer.text, "0.5")
-    }
-
-    func testBackspaceEditsPrefilledValueInsteadOfReplacing() {
-        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
-        buffer.apply(.backspace)
-        buffer.apply(.digit("9"))
-        XCTAssertEqual(buffer.text, "173.89")
-    }
-
-    func testRespectsDecimalAndLengthLimits() {
-        var buffer = KeypadEntryBuffer(text: "1.25", maxDecimals: 2, maxLength: 9)
-        buffer.apply(.digit("9"))
-        XCTAssertEqual(buffer.text, "1.25")
-
-        var long = KeypadEntryBuffer(text: "12345678", maxDecimals: 4, maxLength: 8)
-        long.apply(.digit("9"))
-        XCTAssertEqual(long.text, "12345678")
-    }
-
-    func testBackspaceToEmptyFallsBackToZero() {
-        var buffer = KeypadEntryBuffer(text: "7", maxDecimals: 4, maxLength: 9)
-        buffer.apply(.backspace)
-        XCTAssertEqual(buffer.text, "0")
-        buffer.apply(.digit("4"))
-        XCTAssertEqual(buffer.text, "4")
-    }
 
     func testInfoTapRoutesKeyWithLiveTradeContext() {
         let scheduler = TestScheduler(initialClock: 0)
@@ -314,5 +272,47 @@ final class KeypadEntryBufferTests: XCTestCase {
         let quantities = vmObserver.events.compactMap { $0.value.element?.quantityText }
         XCTAssertEqual(quantities, ["0", "2", "25"], "Opening an explainer must not emit or reset form state")
         XCTAssertFalse(router.didDismiss)
+    }
+}
+
+final class KeypadEntryBufferTests: XCTestCase {
+
+    func testFirstDigitReplacesPrefilledValueThenAppends() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.digit("1"))
+        buffer.apply(.digit("5"))
+        XCTAssertEqual(buffer.text, "15")
+    }
+
+    func testDecimalPointReplacesPrefilledValueWithLeadingZero() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.decimalPoint)
+        buffer.apply(.digit("5"))
+        XCTAssertEqual(buffer.text, "0.5")
+    }
+
+    func testBackspaceEditsPrefilledValueInsteadOfReplacing() {
+        var buffer = KeypadEntryBuffer(text: "173.81", maxDecimals: 2, maxLength: 9, replacesOnNextEntry: true)
+        buffer.apply(.backspace)
+        buffer.apply(.digit("9"))
+        XCTAssertEqual(buffer.text, "173.89")
+    }
+
+    func testRespectsDecimalAndLengthLimits() {
+        var buffer = KeypadEntryBuffer(text: "1.25", maxDecimals: 2, maxLength: 9)
+        buffer.apply(.digit("9"))
+        XCTAssertEqual(buffer.text, "1.25")
+
+        var long = KeypadEntryBuffer(text: "12345678", maxDecimals: 4, maxLength: 8)
+        long.apply(.digit("9"))
+        XCTAssertEqual(long.text, "12345678")
+    }
+
+    func testBackspaceToEmptyFallsBackToZero() {
+        var buffer = KeypadEntryBuffer(text: "7", maxDecimals: 4, maxLength: 9)
+        buffer.apply(.backspace)
+        XCTAssertEqual(buffer.text, "0")
+        buffer.apply(.digit("4"))
+        XCTAssertEqual(buffer.text, "4")
     }
 }
