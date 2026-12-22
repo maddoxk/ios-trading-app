@@ -45,10 +45,10 @@ final class TradePresenter: TradePresenterProtocol {
             quantityStringRelay.asObservable(),
             limitPriceStringRelay.asObservable()
         )
-        // Market ticks arrive on the simulator's queue. Hop to main before caching, because
-        // taps (confirm, order type, info) read these caches on main. `MainScheduler` runs
-        // inline when already on main, so this adds no latency for UI-driven emissions.
-        .observe(on: MainScheduler.instance)
+        // Market ticks arrive on the simulator's queue. Convert to a Driver first, which delivers
+        // on main via `SharingScheduler`, then cache: taps (confirm, order type, info) read these
+        // caches on main. The view model mapping below also runs on the Driver.
+        .asDriver(onErrorDriveWith: .empty())
         .do(onNext: { [weak self] quote, account, _, _, _, _, _ in
             self?.latestQuote = quote
             self?.latestCash = account.cash
@@ -129,7 +129,6 @@ final class TradePresenter: TradePresenterProtocol {
                 confirmTitle: confirmTitle
             )
         }
-        .asDriver(onErrorDriveWith: .empty())
     }()
 
     var fillSummaryDriver: Driver<TradeFillSummary?> {

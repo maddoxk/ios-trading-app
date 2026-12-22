@@ -20,17 +20,21 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }
 
     private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
-        interactor.portfolioSnapshot
-            // Snapshots can arrive on the simulator queue; cache on main, where info taps read it.
-            .observe(on: MainScheduler.instance)
+        interactor.portfolioSnapshot.share(replay: 1, scope: .whileConnected)
+    }()
+
+    /// Snapshots can arrive on the simulator queue. The Driver delivers on main (via
+    /// `SharingScheduler`), so the cache read by info taps is only ever touched on main.
+    private lazy var cachingSnapshotDriver: Driver<PortfolioSnapshotData> = {
+        sharedSnapshot
+            .asDriver(onErrorDriveWith: .empty())
             .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
-            .share(replay: 1, scope: .whileConnected)
     }()
 
     lazy var summaryDriver: Driver<PortfolioSummaryViewModel> = {
         var equityHistory: [Double] = []
 
-        return sharedSnapshot
+        return cachingSnapshotDriver
             .map { snapshot in
                 let totalEquity = PortfolioMath.totalEquity(
                     cash: snapshot.account.cash,
@@ -67,7 +71,6 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                     accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))"
                 )
             }
-            .asDriver(onErrorDriveWith: .empty())
     }()
 
     lazy var positionsDriver: Driver<[PortfolioPositionViewModel]> = {

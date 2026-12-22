@@ -88,8 +88,9 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
 
     lazy var positionSummaryDriver: Driver<StockPositionSummaryViewModel?> = {
         Observable.combineLatest(interactor.position, interactor.quote)
-            // Cache on main: info taps read these on main, while quotes tick on the simulator queue.
-            .observe(on: MainScheduler.instance)
+            // Quotes tick on the simulator queue. The Driver delivers on main (via `SharingScheduler`),
+            // so cache after it: info taps read these on main.
+            .asDriver(onErrorDriveWith: .empty())
             .do(onNext: { [weak self] position, quote in
                 self?.latestPosition = position
                 self?.latestPrice = quote.price
@@ -108,7 +109,6 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
                     isPositive: pnl >= .zero
                 )
             }
-            .asDriver(onErrorJustReturn: nil)
     }()
 
     lazy var activeAlertsDriver: Driver<[PriceAlertRecord]> = {

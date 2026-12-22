@@ -212,66 +212,82 @@ final class TradePresenterTests: XCTestCase {
 
     func testInfoTapRoutesKeyWithLiveTradeContext() {
         let scheduler = TestScheduler(initialClock: 0)
-        let disposeBag = DisposeBag()
-        let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(2_340))
-        let router = SpyTradeRouter()
-        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
-        let vmObserver = scheduler.createObserver(TradeViewModel.self)
-        presenter.viewModelDriver.drive(vmObserver).disposed(by: disposeBag)
+        // Drivers deliver on the mocked SharingScheduler, so caching and assertions are
+        // deterministic and independent of main-queue timing.
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(2_340))
+            let router = SpyTradeRouter()
+            let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
+            let vmObserver = scheduler.createObserver(TradeViewModel.self)
+            presenter.viewModelDriver.drive(vmObserver).disposed(by: disposeBag)
 
-        scheduler.scheduleAt(10) { presenter.handleKeypad(.digit("3")) }
-        scheduler.scheduleAt(20) { presenter.didTapInfo(.buyingPower) }
-        scheduler.scheduleAt(30) { presenter.didTapInfo(.estimatedTotal) }
-        scheduler.start()
+            scheduler.scheduleAt(10) { presenter.handleKeypad(.digit("3")) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.buyingPower) }
+            scheduler.scheduleAt(30) { presenter.didTapInfo(.estimatedTotal) }
+            scheduler.start()
 
-        XCTAssertEqual(router.glossaryRequests.map(\.0), [.buyingPower, .estimatedTotal])
-        let context = router.glossaryRequests[0].1
-        XCTAssertEqual(context.cash, Decimal(2_340))
-        XCTAssertEqual(context.shares, Decimal(3))
-        XCTAssertEqual(context.lastPrice, Decimal(200))
-        XCTAssertEqual(context.symbol, "AAPL")
-        XCTAssertEqual(context.side, .buy)
-        XCTAssertNil(context.limitPrice, "Market orders must not quote a limit price")
-        XCTAssertEqual(
-            Glossary.term(.estimatedTotal).example(context: router.glossaryRequests[1].1),
-            "3 shares at $200.00 each is an estimated $600.00. If the price moves before the order fills, the final total moves with it."
-        )
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.buyingPower, .estimatedTotal])
+            let context = router.glossaryRequests[0].1
+            XCTAssertEqual(context.cash, Decimal(2_340))
+            XCTAssertEqual(context.shares, Decimal(3))
+            XCTAssertEqual(context.lastPrice, Decimal(200))
+            XCTAssertEqual(context.symbol, "AAPL")
+            XCTAssertEqual(context.side, .buy)
+            XCTAssertNil(context.limitPrice, "Market orders must not quote a limit price")
+            XCTAssertEqual(
+                Glossary.term(.estimatedTotal).example(context: router.glossaryRequests[1].1),
+                "3 shares at $200.00 each is an estimated $600.00. If the price moves before the order fills, the final total moves with it."
+            )
+        }
     }
 
     func testInfoTapIncludesLimitPriceOnlyForLimitOrders() {
-        let disposeBag = DisposeBag()
-        let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(1_000))
-        let router = SpyTradeRouter()
-        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
-        presenter.viewModelDriver.drive().disposed(by: disposeBag)
+        let scheduler = TestScheduler(initialClock: 0)
+        // Drivers deliver on the mocked SharingScheduler, so caching and assertions are
+        // deterministic and independent of main-queue timing.
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(1_000))
+            let router = SpyTradeRouter()
+            let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
+            presenter.viewModelDriver.drive().disposed(by: disposeBag)
 
-        presenter.selectOrderType(.limit)
-        presenter.didTapInfo(.orderType)
-        XCTAssertEqual(router.glossaryRequests.last?.0, .orderType)
-        XCTAssertEqual(router.glossaryRequests.last?.1.limitPrice, Decimal(200))
+            // The limit field prefills from the cached quote, so select it after the first emission.
+            scheduler.scheduleAt(10) { presenter.selectOrderType(.limit) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.orderType) }
+            scheduler.scheduleAt(30) { presenter.selectOrderType(.market) }
+            scheduler.scheduleAt(40) { presenter.didTapInfo(.orderType) }
+            scheduler.start()
 
-        presenter.selectOrderType(.market)
-        presenter.didTapInfo(.orderType)
-        XCTAssertNil(router.glossaryRequests.last?.1.limitPrice)
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.orderType, .orderType])
+            XCTAssertEqual(router.glossaryRequests[0].1.limitPrice, Decimal(200))
+            XCTAssertEqual(router.glossaryRequests[0].1.lastPrice, Decimal(200))
+            XCTAssertNil(router.glossaryRequests[1].1.limitPrice, "Market orders must not quote a limit price")
+        }
     }
 
     func testInfoTapDoesNotChangeOrderFormState() {
         let scheduler = TestScheduler(initialClock: 0)
-        let disposeBag = DisposeBag()
-        let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(1_000))
-        let router = SpyTradeRouter()
-        let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
-        let vmObserver = scheduler.createObserver(TradeViewModel.self)
-        presenter.viewModelDriver.drive(vmObserver).disposed(by: disposeBag)
+        // Drivers deliver on the mocked SharingScheduler, so caching and assertions are
+        // deterministic and independent of main-queue timing.
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakeTradeInteractor(price: Decimal(200), cash: Decimal(1_000))
+            let router = SpyTradeRouter()
+            let presenter = TradePresenter(symbol: "AAPL", side: .buy, interactor: interactor, router: router)
+            let vmObserver = scheduler.createObserver(TradeViewModel.self)
+            presenter.viewModelDriver.drive(vmObserver).disposed(by: disposeBag)
 
-        scheduler.scheduleAt(10) { presenter.handleKeypad(.digit("2")) }
-        scheduler.scheduleAt(20) { presenter.didTapInfo(.orderType) }
-        scheduler.scheduleAt(30) { presenter.handleKeypad(.digit("5")) }
-        scheduler.start()
+            scheduler.scheduleAt(10) { presenter.handleKeypad(.digit("2")) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.orderType) }
+            scheduler.scheduleAt(30) { presenter.handleKeypad(.digit("5")) }
+            scheduler.start()
 
-        let quantities = vmObserver.events.compactMap { $0.value.element?.quantityText }
-        XCTAssertEqual(quantities, ["0", "2", "25"], "Opening an explainer must not emit or reset form state")
-        XCTAssertFalse(router.didDismiss)
+            let quantities = vmObserver.events.compactMap { $0.value.element?.quantityText }
+            XCTAssertEqual(quantities, ["0", "2", "25"], "Opening an explainer must not emit or reset form state")
+            XCTAssertFalse(router.didDismiss)
+        }
     }
 }
 

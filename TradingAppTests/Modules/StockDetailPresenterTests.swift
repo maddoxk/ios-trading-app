@@ -179,19 +179,36 @@ final class StockDetailPresenterTests: XCTestCase {
         let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 180, annualDrift: 0.1, annualVolatility: 0.2)
         let interactor = FakeStockDetailInteractor(ticker: apple)
         let router = SpyStockDetailRouter()
-        let presenter = StockDetailPresenter(symbol: "AAPL", interactor: interactor, router: router)
-        presenter.positionSummaryDriver.drive().disposed(by: disposeBag)
+        let scheduler = TestScheduler(initialClock: 0)
+        // Drivers deliver on the mocked SharingScheduler, so caching and assertions are
+        // deterministic and independent of main-queue timing.
+        SharingScheduler.mock(scheduler: scheduler) {
+            let presenter = StockDetailPresenter(
+                symbol: "AAPL",
+                interactor: interactor,
+                router: router,
+                throttleScheduler: scheduler
+            )
+            presenter.positionSummaryDriver.drive().disposed(by: disposeBag)
 
-        presenter.didTapInfo(.candlestick)
-        XCTAssertEqual(router.glossaryRequests.last?.0, .candlestick)
-        XCTAssertNil(router.glossaryRequests.last?.1.shares, "No position yet")
+            scheduler.scheduleAt(10) { presenter.didTapInfo(.candlestick) }
+            scheduler.scheduleAt(20) {
+                interactor.positionSubject.accept(PositionRecord(symbol: "AAPL", shares: Decimal(3), avgCost: Decimal(string: "170.50")!))
+            }
+            scheduler.scheduleAt(30) { presenter.didTapInfo(.averageCost) }
+            scheduler.start()
 
-        interactor.positionSubject.accept(PositionRecord(symbol: "AAPL", shares: Decimal(3), avgCost: Decimal(string: "170.50")!))
-        presenter.didTapInfo(.averageCost)
-        let context = router.glossaryRequests.last!.1
-        XCTAssertEqual(router.glossaryRequests.last?.0, .averageCost)
-        XCTAssertEqual(context.shares, Decimal(3))
-        XCTAssertEqual(context.avgCost, Decimal(string: "170.50"))
-        XCTAssertEqual(context.lastPrice, Decimal(string: "180.00"))
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.candlestick, .averageCost])
+            let before = router.glossaryRequests[0].1
+            XCTAssertNil(before.shares, "No position yet")
+            XCTAssertNil(before.avgCost)
+            XCTAssertEqual(before.lastPrice, Decimal(string: "180.00"))
+
+            let context = router.glossaryRequests[1].1
+            XCTAssertEqual(context.symbol, "AAPL")
+            XCTAssertEqual(context.shares, Decimal(3))
+            XCTAssertEqual(context.avgCost, Decimal(string: "170.50"))
+            XCTAssertEqual(context.lastPrice, Decimal(string: "180.00"))
+        }
     }
 }
