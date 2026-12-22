@@ -10,13 +10,21 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     private let disposeBag = DisposeBag()
     /// Most recent snapshot, kept so info taps can build examples from the user's own numbers.
     private var latestSnapshot: PortfolioSnapshotData?
+    private let sectorBySymbol: [String: String]
+
+    /// Ticks arrive every 500 ms; the mix is shown at most once a second.
+    /// Milliseconds on purpose: RxSwift's throttle rounds the time left in the window to the
+    /// interval's own unit, so `.seconds(1)` would let an update through after only ~0.5 s.
+    static let allocationThrottle: RxTimeInterval = .milliseconds(1_000)
 
     init(
         interactor: PortfolioInteractorProtocol,
-        router: PortfolioRouterProtocol
+        router: PortfolioRouterProtocol,
+        sectorBySymbol: [String: String] = AllocationCalculator.defaultSectorBySymbol
     ) {
         self.interactor = interactor
         self.router = router
+        self.sectorBySymbol = sectorBySymbol
     }
 
     private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
@@ -72,6 +80,66 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                 )
             }
     }()
+
+    /// Pure mapping runs wherever the snapshot arrives (no presenter state is touched), then the
+    /// Driver hops to main, throttles (`latest: true`, so the final tick is never lost) and drops repeats.
+    lazy var allocationDriver: Driver<PortfolioAllocationViewModel> = {
+        let sectorBySymbol = sectorBySymbol
+        return sharedSnapshot
+            .map { snapshot in
+                Self.allocationViewModel(
+                    slices: AllocationCalculator.slices(
+                        cash: snapshot.account.cash,
+                        positions: snapshot.positions,
+                        quotesBySymbol: snapshot.quotesBySymbol,
+                        sectorBySymbol: sectorBySymbol
+                    )
+                )
+            }
+            .asDriver(onErrorDriveWith: .empty())
+            .throttle(Self.allocationThrottle, latest: true)
+            .distinctUntilChanged()
+    }()
+
+    static func allocationViewModel(slices: [AllocationSlice]) -> PortfolioAllocationViewModel {
+        var spokenSlices: [String] = []
+        let rows = slices.map { slice -> PortfolioAllocationSliceViewModel in
+            let percent = NSDecimalNumber(decimal: slice.percent).intValue
+            // Rounding can show a real but tiny holding as 0%; say "<1%" instead.
+            let isTiny = percent == 0 && slice.value > .zero
+            let spokenPercent = isTiny ? "less than 1 percent" : "\(percent) percent"
+            let valueText = Formatters.currency(slice.value)
+            spokenSlices.append("\(slice.name) \(spokenPercent)")
+            return PortfolioAllocationSliceViewModel(
+                name: slice.name,
+                swatch: swatch(for: slice),
+                percent: percent,
+                percentText: isTiny ? "<1%" : "\(percent)%",
+                valueText: valueText,
+                accessibilityLabel: "\(slice.name), \(spokenPercent), \(valueText)"
+            )
+        }
+        return PortfolioAllocationViewModel(
+            slices: rows,
+            insightText: AllocationInsight.evaluate(slices).message,
+            barAccessibilityValue: spokenSlices.joined(separator: ", ")
+        )
+    }
+
+    /// Each sector keeps the same color as prices move, so the bar never reshuffles its palette.
+    static func swatch(for slice: AllocationSlice) -> AllocationSwatch {
+        if slice.isCash { return .viz5 }
+        switch slice.name {
+        case "Technology": return .viz3
+        case "Semiconductors": return .viz4
+        case "Consumer": return .viz1
+        case "Communication": return .viz2
+        case "Automotive": return .viz6
+        case "Media": return .viz8
+        case "Financials": return .viz9
+        default: return .viz7
+        }
+    }
 
     lazy var positionsDriver: Driver<[PortfolioPositionViewModel]> = {
         sharedSnapshot

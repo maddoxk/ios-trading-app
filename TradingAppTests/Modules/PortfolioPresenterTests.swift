@@ -157,4 +157,83 @@ final class PortfolioPresenterTests: XCTestCase {
             )
         }
     }
+
+    func testAllocationDriverIsThrottledDistinctAndFormatted() {
+        // 1 virtual tick = 1 ms, so the 1 s throttle window is 1,000 ticks.
+        let scheduler = TestScheduler(initialClock: 0, resolution: 0.001)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let observer = scheduler.createObserver(PortfolioAllocationViewModel.self)
+            presenter.allocationDriver.drive(observer).disposed(by: disposeBag)
+
+            let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 100, annualDrift: 0.1, annualVolatility: 0.2)
+            let now = Date(timeIntervalSince1970: 1_700_000_000)
+            let account = AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: now)
+            func snapshot(price: Decimal?, positions: [PositionRecord]) -> PortfolioSnapshotData {
+                let quotes = price.map { ["AAPL": Quote(ticker: apple, price: $0, openPrice: 100, highPrice: $0, lowPrice: 100, volume: 1, timestamp: now)] } ?? [:]
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: quotes)
+            }
+            let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
+
+            scheduler.scheduleAt(1_000) { interactor.snapshotSubject.onNext(snapshot(price: 110, positions: held)) }
+            // Two 500 ms-style ticks inside the window: only the latest one is shown, at the window's end.
+            scheduler.scheduleAt(1_500) { interactor.snapshotSubject.onNext(snapshot(price: 120, positions: held)) }
+            scheduler.scheduleAt(1_900) { interactor.snapshotSubject.onNext(snapshot(price: 130, positions: held)) }
+            // Same numbers again later: dropped by distinctUntilChanged.
+            scheduler.scheduleAt(4_000) { interactor.snapshotSubject.onNext(snapshot(price: 130, positions: held)) }
+            scheduler.scheduleAt(6_000) { interactor.snapshotSubject.onNext(snapshot(price: nil, positions: [])) }
+            scheduler.start()
+
+            let events = observer.events.compactMap { event in event.value.element.map { (event.time, $0) } }
+            // The Driver's hop to main adds one virtual tick. 1,900 lands inside the window, so its
+            // value waits for the window to close at 2,001 instead of slipping out early.
+            XCTAssertEqual(events.map(\.0), [1_001, 2_001, 6_001])
+
+            let first = events[0].1
+            XCTAssertEqual(first.slices.map(\.name), ["Technology", "Cash"])
+            XCTAssertEqual(first.slices.map(\.percentText), ["11%", "89%"])
+            XCTAssertEqual(first.slices.map(\.valueText), ["$1,100.00", "$9,000.00"])
+            XCTAssertEqual(first.slices.map(\.swatch), [.viz3, .viz5])
+            XCTAssertEqual(first.slices[0].accessibilityLabel, "Technology, 11 percent, $1,100.00")
+            XCTAssertEqual(first.barAccessibilityValue, "Technology 11 percent, Cash 89 percent")
+            XCTAssertEqual(first.insightText, AllocationInsight.singleSector(name: "Technology").message)
+
+            XCTAssertEqual(PortfolioPresenter.allocationThrottle, .milliseconds(1_000))
+            let throttled = events[1].1
+            XCTAssertEqual(throttled.slices.map(\.percentText), ["13%", "87%"], "Latest tick in the window wins")
+            XCTAssertEqual(throttled.slices[0].valueText, "$1,300.00")
+
+            let allCash = events[2].1
+            XCTAssertEqual(allCash.slices.map(\.name), ["Cash"])
+            XCTAssertEqual(allCash.slices.map(\.percent), [100])
+            XCTAssertEqual(allCash.insightText, "You're all in cash. Buy a stock to see how your portfolio is spread.")
+
+            for vm in events.map(\.1) {
+                XCTAssertEqual(vm.slices.map(\.percent).reduce(0, +), 100)
+            }
+        }
+    }
+
+    func testAllocationViewModelShowsTinySlicesAsLessThanOnePercent() {
+        let vm = PortfolioPresenter.allocationViewModel(slices: [
+            AllocationSlice(name: "Media", isCash: false, value: 9_990, percent: 100),
+            AllocationSlice(name: "Cash", isCash: true, value: 4, percent: 0)
+        ])
+        XCTAssertEqual(vm.slices.map(\.percentText), ["100%", "<1%"])
+        XCTAssertEqual(vm.slices[1].accessibilityLabel, "Cash, less than 1 percent, $4.00")
+        XCTAssertEqual(vm.barAccessibilityValue, "Media 100 percent, Cash less than 1 percent")
+        XCTAssertEqual(vm.slices.map(\.swatch), [.viz8, .viz5])
+    }
+
+    func testEverySectorInTheUniverseHasItsOwnColor() {
+        let sectors = Set(MarketUniverse.allTickers.map(\.sector))
+        let swatches = sectors.map {
+            PortfolioPresenter.swatch(for: AllocationSlice(name: $0, isCash: false, value: 1, percent: 1))
+        }
+        XCTAssertEqual(Set(swatches).count, sectors.count, "Sectors must not share a color")
+        XCTAssertFalse(swatches.contains(.viz5), "Grey is reserved for Cash")
+        XCTAssertFalse(swatches.contains(.viz7), "Teal is reserved for Other")
+    }
 }
