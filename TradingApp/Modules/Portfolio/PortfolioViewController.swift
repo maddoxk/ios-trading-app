@@ -4,6 +4,7 @@ import UIKit
 
 private enum PortfolioSection: Int, CaseIterable {
     case summary
+    case equalWeight
     case allocation
     case positions
     case openOrders
@@ -13,6 +14,7 @@ private enum PortfolioSection: Int, CaseIterable {
 
 private enum PortfolioItem: Hashable {
     case summary
+    case equalWeight
     case allocation
     case position(String)
     case emptyPositions
@@ -85,6 +87,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
 
     private var latestSummary: PortfolioSummaryViewModel?
     private var latestAllocation: PortfolioAllocationViewModel?
+    private var latestEqualWeight: EqualWeightComparisonViewModel?
     private var positionsBySymbol: [String: PortfolioPositionViewModel] = [:]
     private var pendingOrdersById: [UUID: PortfolioPendingOrderViewModel] = [:]
     private var alertsById: [UUID: PortfolioAlertViewModel] = [:]
@@ -133,6 +136,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         collectionView.delegate = self
 
         collectionView.register(PortfolioHeaderCell.self, forCellWithReuseIdentifier: PortfolioHeaderCell.reuseIdentifier)
+        collectionView.register(PortfolioEqualWeightCell.self, forCellWithReuseIdentifier: PortfolioEqualWeightCell.reuseIdentifier)
         collectionView.register(PortfolioAllocationCell.self, forCellWithReuseIdentifier: PortfolioAllocationCell.reuseIdentifier)
         collectionView.register(PortfolioPositionCell.self, forCellWithReuseIdentifier: PortfolioPositionCell.reuseIdentifier)
         collectionView.register(PortfolioPendingOrderCell.self, forCellWithReuseIdentifier: PortfolioPendingOrderCell.reuseIdentifier)
@@ -193,6 +197,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
     private static func estimatedHeight(for section: PortfolioSection) -> CGFloat {
         switch section {
         case .summary: return 260
+        case .equalWeight: return 140
         case .allocation: return 160
         case .positions: return 120
         default: return 72
@@ -215,6 +220,16 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                 }
                 cell.onInfoTap = { [weak self] key in
                     self?.presenter.didTapInfo(key)
+                }
+                return cell
+
+            case .equalWeight:
+                let cell = collectionView.dequeueReusableCell(
+                    withReuseIdentifier: PortfolioEqualWeightCell.reuseIdentifier,
+                    for: indexPath
+                ) as! PortfolioEqualWeightCell
+                if let comparison = self.latestEqualWeight {
+                    cell.configure(with: comparison)
                 }
                 return cell
 
@@ -315,6 +330,10 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             switch sections[indexPath.section] {
             case .summary:
                 break
+            case .equalWeight:
+                view.configure(title: EqualWeightCopy.title, count: nil, info: .equalWeightComparison) { [weak self] key in
+                    self?.presenter.didTapInfo(key)
+                }
             case .allocation:
                 view.configure(title: "Diversification", count: nil, info: .diversification) { [weak self] key in
                     self?.presenter.didTapInfo(key)
@@ -358,6 +377,13 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         })
         .disposed(by: disposeBag)
 
+        // Same snapshots as the summary, delivered right after it on main, so both totals match.
+        presenter.equalWeightDriver
+            .drive(onNext: { [weak self] comparison in
+                self?.applyEqualWeight(comparison)
+            })
+            .disposed(by: disposeBag)
+
         // Separate from the 500 ms stream above: the presenter throttles this to about 1 s.
         presenter.allocationDriver
             .drive(onNext: { [weak self] allocation in
@@ -382,6 +408,27 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             dataSource.apply(snapshot, animatingDifferences: false)
         } else {
             (collectionView.cellForItem(at: indexPath) as? PortfolioAllocationCell)?.configure(with: allocation)
+        }
+    }
+
+    /// Updates the comparison card in place. When its height can change (values appearing or
+    /// going away, or text that may wrap differently), the item is reconfigured so self-sizing
+    /// re-runs; otherwise only the digits change.
+    private func applyEqualWeight(_ comparison: EqualWeightComparisonViewModel) {
+        let previous = latestEqualWeight
+        latestEqualWeight = comparison
+        guard let indexPath = dataSource.indexPath(for: .equalWeight) else { return }
+
+        let heightMayChange = previous?.message != comparison.message
+            || previous?.values?.referenceLabel != comparison.values?.referenceLabel
+            || previous?.values?.actualText.count != comparison.values?.actualText.count
+            || previous?.values?.referenceText.count != comparison.values?.referenceText.count
+        if heightMayChange {
+            var snapshot = dataSource.snapshot()
+            snapshot.reconfigureItems([.equalWeight])
+            dataSource.apply(snapshot, animatingDifferences: false)
+        } else {
+            (collectionView.cellForItem(at: indexPath) as? PortfolioEqualWeightCell)?.configure(with: comparison)
         }
     }
 
@@ -427,13 +474,14 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
 
         if structureChanged {
             var snapshot = NSDiffableDataSourceSnapshot<PortfolioSection, PortfolioItem>()
-            var activeSections: [PortfolioSection] = [.summary, .allocation, .positions]
+            var activeSections: [PortfolioSection] = [.summary, .equalWeight, .allocation, .positions]
             if !newPendingIds.isEmpty { activeSections.append(.openOrders) }
             if !newAlertIds.isEmpty { activeSections.append(.alerts) }
             activeSections.append(.orders)
 
             snapshot.appendSections(activeSections)
             snapshot.appendItems([.summary], toSection: .summary)
+            snapshot.appendItems([.equalWeight], toSection: .equalWeight)
             snapshot.appendItems([.allocation], toSection: .allocation)
             snapshot.appendItems(
                 newPositionSymbols.isEmpty ? [.emptyPositions] : newPositionSymbols.map { .position($0) },
@@ -460,7 +508,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                     if let vm = positionsBySymbol[symbol] {
                         (collectionView.cellForItem(at: indexPath) as? PortfolioPositionCell)?.configure(with: vm)
                     }
-                case .allocation, .pendingOrder, .priceAlert, .order, .emptyPositions, .emptyOrders:
+                case .equalWeight, .allocation, .pendingOrder, .priceAlert, .order, .emptyPositions, .emptyOrders:
                     break
                 }
             }

@@ -76,6 +76,7 @@ final class PortfolioPresenterTests: XCTestCase {
                 orders: [order],
                 limitOrders: [],
                 priceAlerts: [],
+                startPrices: [:],
                 quotesBySymbol: ["AAPL": quote],
                 dayStartedAt: .distantPast
             ))
@@ -88,6 +89,7 @@ final class PortfolioPresenterTests: XCTestCase {
                 orders: [order],
                 limitOrders: [],
                 priceAlerts: [],
+                startPrices: [:],
                 quotesBySymbol: ["AAPL": quote],
                 dayStartedAt: .distantPast
             ))
@@ -142,6 +144,7 @@ final class PortfolioPresenterTests: XCTestCase {
                     orders: [],
                     limitOrders: [],
                     priceAlerts: [],
+                    startPrices: [:],
                     quotesBySymbol: ["AAPL": quote],
                     dayStartedAt: .distantPast
                 ))
@@ -182,7 +185,7 @@ final class PortfolioPresenterTests: XCTestCase {
             let account = AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: now)
             func snapshot(price: Decimal?, positions: [PositionRecord]) -> PortfolioSnapshotData {
                 let quotes = price.map { ["AAPL": Quote(ticker: apple, price: $0, openPrice: 100, highPrice: $0, lowPrice: 100, volume: 1, timestamp: now)] } ?? [:]
-                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: quotes, dayStartedAt: .distantPast)
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], startPrices: [:], quotesBySymbol: quotes, dayStartedAt: .distantPast)
             }
             let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
 
@@ -266,7 +269,7 @@ final class PortfolioPresenterTests: XCTestCase {
             let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
             func snapshot(_ account: AccountSummary, _ positions: [PositionRecord], price: Decimal) -> PortfolioSnapshotData {
                 let quote = Quote(ticker: apple, price: price, openPrice: 100, highPrice: price, lowPrice: 100, volume: 1, timestamp: oldStart)
-                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: ["AAPL": quote], dayStartedAt: .distantPast)
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], startPrices: [:], quotesBySymbol: ["AAPL": quote], dayStartedAt: .distantPast)
             }
 
             scheduler.scheduleAt(1_000) { interactor.snapshotSubject.onNext(snapshot(oldAccount, held, price: 110)) }
@@ -321,6 +324,7 @@ final class PortfolioPresenterTests: XCTestCase {
                         account: account,
                         positions: [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))],
                         orders: [], limitOrders: [], priceAlerts: [],
+                        startPrices: [:],
                         quotesBySymbol: ["AAPL": quote],
                         dayStartedAt: .distantPast
                     ))
@@ -350,6 +354,7 @@ final class PortfolioPresenterTests: XCTestCase {
         return PortfolioSnapshotData(
             account: AccountSummary(cash: Decimal(10_000), startingCash: Decimal(10_000), createdAt: ledgerStart),
             positions: [], orders: orders, limitOrders: [], priceAlerts: [],
+            startPrices: [:],
             quotesBySymbol: ["AAPL": quote],
             dayStartedAt: .distantPast
         )
@@ -644,6 +649,7 @@ final class PortfolioPresenterTests: XCTestCase {
             positions: positions ?? [PositionRecord(symbol: "AAPL", shares: 10, avgCost: 90)],
             orders: orders ?? [heldSinceYesterday],
             limitOrders: [], priceAlerts: [],
+            startPrices: [:],
             quotesBySymbol: ["AAPL": quote],
             dayStartedAt: dayStartedAt ?? dayStart
         )
@@ -977,6 +983,7 @@ final class PortfolioPresenterTests: XCTestCase {
                 // AAPL sorts first, but MSFT is worth more ($4,040 vs. $1,020).
                 positions: base.positions + [PositionRecord(symbol: "MSFT", shares: 10, avgCost: 390)],
                 orders: base.orders, limitOrders: [], priceAlerts: [],
+                startPrices: [:],
                 quotesBySymbol: base.quotesBySymbol.merging([
                     "MSFT": Quote(ticker: msft, price: 404, openPrice: 400, highPrice: 404, lowPrice: 400, volume: 1, timestamp: dayStart)
                 ]) { $1 },
@@ -1000,5 +1007,184 @@ final class PortfolioPresenterTests: XCTestCase {
         let presenter = PortfolioPresenter(interactor: FakePortfolioInteractor(), router: router)
         presenter.didTapPracticeAccount()
         XCTAssertEqual(router.practiceAccountPresentations, 1)
+    }
+
+    // MARK: - Equal-weight comparison
+
+    private let msft = Ticker(symbol: "MSFT", name: "Microsoft Corp.", sector: "Technology", initialPrice: 200, annualDrift: 0.1, annualVolatility: 0.2)
+
+    /// AAPL and MSFT at `aapl` and `msft`, with the given account, holdings and start prices.
+    private func comparisonSnapshot(
+        aapl: Decimal,
+        msft msftPrice: Decimal,
+        account: AccountSummary,
+        positions: [PositionRecord],
+        startPrices: [String: Decimal]
+    ) -> PortfolioSnapshotData {
+        func quote(_ ticker: Ticker, _ price: Decimal) -> Quote {
+            Quote(ticker: ticker, price: price, openPrice: price, highPrice: price, lowPrice: price, volume: 1, timestamp: ledgerStart)
+        }
+        return PortfolioSnapshotData(
+            account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [],
+            startPrices: startPrices,
+            quotesBySymbol: ["AAPL": quote(apple, aapl), "MSFT": quote(msft, msftPrice)],
+            dayStartedAt: ledgerStart
+        )
+    }
+
+    private func comparison(
+        actual: String, label: String, reference: String, spokenActual: String, spokenReference: String
+    ) -> EqualWeightComparisonViewModel {
+        EqualWeightComparisonViewModel(
+            values: .init(actualText: actual, referenceLabel: label, referenceText: reference),
+            message: EqualWeightCopy.explainer,
+            accessibilityLabel: "If you'd spread it evenly. Your portfolio, \(spokenActual). \(label), \(spokenReference). "
+                + EqualWeightCopy.explainer
+        )
+    }
+
+    func testEqualWeightCardShowsBothValuesLiveFollowsAResetAndShowsTheEmptyState() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let cards = scheduler.createObserver(EqualWeightComparisonViewModel.self)
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            presenter.equalWeightDriver.drive(cards).disposed(by: disposeBag)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+
+            let account = AccountSummary(cash: 9_000, startingCash: 10_000, createdAt: ledgerStart)
+            let held = [PositionRecord(symbol: "AAPL", shares: 10, avgCost: 100)]
+            let started: [String: Decimal] = ["AAPL": 100, "MSFT": 200]
+            let resetAccount = AccountSummary(cash: 1_000, startingCash: 1_000, createdAt: ledgerStart.addingTimeInterval(3_600))
+            let events: [(TestTime, PortfolioSnapshotData)] = [
+                // $10,000 split: $5,000 of AAPL (50 shares at $100) and $5,000 of MSFT (25 at $200).
+                // At $110 and $180: 5,500 + 4,500 = $10,000.00. Actual: 9,000 + 10 × 110 = $10,100.00.
+                (10, comparisonSnapshot(aapl: 110, msft: 180, account: account, positions: held, startPrices: started)),
+                // A tick: 50 × 120 + 25 × 180 = $10,500.00; actual 9,000 + 1,200 = $10,200.00.
+                (20, comparisonSnapshot(aapl: 120, msft: 180, account: account, positions: held, startPrices: started)),
+                // The same values again: no new card.
+                (25, comparisonSnapshot(aapl: 120, msft: 180, account: account, positions: held, startPrices: started)),
+                // Reset to $1,000 at today's prices: the reference starts over at exactly $1,000.00.
+                (30, comparisonSnapshot(aapl: 120, msft: 180, account: resetAccount, positions: [], startPrices: ["AAPL": 120, "MSFT": 180])),
+                // MSFT then rises to $270: 500 / 120 × 120 + 500 / 180 × 270 = 500 + 750 = $1,250.00.
+                (40, comparisonSnapshot(aapl: 120, msft: 270, account: resetAccount, positions: [], startPrices: ["AAPL": 120, "MSFT": 180])),
+                // An account from before start prices were saved.
+                (50, comparisonSnapshot(aapl: 120, msft: 270, account: account, positions: held, startPrices: [:]))
+            ]
+            for (time, snapshot) in events {
+                scheduler.scheduleAt(time) { interactor.snapshotSubject.onNext(snapshot) }
+            }
+            scheduler.start()
+
+            let all = "Spread across all 2 stocks"
+            // Drivers deliver one tick after each snapshot, on the mocked main scheduler; the
+            // repeated values at 25 produce no card.
+            XCTAssertEqual(cards.events, [
+                .next(11, comparison(actual: "$10,100.00", label: all, reference: "$10,000.00",
+                                     spokenActual: "10100 dollars", spokenReference: "10000 dollars")),
+                .next(21, comparison(actual: "$10,200.00", label: all, reference: "$10,500.00",
+                                     spokenActual: "10200 dollars", spokenReference: "10500 dollars")),
+                .next(31, comparison(actual: "$1,000.00", label: all, reference: "$1,000.00",
+                                     spokenActual: "1000 dollars", spokenReference: "1000 dollars")),
+                .next(41, comparison(actual: "$1,000.00", label: all, reference: "$1,250.00",
+                                     spokenActual: "1000 dollars", spokenReference: "1250 dollars")),
+                .next(51, EqualWeightComparisonViewModel(
+                    values: nil,
+                    message: "This account started before start-day prices were saved, so there's nothing to compare yet. The comparison starts with your next practice account.",
+                    accessibilityLabel: "If you'd spread it evenly. This account started before start-day prices were saved, so there's nothing to compare yet. The comparison starts with your next practice account."
+                ))
+            ])
+
+            // "Your portfolio" is the same number as the total above it, at every snapshot.
+            let totals = summaries.events.compactMap { event in event.value.element.map { (event.time, $0.totalValueText) } }
+            for event in cards.events {
+                guard let actual = event.value.element?.values?.actualText else { continue }
+                XCTAssertEqual(totals.last { $0.0 == event.time }?.1, actual, "At \(event.time)")
+            }
+        }
+    }
+
+    func testEqualWeightCardSaysHowManyStocksAPartialSplitUsesAndWhenThereAreNoPrices() {
+        let account = AccountSummary(cash: 10_000, startingCash: 10_000, createdAt: ledgerStart)
+        // NVDA has a start price but no current quote, so the split is over AAPL and MSFT only.
+        let partial = PortfolioPresenter.equalWeightViewModel(for: comparisonSnapshot(
+            aapl: 100, msft: 200, account: account, positions: [], startPrices: ["AAPL": 100, "MSFT": 200, "NVDA": 130]
+        ))
+        XCTAssertEqual(partial.values?.referenceLabel, "Spread across 2 stocks", "Never \"all\" for a partial split")
+        XCTAssertEqual(partial.values?.referenceText, "$10,000.00")
+
+        let one = PortfolioPresenter.equalWeightViewModel(for: comparisonSnapshot(
+            aapl: 100, msft: 200, account: account, positions: [], startPrices: ["AAPL": 100]
+        ))
+        XCTAssertEqual(one.values?.referenceLabel, "Spread across 1 stock")
+
+        let unpriced = PortfolioPresenter.equalWeightViewModel(for: comparisonSnapshot(
+            aapl: 100, msft: 200, account: account, positions: [], startPrices: ["NVDA": 130]
+        ))
+        XCTAssertNil(unpriced.values)
+        XCTAssertEqual(unpriced.message, "There are no current practice-market prices to compare with right now.")
+        XCTAssertEqual(unpriced.accessibilityLabel, "If you'd spread it evenly. There are no current practice-market prices to compare with right now.")
+    }
+
+    func testEqualWeightInfoTapRoutesTheTermWithTheUsersOwnNumbers() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let router = SpyPortfolioRouter()
+            let presenter = PortfolioPresenter(interactor: interactor, router: router)
+            presenter.equalWeightDriver.drive(onNext: { _ in }).disposed(by: disposeBag)
+
+            let account = AccountSummary(cash: 9_000, startingCash: 10_000, createdAt: ledgerStart)
+            let snapshot = comparisonSnapshot(
+                aapl: 110, msft: 180, account: account,
+                positions: [PositionRecord(symbol: "AAPL", shares: 10, avgCost: 100)],
+                startPrices: ["AAPL": 100, "MSFT": 200]
+            )
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(snapshot) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.equalWeightComparison) }
+            scheduler.start()
+
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.equalWeightComparison])
+            let context = router.glossaryRequests.first?.1
+            XCTAssertEqual(context?.equalWeight, EqualWeightReference(value: 10_000, symbolCount: 2))
+            XCTAssertEqual(
+                context.map { Glossary.term(.equalWeightComparison).example(context: $0) },
+                "Your account started with $10,000.00. Split equally across 2 practice-market stocks that day and held, it would be worth $10,000.00 now. Your portfolio is worth $10,100.00."
+            )
+        }
+    }
+
+    func testEqualWeightCopyIsPinnedPlainAndNeverRanksTheTwoValues() {
+        XCTAssertEqual(EqualWeightCopy.title, "If you'd spread it evenly")
+        XCTAssertEqual(EqualWeightCopy.actualLabel, "Your portfolio")
+        XCTAssertEqual(EqualWeightCopy.referenceLabel(symbolCount: 14, recordedCount: 14), "Spread across all 14 stocks")
+        XCTAssertEqual(EqualWeightCopy.referenceLabel(symbolCount: 13, recordedCount: 14), "Spread across 13 stocks")
+        XCTAssertEqual(
+            EqualWeightCopy.explainer,
+            "What your starting balance would be worth now if it had been split equally across every practice-market stock on the day this account started."
+        )
+        XCTAssertEqual(
+            EqualWeightCopy.noStartPrices,
+            "This account started before start-day prices were saved, so there's nothing to compare yet. The comparison starts with your next practice account."
+        )
+        XCTAssertEqual(EqualWeightCopy.noCurrentPrices, "There are no current practice-market prices to compare with right now.")
+        XCTAssertTrue(EqualWeightCopy.explainer.contains("practice-market"))
+
+        let account = AccountSummary(cash: 10_000, startingCash: 10_000, createdAt: ledgerStart)
+        let cards = [
+            ["AAPL": Decimal(100), "MSFT": 200], ["AAPL": 100, "MSFT": 200, "NVDA": 130], ["AAPL": 100], ["NVDA": 130], [:]
+        ].map {
+            PortfolioPresenter.equalWeightViewModel(for: comparisonSnapshot(aapl: 150, msft: 150, account: account, positions: [], startPrices: $0))
+        }
+        var texts = [EqualWeightCopy.title, EqualWeightCopy.actualLabel]
+        for card in cards {
+            texts += [card.message, card.accessibilityLabel, card.values?.referenceLabel ?? ""]
+        }
+        for text in texts {
+            XCTAssertEqual(CopyGuard.violations(in: text, alsoBanning: ["real money", "will be", "ahead", "better", "worse"]), [], text)
+        }
     }
 }

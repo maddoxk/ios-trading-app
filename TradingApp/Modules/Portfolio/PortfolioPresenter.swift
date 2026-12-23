@@ -2,6 +2,28 @@ import Foundation
 import RxCocoa
 import RxSwift
 
+/// Every string on the "If you'd spread it evenly" card. Descriptive only: it never says which
+/// value is ahead or who did better.
+enum EqualWeightCopy {
+    static let title = "If you'd spread it evenly"
+    static let actualLabel = "Your portfolio"
+    static let explainer = "What your starting balance would be worth now if it had been split equally across every practice-market stock on the day this account started."
+    /// Accounts created before start prices were saved. Never backfilled with today's prices,
+    /// which would misstate the reference.
+    static let noStartPrices = "This account started before start-day prices were saved, so there's nothing to compare yet. The comparison starts with your next practice account."
+    /// Start prices exist, but none of those stocks has a current price to value them at.
+    static let noCurrentPrices = "There are no current practice-market prices to compare with right now."
+
+    /// "Spread across all 14 stocks" when every recorded stock is used; "Spread across 13 stocks"
+    /// when one had no usable price, so the label never claims "all" for a partial split.
+    static func referenceLabel(symbolCount: Int, recordedCount: Int) -> String {
+        if symbolCount == recordedCount, symbolCount > 1 {
+            return "Spread across all \(symbolCount) stocks"
+        }
+        return "Spread across \(symbolCount) \(symbolCount == 1 ? "stock" : "stocks")"
+    }
+}
+
 final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     weak var view: PortfolioViewProtocol?
@@ -176,6 +198,58 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                 )
             }
     }()
+
+    /// Same snapshots as `summaryDriver`, so "Your portfolio" always matches the total above it.
+    lazy var equalWeightDriver: Driver<EqualWeightComparisonViewModel> = {
+        cachingSnapshotDriver
+            .map { Self.equalWeightViewModel(for: $0.snapshot) }
+            .distinctUntilChanged()
+    }()
+
+    static func equalWeightViewModel(for snapshot: PortfolioSnapshotData) -> EqualWeightComparisonViewModel {
+        let title = EqualWeightCopy.title
+        guard !snapshot.startPrices.isEmpty else {
+            return EqualWeightComparisonViewModel(
+                values: nil,
+                message: EqualWeightCopy.noStartPrices,
+                accessibilityLabel: "\(title). \(EqualWeightCopy.noStartPrices)"
+            )
+        }
+        guard let reference = equalWeightReference(for: snapshot) else {
+            return EqualWeightComparisonViewModel(
+                values: nil,
+                message: EqualWeightCopy.noCurrentPrices,
+                accessibilityLabel: "\(title). \(EqualWeightCopy.noCurrentPrices)"
+            )
+        }
+        let actual = PortfolioMath.totalEquity(
+            cash: snapshot.account.cash,
+            positions: snapshot.positions,
+            quotesBySymbol: snapshot.quotesBySymbol
+        )
+        let referenceLabel = EqualWeightCopy.referenceLabel(
+            symbolCount: reference.symbolCount,
+            recordedCount: snapshot.startPrices.count
+        )
+        return EqualWeightComparisonViewModel(
+            values: EqualWeightComparisonViewModel.Values(
+                actualText: Formatters.currency(actual),
+                referenceLabel: referenceLabel,
+                referenceText: Formatters.currency(reference.value)
+            ),
+            message: EqualWeightCopy.explainer,
+            accessibilityLabel: "\(title). \(EqualWeightCopy.actualLabel), \(Formatters.spokenCurrency(actual)). "
+                + "\(referenceLabel), \(Formatters.spokenCurrency(reference.value)). \(EqualWeightCopy.explainer)"
+        )
+    }
+
+    private static func equalWeightReference(for snapshot: PortfolioSnapshotData) -> EqualWeightReference? {
+        EqualWeightCalculator.reference(
+            startingCash: snapshot.account.startingCash,
+            startPrices: snapshot.startPrices,
+            currentPrices: snapshot.quotesBySymbol.mapValues(\.price)
+        )
+    }
 
     /// Pure mapping runs wherever the snapshot arrives (no presenter state is touched), then the
     /// Driver hops to main, throttles (`latest: true`, so the final tick is never lost) and drops repeats.
@@ -478,7 +552,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             avgCost: position?.avgCost,
             lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost },
             dayReferencePrice: position.flatMap { analyzed.dayReferences[$0.symbol] },
-            realizedTotal: analyzed.realized.salesByOrderId.isEmpty ? nil : analyzed.realized.total
+            realizedTotal: analyzed.realized.salesByOrderId.isEmpty ? nil : analyzed.realized.total,
+            equalWeight: Self.equalWeightReference(for: snapshot)
         )
     }
 }

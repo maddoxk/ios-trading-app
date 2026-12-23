@@ -128,6 +128,9 @@ struct PortfolioLedgerState: Equatable, Sendable {
     let orders: [OrderRecord]
     let limitOrders: [LimitOrderRecord]
     let priceAlerts: [PriceAlertRecord]
+    /// Each ticker's price when this account started or was last reset, recorded in the same
+    /// save as the account. Empty for accounts created before start prices were recorded.
+    let startPrices: [String: Decimal]
 }
 
 protocol PortfolioRepositoryProtocol: AnyObject {
@@ -152,7 +155,8 @@ protocol PortfolioRepositoryProtocol: AnyObject {
     func fillLimitOrder(id: UUID, fillPrice: Decimal) -> Single<OrderRecord>
 
     /// Starts the practice account over: cash and starting cash become `startingCash`,
-    /// `createdAt` becomes now, and every position, order and limit order is deleted.
+    /// `createdAt` becomes now, every position, order and limit order is deleted, and the start
+    /// prices are replaced with the prices at the time of the reset.
     /// The watchlist and price alerts are kept. Atomic: on failure nothing changes.
     /// Fails with `TradeError.invalidStartingBalance` unless `startingCash > 0`.
     func resetAccount(startingCash: Decimal) -> Single<AccountSummary>

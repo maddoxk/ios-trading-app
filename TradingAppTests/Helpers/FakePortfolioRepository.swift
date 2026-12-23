@@ -11,6 +11,7 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
     let limitOrdersRelay: BehaviorRelay<[LimitOrderRecord]>
     let priceAlertsRelay: BehaviorRelay<[PriceAlertRecord]>
     let accountRelay: BehaviorRelay<AccountSummary>
+    let startPricesRelay: BehaviorRelay<[String: Decimal]>
 
     var addedSymbols: [String] = []
     var removedSymbols: [String] = []
@@ -33,7 +34,7 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
     /// Built from the separate relays, so tests can still change one field at a time.
     var ledger: Observable<PortfolioLedgerState> {
-        Observable.combineLatest(accountRelay, positionsRelay, ordersRelay, limitOrdersRelay, priceAlertsRelay)
+        Observable.combineLatest(accountRelay, positionsRelay, ordersRelay, limitOrdersRelay, priceAlertsRelay, startPricesRelay)
             .map(PortfolioLedgerState.init)
     }
     var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
@@ -48,8 +49,10 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
         orders: [OrderRecord] = [],
         limitOrders: [LimitOrderRecord] = [],
         priceAlerts: [PriceAlertRecord] = [],
-        cash: Decimal = Decimal(10_000)
+        cash: Decimal = Decimal(10_000),
+        startPrices: [String: Decimal] = [:]
     ) {
+        self.startPricesRelay = BehaviorRelay(value: startPrices)
         self.watchlistRelay = BehaviorRelay(value: watchlist)
         self.positionsRelay = BehaviorRelay(value: positions)
         self.ordersRelay = BehaviorRelay(value: orders)

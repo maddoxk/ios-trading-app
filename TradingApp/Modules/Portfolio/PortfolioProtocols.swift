@@ -108,12 +108,35 @@ struct PortfolioOrderViewModel: Equatable {
     let accessibilityLabel: String
 }
 
+/// The "If you'd spread it evenly" card. Neutral on purpose: it shows both values side by side,
+/// with no difference, color or ranking.
+struct EqualWeightComparisonViewModel: Equatable {
+    struct Values: Equatable {
+        /// e.g. "$10,420.00"
+        let actualText: String
+        /// e.g. "Spread across all 14 stocks"
+        let referenceLabel: String
+        /// e.g. "$10,310.00"
+        let referenceText: String
+    }
+
+    /// `nil` when there's nothing to compare; `message` then says why.
+    let values: Values?
+    /// The explainer under the values, or the empty-state text when `values` is `nil`.
+    let message: String
+    /// The whole card in words, e.g. "If you'd spread it evenly. Your portfolio, 10420 dollars.
+    /// Spread across all 14 stocks, 10310 dollars."
+    let accessibilityLabel: String
+}
+
 struct PortfolioSnapshotData: Equatable {
     let account: AccountSummary
     let positions: [PositionRecord]
     let orders: [OrderRecord]
     let limitOrders: [LimitOrderRecord]
     let priceAlerts: [PriceAlertRecord]
+    /// The account's start-day prices, from the same ledger value as `account`.
+    let startPrices: [String: Decimal]
     let quotesBySymbol: [String: Quote]
     /// When the simulator's trading day began. Arrives with the quotes, so it always matches
     /// their `openPrice`.
@@ -130,6 +153,8 @@ protocol PortfolioInteractorProtocol: AnyObject {
 
 protocol PortfolioPresenterProtocol: AnyObject {
     var summaryDriver: Driver<PortfolioSummaryViewModel> { get }
+    /// The equal-weight comparison, from the same snapshots as the summary.
+    var equalWeightDriver: Driver<EqualWeightComparisonViewModel> { get }
     /// Sector mix, throttled to at most one update per second.
     var allocationDriver: Driver<PortfolioAllocationViewModel> { get }
     var positionsDriver: Driver<[PortfolioPositionViewModel]> { get }

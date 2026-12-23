@@ -18,6 +18,7 @@ enum GlossaryKey: String, CaseIterable {
     case realizedVsUnrealized = "realized_vs_unrealized"
     case fractionalShares = "fractional_shares"
     case volatility
+    case equalWeightComparison = "equal_weight_comparison"
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -41,6 +42,8 @@ struct GlossaryExampleContext: Equatable {
     var realizedTotal: Decimal?
     /// A dollar amount the user typed on the Trade sheet, if they're entering one.
     var amount: Decimal?
+    /// The account's equal-weight what-if value and how many stocks it's split across.
+    var equalWeight: EqualWeightReference?
 
     static let empty = GlossaryExampleContext()
 }
@@ -251,6 +254,16 @@ enum Glossary {
                 definition: "How much a price tends to move up and down. Bigger swings mean bigger possible gains and bigger possible losses. The Calmer, Moderate and Bumpier labels come from this practice market's simulated settings, not real-world data.",
                 fallbackExample: "Two stocks both start the day at $100.00. A calmer one might end it near $99.00 or $101.00, while a bumpier one might end it near $97.00 or $103.00."
             )
+
+        case .equalWeightComparison:
+            return GlossaryTerm(
+                key: key,
+                title: "Equal-weight comparison",
+                spokenName: "an equal-weight comparison",
+                definition: "A what-if that splits your starting balance equally across every stock in the practice market on the day your account started, then holds them without trading. None of it is kept as cash, and fees aren't counted. It uses this practice market's simulated prices, not real-world data. It's a reference point, not advice, and past results in the practice market don't predict future ones.",
+                fallbackExample: "With $14,000.00 and 14 stocks, each stock gets $1,000.00. If one started at $100.00, that buys 10 shares, worth $1,100.00 at $110.00. The what-if adds up all 14 stocks the same way.",
+                liveExample: equalWeightExample
+            )
         }
     }
 
@@ -324,6 +337,14 @@ enum Glossary {
         guard shares > .zero else { return nil }
         let portion = shares < 1 ? "\(Formatters.shares(shares)) of a share" : Formatters.sharesLabel(shares)
         return "In this practice account, \(Formatters.currency(amount)) of \(stock) at \(Formatters.currency(price)) is about \(portion). Its value goes up and down with the price."
+    }
+
+    private static func equalWeightExample(_ context: GlossaryExampleContext) -> String? {
+        guard let start = context.startingCash, start > .zero,
+              let reference = context.equalWeight, let equity = context.equity else { return nil }
+        let count = reference.symbolCount
+        let stocks = "\(count) practice-market \(count == 1 ? "stock" : "stocks")"
+        return "Your account started with \(Formatters.currency(start)). Split equally across \(stocks) that day and held, it would be worth \(Formatters.currency(reference.value)) now. Your portfolio is worth \(Formatters.currency(equity))."
     }
 
     private static func positionGainLossExample(_ context: GlossaryExampleContext) -> String? {

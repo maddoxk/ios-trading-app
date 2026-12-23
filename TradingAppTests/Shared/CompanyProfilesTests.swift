@@ -135,7 +135,13 @@ final class CompanyProfilesTests: XCTestCase {
             ("You\nshould buy.", ["you should\\w*"]),
             ("You shouldn't sell.", ["you should\\w*"]),
             ("You shouldn\u{2019}t sell.", ["you should\\w*"]),
-            ("It beats the market.", ["beat\\w* the market"]),
+            ("It beats the market.", ["beat\\w*"]),
+            ("You beat the even split.", ["beat\\w*"]),
+            ("A winning pick.", ["win(s|ning|ners?)?"]),
+            ("Your portfolio wins.", ["win(s|ning|ners?)?"]),
+            ("You'd lose to the split.", ["lose to"]),
+            ("Losing to the market.", ["losing to"]),
+            ("You're ahead of the split and behind the market.", ["ahead of", "behind"]),
             ("The best time to buy.", ["best"])
         ]
         for (text, expected) in mustCatch {
@@ -143,6 +149,7 @@ final class CompanyProfilesTests: XCTestCase {
         }
         XCTAssertEqual(CopyGuard.violations(in: "Bestow a safety net."), [])
         XCTAssertEqual(CopyGuard.violations(in: "Prices can rise or fall."), [])
+        XCTAssertEqual(CopyGuard.violations(in: "A window of time. Twin rows. Close to the start."), [], "Whole words only")
         XCTAssertEqual(CopyGuard.normalize(" You\u{2019}re  RISK\u{2014}free\n"), "you're risk free")
     }
 

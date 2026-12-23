@@ -206,6 +206,108 @@ final class PortfolioTodayCellsTests: XCTestCase {
         XCTAssertLessThanOrEqual(captionFrame.maxY, valueFrame.minY + 0.5)
     }
 
+    // MARK: - Equal-weight card
+
+    private let comparison = EqualWeightComparisonViewModel(
+        values: .init(actualText: "$10,420.00", referenceLabel: "Spread across all 14 stocks", referenceText: "$10,310.00"),
+        message: EqualWeightCopy.explainer,
+        accessibilityLabel: "If you'd spread it evenly. Your portfolio, 10420 dollars. Spread across all 14 stocks, 10310 dollars. "
+            + EqualWeightCopy.explainer
+    )
+
+    private func label(_ identifier: String, in cell: UIView) throws -> UILabel {
+        try XCTUnwrap(allLabels(in: cell).first { $0.accessibilityIdentifier == identifier }, identifier)
+    }
+
+    func testEqualWeightCardIsOneNeutralVoiceOverElementWithBothValues() throws {
+        let cell = PortfolioEqualWeightCell(frame: CGRect(x: 0, y: 0, width: 358, height: 200))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        cell.configure(with: comparison)
+        fit(cell)
+
+        XCTAssertTrue(cell.isAccessibilityElement, "Read as one element")
+        XCTAssertEqual(cell.accessibilityIdentifier, "portfolio_equal_weight_card")
+        XCTAssertEqual(cell.accessibilityLabel, comparison.accessibilityLabel)
+        XCTAssertTrue(cell.accessibilityTraits.contains(.updatesFrequently))
+
+        let actual = try label("portfolio_equal_weight_actual", in: cell.contentView)
+        let reference = try label("portfolio_equal_weight_reference", in: cell.contentView)
+        XCTAssertEqual(actual.text, "$10,420.00")
+        XCTAssertEqual(reference.text, "$10,310.00")
+        // Neutral: both values in the primary text color, never green/red, and no badge.
+        XCTAssertEqual(actual.textColor, Theme.Color.textPrimary)
+        XCTAssertEqual(reference.textColor, Theme.Color.textPrimary)
+        XCTAssertFalse(cell.contentView.containsView(ofType: AppTagView.self), "No difference badge")
+        XCTAssertEqual(
+            allLabels(in: cell.contentView).filter { !$0.isHiddenInHierarchy }.compactMap(\.text),
+            ["Your portfolio", "$10,420.00", "Spread across all 14 stocks", "$10,310.00", EqualWeightCopy.explainer]
+        )
+
+        // Side by side at the default size.
+        let referenceTitle = try XCTUnwrap(allLabels(in: cell.contentView).first { $0.text == "Spread across all 14 stocks" })
+        XCTAssertLessThan(
+            referenceTitle.convert(referenceTitle.bounds, to: cell).maxX,
+            reference.convert(reference.bounds, to: cell).minX + 0.5
+        )
+    }
+
+    func testEqualWeightCardStacksValuesUnderLabelsAndWrapsAtTheLargestTextSize() throws {
+        let cell = PortfolioEqualWeightCell(frame: CGRect(x: 0, y: 0, width: 358, height: 200))
+        let window = hosted(cell, size: .accessibilityExtraExtraExtraLarge)
+        defer { window.isHidden = true }
+        cell.configure(with: comparison)
+        fit(cell)
+
+        let referenceTitle = try XCTUnwrap(allLabels(in: cell.contentView).first { $0.text == "Spread across all 14 stocks" })
+        let reference = try label("portfolio_equal_weight_reference", in: cell.contentView)
+        XCTAssertLessThanOrEqual(
+            referenceTitle.convert(referenceTitle.bounds, to: cell).maxY,
+            reference.convert(reference.bounds, to: cell).minY + 0.5,
+            "The value sits under its label"
+        )
+        XCTAssertGreaterThan(cell.messageLabel.bounds.height, cell.messageLabel.font.lineHeight * 1.5, "The explainer wraps")
+        assertNothingTruncated(in: cell.contentView, cell: cell)
+    }
+
+    func testEqualWeightCardEmptyStateHidesTheValuesAndComesBackOnReuse() throws {
+        let cell = PortfolioEqualWeightCell(frame: CGRect(x: 0, y: 0, width: 358, height: 200))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        let empty = EqualWeightComparisonViewModel(
+            values: nil,
+            message: EqualWeightCopy.noStartPrices,
+            accessibilityLabel: "If you'd spread it evenly. \(EqualWeightCopy.noStartPrices)"
+        )
+        cell.configure(with: empty)
+        fit(cell)
+        XCTAssertTrue(try label("portfolio_equal_weight_actual", in: cell.contentView).isHiddenInHierarchy)
+        XCTAssertTrue(try label("portfolio_equal_weight_reference", in: cell.contentView).isHiddenInHierarchy)
+        XCTAssertEqual(cell.messageLabel.text, EqualWeightCopy.noStartPrices)
+        XCTAssertEqual(cell.accessibilityLabel, empty.accessibilityLabel)
+
+        cell.configure(with: comparison)
+        XCTAssertFalse(try label("portfolio_equal_weight_actual", in: cell.contentView).isHiddenInHierarchy)
+        XCTAssertEqual(cell.messageLabel.text, EqualWeightCopy.explainer)
+    }
+
+    func testSectionHeaderTitleWrapsInsteadOfTruncatingAtTheLargestTextSize() throws {
+        let header = AppSectionHeaderView()
+        header.translatesAutoresizingMaskIntoConstraints = false
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 800))
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.addSubview(header)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        header.widthAnchor.constraint(equalToConstant: 358).isActive = true
+        header.configure(title: EqualWeightCopy.title, info: .equalWeightComparison)
+        header.layoutIfNeeded()
+        let title = try XCTUnwrap(allLabels(in: header).first)
+        XCTAssertGreaterThan(title.bounds.height, title.font.lineHeight * 1.5, "The title wraps")
+        assertNothingTruncated(in: header, cell: header)
+        XCTAssertEqual(allButtons(in: header).first?.accessibilityIdentifier, "info_equal_weight_comparison")
+    }
+
     private func allButtons(in view: UIView) -> [AppInfoButton] {
         view.subviews.flatMap { sub -> [AppInfoButton] in
             (sub as? AppInfoButton).map { [$0] } ?? allButtons(in: sub)
@@ -217,5 +319,9 @@ private extension UIView {
     /// Hidden itself or inside a hidden stack row.
     var isHiddenInHierarchy: Bool {
         sequence(first: self, next: \.superview).contains { $0.isHidden }
+    }
+
+    func containsView<T: UIView>(ofType type: T.Type) -> Bool {
+        subviews.contains { $0 is T || $0.containsView(ofType: type) }
     }
 }

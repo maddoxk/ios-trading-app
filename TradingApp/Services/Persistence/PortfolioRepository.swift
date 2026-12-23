@@ -6,6 +6,10 @@ import RxSwift
 /// Core Data-backed implementation of `PortfolioRepositoryProtocol`.
 /// Reads on `viewContext` and executes writes atomically on one serial writer context.
 ///
+/// Creating or resetting the account records each ticker's start price (`startPriceProvider`)
+/// in the same save, so an account never exists without the prices it started with. Accounts
+/// from before the store had start prices keep none until their next reset.
+///
 /// Every write that touches the account (trades, limit orders, fills and resets) runs on one
 /// serial writer context. Its private queue runs `perform` blocks one at a time, in the order
 /// they were enqueued, so a limit order fill can never interleave with a reset: it either lands
@@ -14,12 +18,16 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
 
     /// Saves a context. Injectable only so tests can force a save failure; production uses `save()`.
     typealias SaveHandler = (NSManagedObjectContext) throws -> Void
+    /// Each ticker's current price, read when an account is created or reset. Called on the
+    /// writer's queue, so it must be safe to call off the main thread.
+    typealias StartPriceProvider = () -> [String: Decimal]
 
     private let persistence: PersistenceController
     private let startingCash: Decimal
     /// Serial context for all account-mutating writes (see the type comment).
     private let writer: NSManagedObjectContext
     private let saveWriter: SaveHandler
+    private let startPriceProvider: StartPriceProvider
 
     private let watchlistRelay = BehaviorRelay<[WatchlistEntry]>(value: [])
     /// The whole ledger, accepted once per reload (see `PortfolioLedgerState`).
@@ -37,6 +45,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
     init(
         persistenceController: PersistenceController,
         startingCash: Decimal = Decimal(10_000),
+        startPriceProvider: @escaping StartPriceProvider = { [:] },
         saveWriter: @escaping SaveHandler = { try $0.save() }
     ) {
         self.persistence = persistenceController
@@ -44,9 +53,10 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
         self.writer = persistenceController.newBackgroundContext()
         self.writer.name = "PortfolioRepository.writer"
         self.saveWriter = saveWriter
+        self.startPriceProvider = startPriceProvider
         self.ledgerRelay = BehaviorRelay(value: PortfolioLedgerState(
             account: AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date()),
-            positions: [], orders: [], limitOrders: [], priceAlerts: []
+            positions: [], orders: [], limitOrders: [], priceAlerts: [], startPrices: [:]
         ))
 
         seedAccountIfNeededSync()
@@ -332,11 +342,13 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                         try bg.fetch(fetch).forEach(bg.delete)
                     }
 
-                    let account = try self.fetchOrCreateAccount(in: bg)
+                    let account = try self.fetchAccount(in: bg) ?? self.insertAccount(in: bg)
                     let amount = NSDecimalNumber(decimal: startingCash.rounded(scale: 2))
                     account.cash = amount
                     account.startingCash = amount
                     account.createdAt = Date()
+                    // Today's prices replace the old ones in this same save.
+                    self.insertStartPrices(in: bg)
                     let summary = account.toRecord()
 
                     try self.saveWriter(bg)
@@ -353,7 +365,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
     }
 
     /// Entities a reset erases. `Account` is updated in place; watchlist and alerts are kept.
-    private static let accountScopedEntityNames = ["Order", "Position", "LimitOrder"]
+    private static let accountScopedEntityNames = ["Order", "Position", "LimitOrder", "StartPrice"]
 
     func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord> {
         Single.create { [weak self] single in
@@ -521,19 +533,35 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
         }
     }
 
+    /// The account, created with its start prices if there isn't one yet. Both are inserted
+    /// into `context`, so the caller's save writes them together.
     private func fetchOrCreateAccount(in context: NSManagedObjectContext) throws -> AccountEntity {
-        let fetch = NSFetchRequest<AccountEntity>(entityName: "Account")
-        if let existing = try context.fetch(fetch).first {
+        if let existing = try fetchAccount(in: context) {
             return existing
         }
-        let account = NSEntityDescription.insertNewObject(
-            forEntityName: "Account",
-            into: context
-        ) as! AccountEntity
+        let account = insertAccount(in: context)
         account.cash = NSDecimalNumber(decimal: startingCash)
         account.startingCash = NSDecimalNumber(decimal: startingCash)
         account.createdAt = Date()
+        insertStartPrices(in: context)
         return account
+    }
+
+    private func fetchAccount(in context: NSManagedObjectContext) throws -> AccountEntity? {
+        try context.fetch(NSFetchRequest<AccountEntity>(entityName: "Account")).first
+    }
+
+    private func insertAccount(in context: NSManagedObjectContext) -> AccountEntity {
+        NSEntityDescription.insertNewObject(forEntityName: "Account", into: context) as! AccountEntity
+    }
+
+    /// One row per ticker with a price above zero. Callers delete any old rows first.
+    private func insertStartPrices(in context: NSManagedObjectContext) {
+        for (symbol, price) in startPriceProvider() where price > .zero {
+            let entity = NSEntityDescription.insertNewObject(forEntityName: "StartPrice", into: context) as! StartPriceEntity
+            entity.symbol = symbol
+            entity.price = NSDecimalNumber(decimal: price)
+        }
     }
 
     private func fetchWatchlistCountSync() -> Int {
@@ -576,6 +604,12 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
             alertFetch.sortDescriptors = [NSSortDescriptor(key: "createdAt", ascending: false)]
             let alertItems = ((try? ctx.fetch(alertFetch)) ?? []).map { $0.toRecord() }
 
+            let startFetch = NSFetchRequest<StartPriceEntity>(entityName: "StartPrice")
+            var startPrices: [String: Decimal] = [:]
+            for entity in (try? ctx.fetch(startFetch)) ?? [] {
+                startPrices[entity.symbol] = entity.price.decimalValue
+            }
+
             let accFetch = NSFetchRequest<AccountEntity>(entityName: "Account")
             let accountRecord = (try? ctx.fetch(accFetch))?.first?.toRecord()
                 ?? AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date())
@@ -588,7 +622,8 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 positions: posItems,
                 orders: orderItems,
                 limitOrders: limitItems,
-                priceAlerts: alertItems
+                priceAlerts: alertItems,
+                startPrices: startPrices
             ))
         }
     }

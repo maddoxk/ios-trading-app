@@ -54,8 +54,9 @@ final class TradingAppUITests: XCTestCase {
         app.buttons["glossary_done_button"].tap()
         XCTAssertTrue(glossaryTitle.waitForNonExistence(timeout: 5))
 
-        // The diversification card sits above positions and shows the new Technology slice.
-        XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Technology"].waitForExistence(timeout: 5))
+        // The diversification card sits below the equal-weight card and above positions, and
+        // shows the new Technology slice.
+        XCTAssertTrue(scroll(to: app.descendants(matching: .any)["portfolio_allocation_row_Technology"], in: app))
         XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Cash"].exists)
 
         // Positions now start below the card, so scroll until the row is on screen.
@@ -69,6 +70,28 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(portfolioPosition.label.contains(". Since you bought, "), portfolioPosition.label)
     }
 
+    func testPortfolioShowsTheEqualWeightComparisonAndItsExplainer() {
+        let app = launchApp()
+        app.tabBars.buttons["Portfolio"].tap()
+
+        // A fresh practice account records start prices, so the card shows both values.
+        let card = app.descendants(matching: .any)["portfolio_equal_weight_card"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            card.label.hasPrefix("If you'd spread it evenly. Your portfolio, 10000 dollars. Spread across all 14 stocks, "),
+            card.label
+        )
+
+        let info = app.buttons["info_equal_weight_comparison"]
+        XCTAssertTrue(info.exists)
+        info.tap()
+        let glossaryTitle = app.staticTexts["glossary_title"]
+        XCTAssertTrue(glossaryTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(glossaryTitle.label, "Equal-weight comparison")
+        app.buttons["glossary_done_button"].tap()
+        XCTAssertTrue(glossaryTitle.waitForNonExistence(timeout: 5))
+    }
+
     func testEveryStoryboardScreenOpens() {
         let app = launchApp()
 
@@ -79,8 +102,9 @@ final class TradingAppUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Portfolio"].tap()
         let allocationBar = app.images["portfolio_allocation_bar"]
-        XCTAssertTrue(allocationBar.waitForExistence(timeout: 5))
+        XCTAssertTrue(scroll(to: allocationBar, in: app))
         XCTAssertEqual(allocationBar.value as? String, "Cash 100 percent")
+        XCTAssertTrue(scroll(to: app.staticTexts["portfolio_allocation_insight"], in: app))
         XCTAssertTrue(app.staticTexts["portfolio_allocation_insight"].label.hasPrefix("You're all in cash"))
         XCTAssertFalse(app.staticTexts["portfolio_today_change"].exists, "All cash: no Today line")
         XCTAssertTrue(scrollToEmptyPositions(in: app))
@@ -159,9 +183,11 @@ final class TradingAppUITests: XCTestCase {
 
         app.buttons["trade_cancel_button"].tap()
         app.tabBars.buttons["Portfolio"].tap()
-        for key in ["info_portfolio_value", "info_total_return", "info_cash_and_buying_power", "info_diversification", "info_position_gain_loss"] {
-            XCTAssertTrue(app.buttons[key].waitForExistence(timeout: 5), key)
+        for key in ["info_portfolio_value", "info_total_return", "info_cash_and_buying_power", "info_equal_weight_comparison", "info_diversification", "info_position_gain_loss"] {
+            XCTAssertTrue(scroll(to: app.buttons[key], in: app), key)
         }
+        // Checking the lower buttons scrolled the list down; go back up to the header.
+        XCTAssertTrue(scroll(to: app.buttons["info_cash_and_buying_power"], in: app, up: true))
         app.buttons["info_cash_and_buying_power"].tap()
         XCTAssertEqual(app.staticTexts["glossary_title"].label, "Cash and buying power")
         app.buttons["glossary_done_button"].tap()
@@ -214,8 +240,9 @@ final class TradingAppUITests: XCTestCase {
         startOver.press(forDuration: 1.0)
         XCTAssertTrue(app.staticTexts["practice_account_title"].waitForNonExistence(timeout: 5))
 
+        // The list was scrolled down to the position, so the total may be above the fold.
         let total = app.staticTexts["portfolio_total_value"]
-        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        XCTAssertTrue(scroll(to: total, in: app, up: true))
         // The total's VoiceOver label is the whole summary line: $1,000.00 total, 0.00% return.
         let freshSummary = "Portfolio total value $1,000.00, total return $0.00 (0.00%), cash $1,000.00"
         let showsNewBalance = NSPredicate(format: "label == %@", freshSummary)
@@ -443,6 +470,18 @@ final class TradingAppUITests: XCTestCase {
 
     /// The empty-positions callout sits below the summary and diversification cards, so on
     /// shorter screens it starts off screen. Scrolls until it's loaded (at most three swipes).
+    /// Swipes the Portfolio list (down the page by default) until `element` is on screen.
+    private func scroll(to element: XCUIElement, in app: XCUIApplication, up: Bool = false) -> Bool {
+        for _ in 0..<4 where !element.waitForExistence(timeout: 2) {
+            if up {
+                app.collectionViews.firstMatch.swipeDown()
+            } else {
+                app.collectionViews.firstMatch.swipeUp()
+            }
+        }
+        return element.waitForExistence(timeout: 5)
+    }
+
     private func scrollToEmptyPositions(in app: XCUIApplication) -> Bool {
         let callout = app.staticTexts["No open positions"]
         for _ in 0..<3 where !callout.waitForExistence(timeout: 2) {
