@@ -21,6 +21,9 @@ enum StoreRecoveryCopy {
     static let alertMessage = "You'll start with fresh practice money. Your old account file stays on this iPhone but won't be opened."
     static let alertConfirmTitle = "Start new"
     static let alertCancelTitle = "Cancel"
+    static let lockedOutBody = "Your saved practice account is still on this iPhone. Nothing has been deleted."
+    static let lockedOutTitle = "Your practice account files couldn't be put back as they were."
+    static let lockedOutMessage = "To protect them, the app won't open or change them."
 }
 
 final class StoreRecoveryPresenter: StoreRecoveryPresenterProtocol {
@@ -29,6 +32,8 @@ final class StoreRecoveryPresenter: StoreRecoveryPresenterProtocol {
         case idle
         case busy(StoreRecoveryAction)
         case failed(StoreRecoveryAction)
+        /// Files couldn't be put back safely. Final: no action is offered.
+        case lockedOut
     }
 
     weak var view: StoreRecoveryViewProtocol?
@@ -38,11 +43,12 @@ final class StoreRecoveryPresenter: StoreRecoveryPresenterProtocol {
 
     /// One relay, so each change draws exactly one state. Written only on main: from view
     /// callbacks and from Driver results.
-    private let phaseRelay = BehaviorRelay<Phase>(value: .idle)
+    private let phaseRelay: BehaviorRelay<Phase>
 
     init(interactor: StoreRecoveryInteractorProtocol, router: StoreRecoveryRouterProtocol) {
         self.interactor = interactor
         self.router = router
+        phaseRelay = BehaviorRelay(value: interactor.isLockedOut ? .lockedOut : .idle)
     }
 
     lazy var viewState: Driver<StoreRecoveryViewState> = {
@@ -52,25 +58,38 @@ final class StoreRecoveryPresenter: StoreRecoveryPresenterProtocol {
     }()
 
     private static func makeState(_ phase: Phase) -> StoreRecoveryViewState {
+        let body = StoreRecoveryCopy.body
         switch phase {
         case .idle:
-            return StoreRecoveryViewState(busyAction: nil, failureTitle: nil, failureMessage: nil)
+            return StoreRecoveryViewState(bodyText: body, showsActions: true, busyAction: nil, failureTitle: nil, failureMessage: nil)
         case .busy(let action):
-            return StoreRecoveryViewState(busyAction: action, failureTitle: nil, failureMessage: nil)
+            return StoreRecoveryViewState(bodyText: body, showsActions: true, busyAction: action, failureTitle: nil, failureMessage: nil)
         case .failed(.tryAgain):
-            return StoreRecoveryViewState(busyAction: nil, failureTitle: StoreRecoveryCopy.retryFailedTitle, failureMessage: nil)
+            return StoreRecoveryViewState(
+                bodyText: body, showsActions: true, busyAction: nil,
+                failureTitle: StoreRecoveryCopy.retryFailedTitle, failureMessage: nil
+            )
         case .failed(.startNew):
             return StoreRecoveryViewState(
-                busyAction: nil,
+                bodyText: body, showsActions: true, busyAction: nil,
                 failureTitle: StoreRecoveryCopy.startNewFailedTitle,
                 failureMessage: StoreRecoveryCopy.startNewFailedMessage
+            )
+        case .lockedOut:
+            return StoreRecoveryViewState(
+                bodyText: StoreRecoveryCopy.lockedOutBody, showsActions: false, busyAction: nil,
+                failureTitle: StoreRecoveryCopy.lockedOutTitle,
+                failureMessage: StoreRecoveryCopy.lockedOutMessage
             )
         }
     }
 
+    /// Busy or locked out: either way, no new action may start.
     private var isBusy: Bool {
-        if case .busy = phaseRelay.value { return true }
-        return false
+        switch phaseRelay.value {
+        case .busy, .lockedOut: return true
+        case .idle, .failed: return false
+        }
     }
 
     func didTapTryAgain() {
@@ -97,15 +116,17 @@ final class StoreRecoveryPresenter: StoreRecoveryPresenterProtocol {
 
         // The store opens off the main thread; the Driver brings the result back to main.
         work()
-            .map { Optional($0) }
-            .asDriver(onErrorJustReturn: nil)
-            .drive(onNext: { [weak self] persistence in
+            .map { Result<PersistenceController, Error>.success($0) }
+            .asDriver { .just(.failure($0)) }
+            .drive(onNext: { [weak self] result in
                 guard let self else { return }
-                if let persistence {
+                switch result {
+                case .success(let persistence):
                     // Stay busy: this screen is replaced, and nothing may be pressed meanwhile.
                     self.router.showMainApp(persistence: persistence)
-                } else {
-                    self.phaseRelay.accept(.failed(action))
+                case .failure(let error):
+                    let lockedOut = (error as? StoreLoadError)?.isLockedOut == true
+                    self.phaseRelay.accept(lockedOut ? .lockedOut : .failed(action))
                 }
             })
             .disposed(by: disposeBag)

@@ -70,7 +70,6 @@ final class StoreRecoveryViewController: UIViewController, StoreRecoveryViewProt
         bodyLabel.textColor = Theme.Color.textPrimary
         bodyLabel.adjustsFontForContentSizeCategory = true
         bodyLabel.numberOfLines = 0
-        bodyLabel.text = StoreRecoveryCopy.body
         bodyLabel.accessibilityIdentifier = "store_recovery_body"
 
         failureCallout.isHidden = true
@@ -100,6 +99,7 @@ final class StoreRecoveryViewController: UIViewController, StoreRecoveryViewProt
             self?.presenter.didRequestStartNew()
         }
 
+        contentStack.accessibilityIdentifier = "store_recovery_content"
         contentStack.axis = .vertical
         contentStack.alignment = .fill
         contentStack.spacing = Theme.Space.s4
@@ -111,6 +111,9 @@ final class StoreRecoveryViewController: UIViewController, StoreRecoveryViewProt
         contentStack.setCustomSpacing(Theme.Space.s3, after: tryAgainButton)
         iconView.setContentHuggingPriority(.required, for: .vertical)
 
+        // Always inset by the safe area, so the icon clears the status bar and Dynamic Island even
+        // when the content fits and doesn't scroll.
+        scrollView.contentInsetAdjustmentBehavior = .always
         scrollView.alwaysBounceVertical = false
         scrollView.showsHorizontalScrollIndicator = false
         view.addSubview(scrollView)
@@ -140,6 +143,10 @@ final class StoreRecoveryViewController: UIViewController, StoreRecoveryViewProt
     private func render(_ state: StoreRecoveryViewState) {
         let previous = lastState
         lastState = state
+
+        bodyLabel.text = state.bodyText
+        tryAgainButton.isHidden = !state.showsActions
+        startNewButton.isHidden = !state.showsActions
 
         let isTrying = state.busyAction == .tryAgain
         tryAgainButton.displayState = isTrying ? .loading : .normal

@@ -15,6 +15,10 @@ final class StoreRecoveryInteractor: StoreRecoveryInteractorProtocol {
         self.workScheduler = workScheduler
     }
 
+    var isLockedOut: Bool {
+        recovery.isLockedOut
+    }
+
     func retry() -> Single<PersistenceController> {
         run { $0.retry() }
     }

@@ -587,6 +587,15 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Try again"].isHittable)
         XCTAssertTrue(app.buttons["Start a new practice account"].isHittable)
 
+        // At the default text size the content fits without scrolling, and still starts below
+        // the status bar and Dynamic Island (the icon is its first row).
+        let content = app.otherElements["store_recovery_content"]
+        XCTAssertTrue(content.exists)
+        let statusBar = XCUIApplication(bundleIdentifier: "com.apple.springboard").statusBars.firstMatch
+        XCTAssertTrue(statusBar.exists)
+        XCTAssertGreaterThan(statusBar.frame.maxY, 0)
+        XCTAssertGreaterThanOrEqual(content.frame.minY, statusBar.frame.maxY, "content \(content.frame) status bar \(statusBar.frame)")
+
         app.buttons["Try again"].tap()
         XCTAssertTrue(app.tabBars.buttons["Portfolio"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))

@@ -34,8 +34,13 @@ struct AppDependencies {
     static func storeRecovery(arguments: [String] = ProcessInfo.processInfo.arguments) -> StoreRecovery {
         #if DEBUG
         if arguments.contains("-simulateStoreLoadFailure") {
-            let directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("SimulatedStoreLoadFailure-\(UUID().uuidString)")
+            let temporary = FileManager.default.temporaryDirectory
+            // Clear the throwaway stores of earlier launches. Only these folders, nothing else.
+            let earlier = (try? FileManager.default.contentsOfDirectory(at: temporary, includingPropertiesForKeys: nil)) ?? []
+            for folder in earlier where folder.lastPathComponent.hasPrefix(simulatedFailureFolderPrefix) {
+                try? FileManager.default.removeItem(at: folder)
+            }
+            let directory = temporary.appendingPathComponent(simulatedFailureFolderPrefix + UUID().uuidString)
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             var shouldFail = true
             return StoreRecovery(storeURL: directory.appendingPathComponent("Model.sqlite")) { container in
@@ -48,6 +53,10 @@ struct AppDependencies {
         let inMemory = arguments.contains("-inMemoryPersistence")
         return StoreRecovery(storeURL: inMemory ? URL(fileURLWithPath: "/dev/null") : PersistenceController.defaultStoreURL)
     }
+
+    #if DEBUG
+    static let simulatedFailureFolderPrefix = "SimulatedStoreLoadFailure-"
+    #endif
 
     /// The full app on top of a store that opened.
     static func live(persistence: PersistenceController) -> AppDependencies {

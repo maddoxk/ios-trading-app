@@ -154,10 +154,17 @@ final class HoldConfirmButton: UIView {
         ringProgressLayer.path = path.cgPath
     }
 
-    /// 1 by default. 0 lets a long title wrap at large text sizes instead of truncating.
+    /// 1 by default. 0 makes a long title wrap at large text sizes instead of truncating: the
+    /// label then gives way sideways to the 750 inset constraints (rather than tying with them)
+    /// and never squashes vertically, so the button grows to fit.
     var titleLineLimit: Int {
         get { titleLabel.numberOfLines }
-        set { titleLabel.numberOfLines = newValue }
+        set {
+            titleLabel.numberOfLines = newValue
+            let wraps = newValue != 1
+            titleLabel.setContentCompressionResistancePriority(wraps ? .defaultLow : .defaultHigh, for: .horizontal)
+            titleLabel.setContentCompressionResistancePriority(wraps ? .required : .defaultHigh, for: .vertical)
+        }
     }
 
     func setTitle(_ title: String) {

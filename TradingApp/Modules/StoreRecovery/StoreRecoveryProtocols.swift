@@ -3,6 +3,9 @@ import RxCocoa
 import RxSwift
 
 struct StoreRecoveryViewState: Equatable {
+    let bodyText: String
+    /// False once the files couldn't be put back safely: nothing may touch them then.
+    let showsActions: Bool
     /// Which action is running, so only its button shows progress. Both are disabled meanwhile.
     let busyAction: StoreRecoveryAction?
     /// The line shown after an attempt failed, or nil.
@@ -20,6 +23,8 @@ enum StoreRecoveryAction: Equatable {
 protocol StoreRecoveryViewProtocol: AnyObject {}
 
 protocol StoreRecoveryInteractorProtocol: AnyObject {
+    /// True once files couldn't be put back safely (this launch or an earlier one).
+    var isLockedOut: Bool { get }
     /// Opens the saved practice account again. Emits on any thread.
     func retry() -> Single<PersistenceController>
     /// Moves the old files aside and opens a new, empty store. Emits on any thread.

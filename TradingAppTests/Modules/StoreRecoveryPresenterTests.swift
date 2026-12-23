@@ -5,6 +5,7 @@ import RxTest
 @testable import TradingApp
 
 private final class FakeStoreRecoveryInteractor: StoreRecoveryInteractorProtocol {
+    var isLockedOut = false
     private(set) var retryCount = 0
     private(set) var startNewCount = 0
     /// Completed by the test, so the in-between busy state can be observed.
@@ -32,8 +33,8 @@ private final class FakeStoreRecoveryInteractor: StoreRecoveryInteractorProtocol
         pendingObserver?(.success(persistence))
     }
 
-    func fail() {
-        pendingObserver?(.failure(StoreLoadError(step: .retry, underlying: NSError(domain: "test", code: 1))))
+    func fail(step: StoreLoadError.Step = .retry) {
+        pendingObserver?(.failure(StoreLoadError(step: step, underlying: NSError(domain: "test", code: 1))))
     }
 }
 
@@ -85,7 +86,26 @@ final class StoreRecoveryPresenterTests: XCTestCase {
         return states
     }
 
-    private let idle = StoreRecoveryViewState(busyAction: nil, failureTitle: nil, failureMessage: nil)
+    /// A state with the normal body and both actions.
+    private func state(busyAction: StoreRecoveryAction?, failureTitle: String?, failureMessage: String?) -> StoreRecoveryViewState {
+        StoreRecoveryViewState(
+            bodyText: StoreRecoveryCopy.body,
+            showsActions: true,
+            busyAction: busyAction,
+            failureTitle: failureTitle,
+            failureMessage: failureMessage
+        )
+    }
+
+    private var idle: StoreRecoveryViewState { state(busyAction: nil, failureTitle: nil, failureMessage: nil) }
+
+    private let lockedOut = StoreRecoveryViewState(
+        bodyText: "Your saved practice account is still on this iPhone. Nothing has been deleted.",
+        showsActions: false,
+        busyAction: nil,
+        failureTitle: "Your practice account files couldn't be put back as they were.",
+        failureMessage: "To protect them, the app won't open or change them."
+    )
 
     func testStartsIdleAndCopyIsPinned() {
         XCTAssertEqual(run { _ in }, [idle])
@@ -112,6 +132,9 @@ final class StoreRecoveryPresenterTests: XCTestCase {
         )
         XCTAssertEqual(StoreRecoveryCopy.alertConfirmTitle, "Start new")
         XCTAssertEqual(StoreRecoveryCopy.alertCancelTitle, "Cancel")
+        XCTAssertEqual(StoreRecoveryCopy.lockedOutBody, "Your saved practice account is still on this iPhone. Nothing has been deleted.")
+        XCTAssertEqual(StoreRecoveryCopy.lockedOutTitle, "Your practice account files couldn't be put back as they were.")
+        XCTAssertEqual(StoreRecoveryCopy.lockedOutMessage, "To protect them, the app won't open or change them.")
     }
 
     func testCopyIsCalmAndMakesNoClaims() {
@@ -121,7 +144,8 @@ final class StoreRecoveryPresenterTests: XCTestCase {
             StoreRecoveryCopy.startNewHoldTitle, StoreRecoveryCopy.startNewLabel, StoreRecoveryCopy.startNewHint,
             StoreRecoveryCopy.startingNewTitle, StoreRecoveryCopy.startNewFailedTitle, StoreRecoveryCopy.startNewFailedMessage,
             StoreRecoveryCopy.alertTitle, StoreRecoveryCopy.alertMessage, StoreRecoveryCopy.alertConfirmTitle,
-            StoreRecoveryCopy.alertCancelTitle
+            StoreRecoveryCopy.alertCancelTitle, StoreRecoveryCopy.lockedOutBody, StoreRecoveryCopy.lockedOutTitle,
+            StoreRecoveryCopy.lockedOutMessage
         ].joined(separator: " ")
         // No technical words or blame on screen, and nothing that sounds like the data is gone.
         XCTAssertEqual(
@@ -145,7 +169,7 @@ final class StoreRecoveryPresenterTests: XCTestCase {
             scheduler.scheduleAt(20) { self.interactor.succeed() }
         }
 
-        XCTAssertEqual(states, [idle, StoreRecoveryViewState(busyAction: .tryAgain, failureTitle: nil, failureMessage: nil)])
+        XCTAssertEqual(states, [idle, state(busyAction: .tryAgain, failureTitle: nil, failureMessage: nil)])
         XCTAssertEqual(interactor.retryCount, 1)
         XCTAssertTrue(router.confirmations.isEmpty)
         XCTAssertEqual(router.shown.count, 1)
@@ -161,8 +185,8 @@ final class StoreRecoveryPresenterTests: XCTestCase {
             scheduler.scheduleAt(40) { self.interactor.fail() }
         }
 
-        let failed = StoreRecoveryViewState(busyAction: nil, failureTitle: "Still couldn't open it.", failureMessage: nil)
-        let busy = StoreRecoveryViewState(busyAction: .tryAgain, failureTitle: nil, failureMessage: nil)
+        let failed = state(busyAction: nil, failureTitle: "Still couldn't open it.", failureMessage: nil)
+        let busy = state(busyAction: .tryAgain, failureTitle: nil, failureMessage: nil)
         // The line clears while retrying, so a repeat failure shows (and is announced) again.
         XCTAssertEqual(states, [idle, busy, failed, busy, failed])
         XCTAssertEqual(interactor.retryCount, 2)
@@ -202,7 +226,7 @@ final class StoreRecoveryPresenterTests: XCTestCase {
         XCTAssertEqual(countBeforeConfirm, 0, "The hold alone starts nothing")
         XCTAssertEqual(interactor.startNewCount, 1)
         XCTAssertEqual(interactor.retryCount, 0)
-        XCTAssertEqual(states, [idle, StoreRecoveryViewState(busyAction: .startNew, failureTitle: nil, failureMessage: nil)])
+        XCTAssertEqual(states, [idle, state(busyAction: .startNew, failureTitle: nil, failureMessage: nil)])
         XCTAssertEqual(router.shown.count, 1)
     }
 
@@ -213,12 +237,51 @@ final class StoreRecoveryPresenterTests: XCTestCase {
             scheduler.scheduleAt(30) { self.interactor.fail() }
         }
 
-        XCTAssertEqual(states.last, StoreRecoveryViewState(
+        XCTAssertEqual(states.last, state(
             busyAction: nil,
             failureTitle: "Couldn't start a new practice account.",
             failureMessage: "Nothing has been deleted. You can try again."
         ))
         XCTAssertTrue(router.shown.isEmpty)
+    }
+
+    func testAFailedRestoreLocksOutWithNoActionsAndIgnoresEveryLaterRequest() {
+        let states = run { presenter in
+            scheduler.scheduleAt(10) { presenter.didRequestStartNew() }
+            scheduler.scheduleAt(20) { self.router.confirmations.first?.onConfirm() }
+            scheduler.scheduleAt(30) { self.interactor.fail(step: .restore) }
+            scheduler.scheduleAt(40) {
+                presenter.didTapTryAgain()
+                presenter.didRequestStartNew()
+            }
+        }
+
+        XCTAssertEqual(states.last, lockedOut)
+        XCTAssertEqual(interactor.retryCount, 0)
+        XCTAssertEqual(interactor.startNewCount, 1)
+        XCTAssertEqual(router.confirmations.count, 1, "No second alert once locked out")
+        XCTAssertTrue(router.shown.isEmpty)
+    }
+
+    func testARefusalFromAnEarlierLockoutAlsoLocksOut() {
+        let states = run { presenter in
+            scheduler.scheduleAt(10) { presenter.didTapTryAgain() }
+            scheduler.scheduleAt(20) { self.interactor.fail(step: .lockedOut) }
+        }
+        XCTAssertEqual(states.last, lockedOut)
+    }
+
+    func testStartsLockedOutWhenAnEarlierLaunchCouldntPutFilesBack() {
+        interactor.isLockedOut = true
+        let states = run { presenter in
+            scheduler.scheduleAt(10) {
+                presenter.didTapTryAgain()
+                presenter.didRequestStartNew()
+            }
+        }
+        XCTAssertEqual(states, [lockedOut])
+        XCTAssertEqual(interactor.retryCount, 0)
+        XCTAssertTrue(router.confirmations.isEmpty)
     }
 }
 
@@ -234,6 +297,7 @@ final class StoreRecoveryInteractorTests: XCTestCase {
         _ = recovery.open()
         let scheduler = TestScheduler(initialClock: 0)
         let interactor = StoreRecoveryInteractor(recovery: recovery, workScheduler: scheduler)
+        XCTAssertFalse(interactor.isLockedOut)
 
         var retryEvents: [SingleEvent<PersistenceController>] = []
         var startNewEvents: [SingleEvent<PersistenceController>] = []
