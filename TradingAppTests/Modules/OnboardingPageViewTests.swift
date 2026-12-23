@@ -11,6 +11,7 @@ final class OnboardingPageViewTests: XCTestCase {
         window.traitOverrides.layoutDirection = direction
         window.addSubview(pageView)
         window.isHidden = false
+        addTeardownBlock { window.isHidden = true }
         pageView.configure(with: OnboardingPresenter.makePages(startingCash: Decimal(10_000))[0])
         pageView.setNeedsLayout()
         pageView.layoutIfNeeded()

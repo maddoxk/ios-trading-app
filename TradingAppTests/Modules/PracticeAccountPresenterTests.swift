@@ -230,10 +230,11 @@ final class PracticeAccountPresenterTests: XCTestCase {
             scheduler.start()
         }
 
+        // Each Driver hop delivers on the test scheduler one virtual tick after the action that caused it.
         let finishTime = try XCTUnwrap(finishedAt)
-        XCTAssertLessThan(finishTime, 40, "Finishes as soon as the reset succeeds")
+        XCTAssertEqual(finishTime, 31, "finishReset runs on the Driver tick right after the success at 30")
         let startedResetting = try XCTUnwrap(observer.events.first { $0.value.element?.isResetting == true }?.time)
-        XCTAssertLessThanOrEqual(startedResetting, finishTime)
+        XCTAssertEqual(startedResetting, 21, "Resetting is drawn on the tick after the hold at 20")
         // Nothing drawn from the hold onwards may show "Hold to Start Over" or an enabled button again.
         let afterHold = observer.events.filter { $0.time >= startedResetting }.compactMap { $0.value.element }
         XCTAssertFalse(afterHold.isEmpty)
