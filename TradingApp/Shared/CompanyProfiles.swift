@@ -9,7 +9,7 @@ enum CompanyProfiles {
 
     static let descriptions: [String: String] = [
         "AAPL": "Apple designs and sells iPhones, Mac computers, iPads and other devices, plus software and services like the App Store and iCloud.",
-        "MSFT": "Microsoft makes software such as Windows and Office, runs the Azure cloud computing service, and makes Xbox game consoles.",
+        "MSFT": "Microsoft makes software such as Windows and the Word and Excel apps, runs the Azure cloud computing service, and makes Xbox game consoles.",
         "NVDA": "NVIDIA designs graphics chips (GPUs) that power gaming PCs, data centers and AI computing.",
         "AMZN": "Amazon runs an online store that sells and delivers a wide range of goods, and rents out computing power to other businesses through Amazon Web Services (AWS).",
         "GOOGL": "Alphabet is the parent company of Google. It runs Google Search, YouTube, Android and Google Cloud, and makes most of its money from online ads.",
@@ -19,7 +19,7 @@ enum CompanyProfiles {
         "AMD": "Advanced Micro Devices (AMD) designs computer chips, including processors (CPUs) and graphics chips (GPUs) for PCs, game consoles and data centers.",
         "JPM": "JPMorgan Chase is a bank. It offers checking and savings accounts, credit cards and loans, and helps companies raise money and invest.",
         "COST": "Costco runs membership warehouse stores that sell groceries, household goods and more, often in bulk sizes.",
-        "V": "Visa runs a payments network that lets shoppers pay by card and moves the money between banks and stores.",
+        "V": "Visa runs a payments network that lets shoppers pay by card and moves the money between the shopper's bank and the store's bank.",
         "DIS": "The Walt Disney Company makes movies and TV shows, runs theme parks and resorts, and offers the Disney+ streaming service.",
         "UBER": "Uber runs an app that connects riders with drivers for trips, and delivers food and groceries through Uber Eats."
     ]

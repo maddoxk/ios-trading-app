@@ -254,7 +254,7 @@ final class StockDetailPresenterTests: XCTestCase {
         let visa = MarketUniverse.allTickers.first { $0.symbol == "V" }!
         XCTAssertEqual(StockDetailPresenter.makeAboutViewModel(for: visa), StockAboutViewModel(
             title: "About Visa Inc.",
-            description: "Visa runs a payments network that lets shoppers pay by card and moves the money between banks and stores.",
+            description: "Visa runs a payments network that lets shoppers pay by card and moves the money between the shopper's bank and the store's bank.",
             bandTitle: "Calmer",
             bandLevel: 1,
             explainer: "In this practice market, this price moves less day to day than most.",

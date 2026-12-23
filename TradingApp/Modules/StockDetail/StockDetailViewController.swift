@@ -149,7 +149,10 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
     /// Appended in code after the position and alerts cards, so the price, chart and trade
     /// buttons stay where they are. Hidden until the presenter sends a profile.
     private func installAboutCard() {
-        guard let contentStack = alertsPanel.superview as? UIStackView else { return }
+        guard let contentStack = alertsPanel.superview as? UIStackView else {
+            assertionFailure("The alerts panel must sit in Stock Detail's content stack to anchor the About card")
+            return
+        }
         aboutCard.isHidden = true
         contentStack.addArrangedSubview(aboutCard)
         aboutCard.infoButton.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)

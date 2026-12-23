@@ -32,7 +32,7 @@ final class CompanyProfilesTests: XCTestCase {
     func testDescriptionsArePinned() {
         XCTAssertEqual(
             CompanyProfiles.description(for: "V"),
-            "Visa runs a payments network that lets shoppers pay by card and moves the money between banks and stores."
+            "Visa runs a payments network that lets shoppers pay by card and moves the money between the shopper's bank and the store's bank."
         )
         XCTAssertEqual(
             CompanyProfiles.description(for: "AAPL"),
@@ -117,39 +117,58 @@ final class CompanyProfilesTests: XCTestCase {
 
     // MARK: - Copy stays descriptive
 
-    /// Advice, promises and performance claims. Matched as whole words so "best" doesn't trip on
-    /// a word that merely contains it.
-    static let bannedPhrases = [
-        "you should", "recommend", "guarantee", "safe", "safer", "safest", "risk-free", "best",
-        "will rise", "will fall", "profit", "profits", "returns", "outperform", "beat the market",
-        "can't lose", "sure thing", "largest", "biggest", "leading", "recently", "this year"
-    ]
-
-    static func bannedPhrases(in text: String) -> [String] {
-        let lowered = text.lowercased()
-        return bannedPhrases.filter { phrase in
-            let pattern = "\\b" + NSRegularExpression.escapedPattern(for: phrase) + "\\b"
-            return lowered.range(of: pattern, options: .regularExpression) != nil
+    func testCopyGuardNormalizesAndCatchesEveryFormOfAClaim() {
+        let mustCatch: [(String, [String])] = [
+            ("A safe bet that will rise.", ["safe(ly|r|st)?", "will rise"]),
+            ("Risk-free RETURNS.", ["risk free", "returns"]),
+            ("Gains are guaranteed.", ["guarantee\\w*"]),
+            ("Guarantees", ["guarantee\\w*"]),
+            ("We recommended it.", ["recommend\\w*"]),
+            ("A profitable pick.", ["profit\\w*"]),
+            ("It outperforms peers.", ["outperform\\w*"]),
+            ("Invest safely.", ["safe(ly|r|st)?"]),
+            ("The safest pick.", ["safe(ly|r|st)?"]),
+            ("A risk free bet.", ["risk free"]),
+            ("A risk\u{2011}free bet.", ["risk free"]),
+            ("You can\u{2019}t lose.", ["can't lose"]),
+            ("You  should buy.", ["you should"]),
+            ("You\nshould buy.", ["you should"]),
+            ("It beats the market.", ["beat\\w* the market"]),
+            ("The best time to buy.", ["best"])
+        ]
+        for (text, expected) in mustCatch {
+            XCTAssertEqual(CopyGuard.violations(in: text), expected, text)
         }
+        XCTAssertEqual(CopyGuard.violations(in: "Bestow a safety net."), [])
+        XCTAssertEqual(CopyGuard.violations(in: "Prices can rise or fall."), [])
+        XCTAssertEqual(CopyGuard.normalize(" You\u{2019}re  RISK\u{2014}free\n"), "you're risk free")
     }
 
-    func testBannedPhraseMatcherCatchesWholeWordsOnly() {
-        XCTAssertEqual(Self.bannedPhrases(in: "A safe bet that will rise."), ["safe", "will rise"])
-        XCTAssertEqual(Self.bannedPhrases(in: "Risk-free RETURNS."), ["risk-free", "returns"])
-        XCTAssertEqual(Self.bannedPhrases(in: "Bestow a safety net."), [])
-    }
-
-    func testNoDescriptionBandOrGlossaryCopyGivesAdviceOrClaimsPerformance() {
-        var texts: [(String, String)] = CompanyProfiles.descriptions.map { ($0.key, $0.value) }
+    /// Everything the About card shows or speaks, for every ticker, plus the band copy and every
+    /// glossary entry.
+    func testNoAboutCardBandOrGlossaryCopyGivesAdviceOrClaimsPerformance() {
+        var texts: [(String, String)] = [("caption", PriceSwingBand.caption)]
+        for ticker in MarketUniverse.allTickers {
+            guard let about = StockDetailPresenter.makeAboutViewModel(for: ticker) else {
+                XCTFail("\(ticker.symbol) has no About card")
+                continue
+            }
+            texts += [
+                ("\(ticker.symbol) title", about.title),
+                ("\(ticker.symbol) description", about.description),
+                ("\(ticker.symbol) band", about.bandTitle),
+                ("\(ticker.symbol) explainer", about.explainer),
+                ("\(ticker.symbol) spoken", about.accessibilityLabel)
+            ]
+        }
         for band in PriceSwingBand.allCases {
-            texts.append(("\(band) title", band.title))
-            texts.append(("\(band) explainer", band.explainer))
+            texts += [("\(band) title", band.title), ("\(band) explainer", band.explainer), ("\(band) spoken", band.accessibilityLabel)]
         }
         for term in Glossary.allTerms {
-            texts.append(("glossary \(term.key)", [term.title, term.definition, term.fallbackExample].joined(separator: " ")))
+            texts.append(("glossary \(term.key)", [term.title, term.spokenName, term.definition, term.fallbackExample].joined(separator: " ")))
         }
         for (name, text) in texts {
-            XCTAssertEqual(Self.bannedPhrases(in: text), [], "\(name): \(text)")
+            XCTAssertEqual(CopyGuard.violations(in: text), [], "\(name): \(text)")
         }
     }
 
