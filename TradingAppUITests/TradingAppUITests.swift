@@ -457,6 +457,66 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(window.contains(frame), "\(state): \(frame) is outside the window \(window)")
     }
 
+    func testStockDetailShowsAboutCardAndPriceSwings() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+        XCTAssertTrue(app.otherElements["stock_detail_candlestick_chart"].waitForExistence(timeout: 5))
+
+        let card = app.descendants(matching: .any)["stock_about_card"]
+        let swings = app.descendants(matching: .any)["price_swings_label"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !swings.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(swings.isHittable)
+        XCTAssertEqual(swings.label, "Price swings: Calmer")
+        let description = app.staticTexts["stock_about_description"]
+        XCTAssertTrue(description.exists)
+        XCTAssertTrue(description.label.hasPrefix("Apple designs and sells iPhones"))
+        XCTAssertTrue(app.staticTexts["About Apple Inc."].exists)
+
+        let info = app.buttons["info_volatility"]
+        XCTAssertEqual(info.label, "What is volatility?")
+        info.tap()
+        let title = app.staticTexts["glossary_title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "Volatility (price swings)")
+        app.buttons["glossary_done_button"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+
+        // The trade buttons stay pinned below the scrolling content.
+        XCTAssertTrue(app.buttons["stock_detail_buy_button"].isHittable)
+    }
+
+    /// At the largest text size the About card scrolls into view under the chart and position
+    /// cards, and Buy still opens the order form.
+    func testAboutCardScrollsIntoViewAtTheLargestTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-inMemoryPersistence", "-skipOnboarding",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+        let apple = app.cells["watchlist_cell_AAPL"]
+        XCTAssertTrue(apple.waitForExistence(timeout: 5))
+        apple.tap()
+
+        let scroll = app.scrollViews.firstMatch
+        let swings = app.descendants(matching: .any)["price_swings_label"]
+        XCTAssertTrue(swings.waitForExistence(timeout: 5))
+        for _ in 0..<10 where !(swings.isHittable && scroll.frame.contains(swings.frame)) {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(swings.isHittable)
+        XCTAssertTrue(scroll.frame.contains(swings.frame), "meter \(swings.frame) outside \(scroll.frame)")
+        XCTAssertEqual(swings.label, "Price swings: Calmer")
+
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buyButton.isHittable)
+        buyButton.tap()
+        XCTAssertTrue(app.scrollViews["trade_form_scroll"].waitForExistence(timeout: 5))
+    }
+
     /// Clears the saved "seen" flag so the welcome shows whatever state the simulator is in.
     private func launchWelcome() -> XCUIApplication {
         let app = XCUIApplication()

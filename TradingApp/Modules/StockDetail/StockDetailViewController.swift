@@ -38,6 +38,7 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
 
     private let candlestickInfoButton = AppInfoButton(key: .candlestick)
     private let averageCostInfoButton = AppInfoButton(key: .averageCost)
+    private let aboutCard = StockAboutCardView()
 
     init?(coder: NSCoder, symbol: String, presenter: StockDetailPresenterProtocol) {
         self.symbol = symbol
@@ -104,6 +105,7 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
 
         alertsHeader.configure(title: "Active Price Alerts")
         installInfoButtons()
+        installAboutCard()
 
         buyButton.variant = .primary
         buyButton.setTitle("Buy \(symbol)", for: .normal)
@@ -142,6 +144,15 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         for button in [candlestickInfoButton, averageCostInfoButton] {
             button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
         }
+    }
+
+    /// Appended in code after the position and alerts cards, so the price, chart and trade
+    /// buttons stay where they are. Hidden until the presenter sends a profile.
+    private func installAboutCard() {
+        guard let contentStack = alertsPanel.superview as? UIStackView else { return }
+        aboutCard.isHidden = true
+        contentStack.addArrangedSubview(aboutCard)
+        aboutCard.infoButton.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
     }
 
     @objc private func didTapInfo(_ sender: AppInfoButton) {
@@ -239,6 +250,14 @@ final class StockDetailViewController: UIViewController, StockDetailViewProtocol
         presenter.activeAlertsDriver
             .drive(onNext: { [weak self] alerts in
                 self?.renderAlerts(alerts)
+            })
+            .disposed(by: disposeBag)
+
+        presenter.aboutDriver
+            .drive(onNext: { [weak self] about in
+                guard let self else { return }
+                if let about { self.aboutCard.configure(with: about) }
+                self.aboutCard.isHidden = (about == nil)
             })
             .disposed(by: disposeBag)
 

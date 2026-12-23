@@ -211,4 +211,82 @@ final class StockDetailPresenterTests: XCTestCase {
             XCTAssertEqual(context.lastPrice, Decimal(string: "180.00"))
         }
     }
+
+    // MARK: - About this stock (#40)
+
+    func testAboutViewModelForAKnownTickerAndInfoTapRoutesVolatility() {
+        let scheduler = TestScheduler(initialClock: 0)
+        let disposeBag = DisposeBag()
+        let tesla = MarketUniverse.allTickers.first { $0.symbol == "TSLA" }!
+        let interactor = FakeStockDetailInteractor(ticker: tesla)
+        let router = SpyStockDetailRouter()
+
+        SharingScheduler.mock(scheduler: scheduler) {
+            let presenter = StockDetailPresenter(
+                symbol: "TSLA",
+                interactor: interactor,
+                router: router,
+                throttleScheduler: scheduler
+            )
+            let aboutObserver = scheduler.createObserver(StockAboutViewModel?.self)
+            presenter.aboutDriver.drive(aboutObserver).disposed(by: disposeBag)
+            scheduler.scheduleAt(10) { presenter.didTapInfo(.volatility) }
+            scheduler.start()
+
+            XCTAssertEqual(aboutObserver.events.count, 2, "One value, then completion")
+            XCTAssertEqual(aboutObserver.events.first?.time, 1, "Delivered on the (mocked) main scheduler")
+            XCTAssertEqual(aboutObserver.events.first?.value.element ?? nil, StockAboutViewModel(
+                title: "About Tesla Inc.",
+                description: "Tesla makes electric cars, along with batteries that store energy for homes and businesses, and solar panels.",
+                bandTitle: "Bumpier",
+                bandLevel: 3,
+                explainer: "In this practice market, this price moves more day to day than most.",
+                accessibilityLabel: "Price swings: Bumpier"
+            ))
+        }
+
+        XCTAssertEqual(router.glossaryRequests.map(\.0), [.volatility])
+        XCTAssertEqual(router.glossaryRequests.first?.1.symbol, "TSLA")
+        XCTAssertTrue(router.presentedTrades.isEmpty)
+    }
+
+    func testAboutViewModelPinsCalmerAndModerateBands() {
+        let visa = MarketUniverse.allTickers.first { $0.symbol == "V" }!
+        XCTAssertEqual(StockDetailPresenter.makeAboutViewModel(for: visa), StockAboutViewModel(
+            title: "About Visa Inc.",
+            description: "Visa runs a payments network that lets shoppers pay by card and moves the money between banks and stores.",
+            bandTitle: "Calmer",
+            bandLevel: 1,
+            explainer: "In this practice market, this price moves less day to day than most.",
+            accessibilityLabel: "Price swings: Calmer"
+        ))
+        let alphabet = MarketUniverse.allTickers.first { $0.symbol == "GOOGL" }!
+        let about = StockDetailPresenter.makeAboutViewModel(for: alphabet)
+        XCTAssertEqual(about?.title, "About Alphabet Inc.")
+        XCTAssertEqual(about?.bandTitle, "Moderate")
+        XCTAssertEqual(about?.bandLevel, 2)
+        XCTAssertEqual(about?.explainer, "In this practice market, this price moves a medium amount day to day.")
+        XCTAssertEqual(about?.accessibilityLabel, "Price swings: Moderate")
+    }
+
+    func testAboutCardIsHiddenForAStockWithoutAProfile() {
+        let scheduler = TestScheduler(initialClock: 0)
+        let disposeBag = DisposeBag()
+        let unknown = Ticker(symbol: "ZZZZ", name: "Unlisted Co.", sector: "Other", initialPrice: 10, annualDrift: 0.1, annualVolatility: 0.3)
+        let presenter = StockDetailPresenter(
+            symbol: "ZZZZ",
+            interactor: FakeStockDetailInteractor(ticker: unknown),
+            router: SpyStockDetailRouter(),
+            throttleScheduler: scheduler
+        )
+        SharingScheduler.mock(scheduler: scheduler) {
+            let aboutObserver = scheduler.createObserver(StockAboutViewModel?.self)
+            presenter.aboutDriver.drive(aboutObserver).disposed(by: disposeBag)
+            scheduler.start()
+            XCTAssertEqual(aboutObserver.events.count, 2)
+            let first = aboutObserver.events.first?.value.element
+            XCTAssertNotNil(first, "Emits an explicit nil, not nothing")
+            XCTAssertNil(first ?? nil)
+        }
+    }
 }

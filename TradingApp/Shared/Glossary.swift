@@ -16,6 +16,7 @@ enum GlossaryKey: String, CaseIterable {
     case startingBalance = "starting_balance"
     case realizedVsUnrealized = "realized_vs_unrealized"
     case fractionalShares = "fractional_shares"
+    case volatility
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -226,6 +227,15 @@ enum Glossary {
                 definition: "You don't have to buy a whole share. You can own part of one, and its value moves with the stock price just like a whole share.",
                 fallbackExample: "If a stock is $500.00 a share, $50.00 buys 0.1 of a share. If the price rises to $550.00, that part is worth $55.00.",
                 liveExample: fractionalSharesExample
+            )
+
+        case .volatility:
+            return GlossaryTerm(
+                key: key,
+                title: "Volatility (price swings)",
+                spokenName: "volatility",
+                definition: "How much a price tends to move up and down. Bigger swings mean bigger possible gains and bigger possible losses. The Calmer, Moderate and Bumpier labels come from this practice market's simulated settings, not real-world data.",
+                fallbackExample: "Two stocks both start the day at $100.00. A calmer one might end it near $99.00 or $101.00, while a bumpier one might end it near $97.00 or $103.00."
             )
         }
     }
