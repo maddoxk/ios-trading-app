@@ -23,6 +23,17 @@ struct StockPositionSummaryViewModel: Equatable {
     let isPositive: Bool
 }
 
+/// The "About" card: what the company does and how bumpy its simulated price is.
+struct StockAboutViewModel: Equatable {
+    let title: String
+    let description: String
+    let bandTitle: String
+    /// Filled meter segments, 1 to 3.
+    let bandLevel: Int
+    let explainer: String
+    let accessibilityLabel: String
+}
+
 protocol StockDetailViewProtocol: AnyObject {}
 
 protocol StockDetailInteractorProtocol: AnyObject {
@@ -41,6 +52,8 @@ protocol StockDetailPresenterProtocol: AnyObject {
     var activeAlertsDriver: Driver<[PriceAlertRecord]> { get }
     var canSellDriver: Driver<Bool> { get }
     var sellHintDriver: Driver<String?> { get }
+    /// `nil` when the stock has no profile, which hides the card.
+    var aboutDriver: Driver<StockAboutViewModel?> { get }
 
     func selectRange(_ range: ChartRange)
     func scrub(candle: Candle?)

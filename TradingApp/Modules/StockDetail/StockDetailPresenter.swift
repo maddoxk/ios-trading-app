@@ -128,6 +128,24 @@ final class StockDetailPresenter: StockDetailPresenterProtocol {
         }
     }()
 
+    lazy var aboutDriver: Driver<StockAboutViewModel?> = {
+        // Static catalog data: built once, delivered on main by the Driver.
+        Driver.just(interactor.ticker.flatMap(Self.makeAboutViewModel))
+    }()
+
+    static func makeAboutViewModel(for ticker: Ticker) -> StockAboutViewModel? {
+        guard let description = CompanyProfiles.description(for: ticker.symbol) else { return nil }
+        let band = PriceSwingBand.band(forAnnualVolatility: ticker.annualVolatility)
+        return StockAboutViewModel(
+            title: "About \(ticker.name)",
+            description: description,
+            bandTitle: band.title,
+            bandLevel: band.level,
+            explainer: band.explainer,
+            accessibilityLabel: band.accessibilityLabel
+        )
+    }
+
     func selectRange(_ range: ChartRange) {
         scrubbedCandleRelay.accept(nil)
         selectedRangeRelay.accept(range)

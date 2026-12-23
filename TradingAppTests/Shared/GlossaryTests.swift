@@ -31,13 +31,11 @@ final class GlossaryTests: XCTestCase {
     }
 
     func testCopyStaysDescriptive() {
-        // Explainers describe; they never advise or promise returns.
-        let banned = ["you should", "guarantee", "recommend", "best time"]
+        // Explainers describe; they never advise or promise returns. Same normalized matcher
+        // as the About card copy, so "guaranteed" or "you\nshould" can't slip through.
         for term in Glossary.allTerms {
-            let text = [term.title, term.definition, term.fallbackExample].joined(separator: " ").lowercased()
-            for phrase in banned {
-                XCTAssertFalse(text.contains(phrase), "\(term.key) contains \"\(phrase)\"")
-            }
+            let text = [term.title, term.spokenName, term.definition, term.fallbackExample].joined(separator: " ")
+            XCTAssertEqual(CopyGuard.violations(in: text), [], "\(term.key)")
         }
     }
 
