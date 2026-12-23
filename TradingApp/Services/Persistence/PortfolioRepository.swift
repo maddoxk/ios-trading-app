@@ -1,5 +1,6 @@
 import CoreData
 import Foundation
+import os
 import RxRelay
 import RxSwift
 
@@ -79,8 +80,13 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 item.sortIndex = Int16(index)
                 item.addedAt = now
             }
-            if bg.hasChanges {
-                try? bg.save()
+            guard bg.hasChanges else { return }
+            do {
+                try bg.save()
+            } catch let error as NSError {
+                Logger.persistence.error(
+                    "Watchlist seed failed: \(error.domain, privacy: .private) \(error.code, privacy: .private)"
+                )
             }
         }
         reloadAllFromViewContext()

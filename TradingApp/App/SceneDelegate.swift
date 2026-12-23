@@ -14,7 +14,24 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        let deps = AppDependencies.live()
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
+
+        // The store opens synchronously, so the app or the recovery screen is the first thing drawn.
+        switch AppDependencies.launch() {
+        case .ready(let deps):
+            showMainApp(deps, in: window)
+        case .storeUnavailable(let recovery):
+            window.rootViewController = StoreRecoveryBuilder.build(recovery: recovery) { [weak self, weak window] persistence in
+                guard let self, let window else { return }
+                self.showMainApp(AppDependencies.live(persistence: persistence), in: window, replacingRecovery: true)
+            }
+            window.makeKeyAndVisible()
+        }
+    }
+
+    /// Starts the services and shows the tabs. Only ever called with a store that opened.
+    private func showMainApp(_ deps: AppDependencies, in window: UIWindow, replacingRecovery: Bool = false) {
         self.dependencies = deps
         deps.marketSimulator.start()
         deps.limitOrderMatcher.start()
@@ -39,10 +56,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let tabBarController = UITabBarController()
         tabBarController.viewControllers = [watchlistNav, portfolioNav]
 
-        let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = tabBarController
-        window.makeKeyAndVisible()
-        self.window = window
+        let setRoot = { window.rootViewController = tabBarController }
+        if replacingRecovery {
+            // Swap in place, no relaunch: a cross-fade, or a cut with Reduce Motion.
+            if UIAccessibility.isReduceMotionEnabled {
+                setRoot()
+            } else {
+                UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: setRoot)
+            }
+            TactileFeedback.notify(.success)
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        } else {
+            setRoot()
+            window.makeKeyAndVisible()
+        }
 
         // First launch only: the welcome covers the Watchlist until it's skipped or finished.
         // Unanimated, so the Watchlist never flashes behind it.

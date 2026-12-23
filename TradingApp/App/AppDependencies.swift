@@ -1,3 +1,4 @@
+import CoreData
 import Foundation
 
 /// Composition root container holding shared app-wide services injected into VIPER builders.
@@ -10,10 +11,47 @@ struct AppDependencies {
     let notificationDeliverer: AlertNotificationDelivering
     let onboardingPreferences: OnboardingPreferencesProtocol
 
-    static func live() -> AppDependencies {
+    /// The result of opening the practice account at launch.
+    enum LaunchState {
+        case ready(AppDependencies)
+        /// The store didn't open. Nothing that reads or writes it has been built or started.
+        case storeUnavailable(StoreRecovery)
+    }
+
+    /// Opens the store, and builds the app only once it has opened.
+    static func launch(recovery: StoreRecovery = storeRecovery()) -> LaunchState {
+        switch recovery.open() {
+        case .success(let persistence):
+            return .ready(live(persistence: persistence))
+        case .failure:
+            return .storeUnavailable(recovery)
+        }
+    }
+
+    /// `-inMemoryPersistence` keeps nothing between launches. `-simulateStoreLoadFailure` (debug
+    /// builds only) fails the first open of a throwaway store, so UI tests can reach the recovery
+    /// screen without touching the real practice account.
+    static func storeRecovery(arguments: [String] = ProcessInfo.processInfo.arguments) -> StoreRecovery {
+        #if DEBUG
+        if arguments.contains("-simulateStoreLoadFailure") {
+            let directory = FileManager.default.temporaryDirectory
+                .appendingPathComponent("SimulatedStoreLoadFailure-\(UUID().uuidString)")
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var shouldFail = true
+            return StoreRecovery(storeURL: directory.appendingPathComponent("Model.sqlite")) { container in
+                guard shouldFail else { return PersistenceController.defaultLoader(container) }
+                shouldFail = false
+                return NSError(domain: NSCocoaErrorDomain, code: NSPersistentStoreOpenError)
+            }
+        }
+        #endif
+        let inMemory = arguments.contains("-inMemoryPersistence")
+        return StoreRecovery(storeURL: inMemory ? URL(fileURLWithPath: "/dev/null") : PersistenceController.defaultStoreURL)
+    }
+
+    /// The full app on top of a store that opened.
+    static func live(persistence: PersistenceController) -> AppDependencies {
         let simulator = MarketSimulator()
-        let inMemory = ProcessInfo.processInfo.arguments.contains("-inMemoryPersistence")
-        let persistence = PersistenceController(inMemory: inMemory)
         // A new or reset account records every ticker's live price as its start price.
         let repository = PortfolioRepository(
             persistenceController: persistence,

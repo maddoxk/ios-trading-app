@@ -573,6 +573,67 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["trade_form_scroll"].waitForExistence(timeout: 5))
     }
 
+    /// When the saved practice account can't be opened, the recovery screen replaces the app,
+    /// and "Try again" brings the app up in place once the store opens.
+    func testStoreLoadFailureShowsRecoveryAndTryAgainOpensTheApp() {
+        let app = launchStoreFailure()
+
+        XCTAssertFalse(app.tabBars.firstMatch.exists, "The normal app isn't built without a store")
+        XCTAssertTrue(app.staticTexts["We couldn't open your practice account"].exists)
+        XCTAssertEqual(
+            app.staticTexts["store_recovery_body"].label,
+            "Your saved practice account is still on this iPhone. Nothing has been deleted. You can try opening it again, or start a new practice account. If you start a new one, the old file is kept on this iPhone, not erased."
+        )
+        XCTAssertTrue(app.buttons["Try again"].isHittable)
+        XCTAssertTrue(app.buttons["Start a new practice account"].isHittable)
+
+        app.buttons["Try again"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Portfolio"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.otherElements["store_recovery_screen"].exists)
+    }
+
+    /// Starting a new account takes the hold and then the alert; Cancel leaves the screen as it was.
+    func testStartNewPracticeAccountNeedsTheHoldAndTheAlert() {
+        let app = launchStoreFailure()
+        let startNew = app.buttons["Start a new practice account"]
+
+        startNew.press(forDuration: 0.85)
+        let alert = app.alerts["Start a new practice account?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+
+        startNew.press(forDuration: 0.85)
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Start new"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Portfolio"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+    }
+
+    /// At the largest text size the recovery screen scrolls and both actions stay reachable.
+    func testStoreRecoveryScrollsToBothActionsAtTheLargestTextSize() {
+        let app = launchStoreFailure(extraArguments: [
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ])
+        let startNew = app.buttons["Start a new practice account"]
+        for _ in 0..<6 where !startNew.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(startNew.isHittable)
+        XCTAssertGreaterThanOrEqual(startNew.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(app.buttons["Try again"].frame.height, 44)
+    }
+
+    private func launchStoreFailure(extraArguments: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-inMemoryPersistence", "-skipOnboarding", "-simulateStoreLoadFailure"] + extraArguments
+        app.launch()
+        XCTAssertTrue(app.otherElements["store_recovery_screen"].waitForExistence(timeout: 5))
+        return app
+    }
+
     /// Clears the saved "seen" flag so the welcome shows whatever state the simulator is in.
     private func launchWelcome() -> XCUIApplication {
         let app = XCUIApplication()
