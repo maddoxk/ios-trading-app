@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/iOS-17%2B%20Portrait-660033?style=flat-square&labelColor=151a21" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Swift-5.9%2B%20UIKit-3a7a0d?style=flat-square&labelColor=151a21" alt="Swift 5.9+ UIKit" />
   <img src="https://img.shields.io/badge/Architecture-VIPER%20%2B%20RxSwift%206-151a21?style=flat-square&labelColor=0e1116" alt="VIPER + RxSwift 6" />
-  <img src="https://img.shields.io/badge/Tests-121%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="121 Passing Tests" />
+  <img src="https://img.shields.io/badge/Tests-139%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="139 Passing Tests" />
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
 
 | Module | What the user sees | Interactions & UIKit craft | Source |
 | --- | --- | --- | --- |
+| **Welcome** | First launch only: three short pages explain that the starting balance (read from the account) is practice money with simulated prices, walk through a first trade (tap a stock, **Buy**, choose shares, hold to confirm), and point to the ⓘ explainers. Skip on every page; **Start Practicing** on the last | Full-screen over the tab bar; paging `UIScrollView` with a crossfade instead of a slide under Reduce Motion; every page scrolls at accessibility text sizes; VoiceOver reads only the visible page and lands on its title; page control reads "Page 2 of 3". "Seen" is stored by the injected `OnboardingPreferences` (`UserDefaults`), with `-skipOnboarding` / `-resetOnboarding` launch arguments for UI tests | [`Modules/Onboarding`](./TradingApp/Modules/Onboarding) |
 | **Watchlist** | Live prices for 9 default tickers (`AAPL`–`AMD`), Core Graphics sparklines, `%` change pills | `UITableViewDiffableDataSource` updates visible cells without row reloads; `CABasicAnimation` 0.6 s price flash; swipe to remove; `+` `UISearchController` modal across 14 tickers; pull-to-refresh day reset | [`Modules/Watchlist`](./TradingApp/Modules/Watchlist) |
 | **Stock Detail** | Hero price with rolling digits, `$` / `%` delta, candlestick chart, `1D / 1W / 1M` range picker, position card | `RollingPriceLabel` (`CATransition` push per digit); Core Graphics `CandlestickChartView` with cached geometry & 100 ms RxSwift throttling; long-press crosshair scrubbing + `UISelectionFeedbackGenerator` | [`Modules/StockDetail`](./TradingApp/Modules/StockDetail) |
 | **Trade Sheet** | Market order ticket, share quantity, estimated total, buying power or owned shares, inline error callout | `UISheetPresentationController` (`.medium()` / `.large()`); custom 4×3 `KeypadView`; `HoldConfirmButton` (`CAShapeLayer` progress ring + VoiceOver activation); `UIViewPropertyAnimator` spring fill confirmation | [`Modules/Trade`](./TradingApp/Modules/Trade) |
@@ -46,6 +47,7 @@ A clean, flat, black-and-yellow look: pure black surfaces, minimal outlines, pil
 flowchart TD
     Scene["SceneDelegate · AppDependencies"] --> W["Watchlist VIPER"]
     Scene --> P["Portfolio VIPER"]
+    Scene -->|First launch| O["Onboarding VIPER"]
     W -->|Push| D["StockDetail VIPER"]
     P -->|Push| D
     D -->|Sheet| T["Trade VIPER"]
@@ -104,13 +106,15 @@ ios-trading-app/
 │   │   ├── StockDetail/                  # Protocols, Builder, Interactor, Presenter, Router, VC, Chart, RollingPriceLabel
 │   │   ├── Trade/                        # Protocols, Builder, Interactor, Presenter, Router, VC, Keypad, HoldConfirmButton
 │   │   ├── Portfolio/                    # Protocols, Builder, Interactor, Presenter, Router, VC, LineChart, Cells/
-│   │   └── PracticeAccount/              # Protocols, Builder, Interactor, Presenter, Router, VC (code), OptionButton
+│   │   ├── PracticeAccount/              # Protocols, Builder, Interactor, Presenter, Router, VC (code), OptionButton
+│   │   └── Onboarding/                   # Protocols, Builder, Interactor, Presenter, Router, VC (code), PageView
 │   ├── Services/
 │   │   ├── Market/                       # MarketModels, SeededGenerator, CandleAggregator, MarketSimulator
+│   │   ├── Preferences/                  # OnboardingPreferences (UserDefaults behind a protocol)
 │   │   └── Persistence/                  # Model.xcdatamodeld, ManagedObjects, PersistenceController, PortfolioMath, AllocationCalculator, Repository
 │   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, Components/
-├── TradingAppTests/                      # 116 XCTest + RxTest + in-memory Core Data unit tests
-└── TradingAppUITests/                    # 5 end-to-end XCUITest flows
+├── TradingAppTests/                      # 132 XCTest + RxTest + in-memory Core Data unit tests
+└── TradingAppUITests/                    # 7 end-to-end XCUITest flows
 ```
 
 ---
@@ -137,5 +141,6 @@ GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds
 | `TradingAppTests` | `PortfolioMathTests`, `PortfolioRepositoryTests`, `FormattersAndDecimalTests` | `Decimal` weighted avg cost, equity/P&L, atomic Core Data trades & rollbacks on `/dev/null` store, account reset (kept watchlist and alerts, injected save failure rollback, limit fills racing a reset on the serial writer), in-memory repository parity (`19 tests`) |
 | `TradingAppTests` | `Watchlist*Tests`, `StockDetail*Tests`, `Trade*Tests`, `Portfolio*Tests` | VIPER interactors & RxTest `TestScheduler` presenters with fake services, including the throttled diversification driver and bar geometry / VoiceOver checks, the equity curve restarting after a reset, and the `PracticeAccount*Tests` presenter and interactor with every string pinned (`33 tests`) |
 | `TradingAppTests` | `AllocationCalculatorTests` | Sector aggregation, sorting with Cash last, avg-cost fallback, "Other" bucket, largest-remainder percents that always sum to 100, and every insight threshold (`18 tests`) |
+| `TradingAppTests` | `Onboarding*Tests`, `OnboardingPreferencesTests` | Welcome defaults to unseen, "seen" persists across instances, `-skipOnboarding` / `-resetOnboarding`; starting cash formatted from the account (and updated after a reset); paging, clamping, Skip from every page and Start finishing exactly once; every string pinned and checked for advice-free wording (`16 tests`) |
 | `TradingAppTests` | `GlossaryTests` | Every `GlossaryKey` has a complete entry, live-number vs. fallback examples, descriptive-only copy, 44 pt info button, sheet content (`13 tests`) |
-| `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence`: buys 1 share via keypad + hold-to-confirm and verifies it in `Portfolio` and its diversification card; opens every storyboard screen; checks a price alert shows the typed price; opens each "What's this?" explainer (including over the Trade sheet) and verifies the keypad state survives; buys a share, starts over with $1,000 and checks the total and that the position is gone (`5 tests`) |
+| `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence -skipOnboarding`: buys 1 share via keypad + hold-to-confirm and verifies it in `Portfolio` and its diversification card; opens every storyboard screen; checks a price alert shows the typed price; opens each "What's this?" explainer (including over the Trade sheet) and verifies the keypad state survives; buys a share, starts over with $1,000 and checks the total and that the position is gone; with `-resetOnboarding`, pages through the welcome to **Start Practicing**, relaunches to confirm it stays dismissed, and skips it from the middle page (`7 tests`) |
