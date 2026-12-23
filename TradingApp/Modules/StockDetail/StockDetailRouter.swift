@@ -13,12 +13,15 @@ final class StockDetailRouter: StockDetailRouterProtocol {
         let tradeVC = TradeBuilder.build(symbol: symbol, side: side, dependencies: dependencies)
         let nav = UINavigationController(rootViewController: tradeVC)
         if let sheet = nav.sheetPresentationController {
-            // The order form (header, picker, summary, keypad, confirm) needs ~600pt with an error showing;
-            // a .medium() detent clips it, so open at a detent sized for the form.
+            // Open at a detent fitted to the whole order form, confirm button included. Its height
+            // varies (Amount mode's estimate, an error, Sell All, the limit row, Dynamic Type), so
+            // the trade screen re-fits the detent as it changes. 620pt stays as a floor so short
+            // forms open at the same height as before; past the largest detent the form scrolls.
             let tradeForm = UISheetPresentationController.Detent.custom(
                 identifier: .init("tradeForm")
-            ) { context in
-                min(620, context.maximumDetentValue)
+            ) { [weak tradeVC] context in
+                let fitted = (tradeVC as? TradeViewController)?.fittingSheetHeight() ?? 620
+                return min(max(fitted, 620), context.maximumDetentValue)
             }
             sheet.detents = [tradeForm, .large()]
             sheet.selectedDetentIdentifier = tradeForm.identifier

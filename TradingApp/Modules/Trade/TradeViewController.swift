@@ -8,6 +8,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     private let disposeBag = DisposeBag()
 
     @IBOutlet private var orderFormContainer: UIView!
+    @IBOutlet private var formStack: UIStackView!
     @IBOutlet private var headerLabel: UILabel!
     @IBOutlet private var orderTypeControl: UISegmentedControl!
     @IBOutlet private var entryRow: UIStackView!
@@ -47,6 +48,15 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     @IBOutlet private var doneButton: AppButton!
 
     private var didShowSuccess = false
+    /// Last view model drawn, so trait changes can re-resolve layer colors without a new emission.
+    private var lastViewModel: TradeViewModel?
+    /// Last height reported to the sheet detent, so layout passes only invalidate it on real changes.
+    private var lastFittingHeight: CGFloat = 0
+
+    /// Space above and below the form inside the scroll view (`Trade.storyboard` c-23 / c-26).
+    private static let formVerticalInsets: CGFloat = 4 + 8
+    /// Leading + trailing inset of the form inside the scroll view (c-24 / c-25).
+    private static let formHorizontalInsets: CGFloat = 16 + 16
 
     private let orderTypeInfoButton = AppInfoButton(key: .orderType)
     private let estimatedTotalInfoButton = AppInfoButton(key: .estimatedTotal)
@@ -68,8 +78,40 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         bind()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Re-fit the sheet when the form's height changes: Amount mode's estimate, an error,
+        // Sell All, the limit row, or Dynamic Type. Keeps the confirm button on screen.
+        let height = fittingSheetHeight()
+        guard abs(height - lastFittingHeight) > 0.5 else { return }
+        lastFittingHeight = height
+        guard let sheet = navigationController?.sheetPresentationController ?? sheetPresentationController else { return }
+        if UIAccessibility.isReduceMotionEnabled || viewIfLoaded?.window == nil {
+            sheet.invalidateDetents()
+        } else {
+            sheet.animateChanges { sheet.invalidateDetents() }
+        }
+    }
+
+    /// Height the whole order form needs, confirm button included, at the current width and text
+    /// size, plus the navigation bar. The sheet detent excludes the bottom safe area, so it isn't added.
+    func fittingSheetHeight() -> CGFloat {
+        loadViewIfNeeded()
+        let viewWidth = view.bounds.width > 0 ? view.bounds.width : (view.window?.bounds.width ?? 390)
+        let form = formStack.systemLayoutSizeFitting(
+            CGSize(width: max(viewWidth - Self.formHorizontalInsets, 1), height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        // Before the first layout the safe area is zero; the nav bar's own height stands in.
+        let navBarHeight = navigationController?.navigationBar.frame.height ?? 0
+        let topChrome = max(view.safeAreaInsets.top, navBarHeight, 44)
+        return ceil(form.height + Self.formVerticalInsets + topChrome)
+    }
+
     private func setupUI() {
         view.backgroundColor = Theme.Color.surfaceGround
+        orderFormContainer.superview?.accessibilityIdentifier = "trade_form_scroll"
         navigationItem.leftBarButtonItem?.accessibilityIdentifier = "trade_cancel_button"
 
         headerLabel.font = Theme.Font.heading
@@ -135,6 +177,13 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         updateSummaryRowAxes()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: TradeViewController, _) in
             self.updateSummaryRowAxes()
+            self.view.setNeedsLayout()
+        }
+        // Layer border colors are resolved CGColors: re-resolve them on light/dark changes, since
+        // the view model (deduplicated) may not emit again.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: TradeViewController, _) in
+            guard let vm = self.lastViewModel else { return }
+            self.updateFieldHighlight(isLimit: vm.orderType == .limit, activeField: vm.activeField)
         }
 
         keypadView.onKeyTap = { [weak self] input in
@@ -377,6 +426,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             let isLimit = vm.orderType == .limit
             self.limitPriceRowButton.isHidden = !isLimit
             self.updateFieldHighlight(isLimit: isLimit, activeField: vm.activeField)
+            self.lastViewModel = vm
 
             let activeError = submissionError ?? vm.validationMessage
             if let activeError {
@@ -417,6 +467,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             entryModeControl.selectedSegmentIndex = index
         }
         entryModeControl.isHidden = !vm.showsEntryModeControl
+        qtyRowButton.accessibilityIdentifier = vm.entryMode == .amount ? "trade_amount_field_row" : "trade_shares_field_row"
         sellAllButton.isHidden = !vm.showsSellAll
         sellAllButton.accessibilityHint = vm.sellAllAccessibilityHint
         entryRow.isHidden = entryModeControl.isHidden && sellAllButton.isHidden
@@ -452,6 +503,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         successTotalLabel.text = summary.totalText
         successNoteLabel.text = summary.note
         successNoteLabel.isHidden = summary.note == nil
+        successNoteLabel.accessibilityIdentifier = "trade_fill_note"
+        successTotalLabel.accessibilityIdentifier = "trade_fill_total"
         successPanel.isHidden = false
         navigationItem.leftBarButtonItem?.isEnabled = false
 

@@ -287,8 +287,18 @@ final class TradingAppUITests: XCTestCase {
         app.buttons["trade_hold_confirm_button"].press(forDuration: 0.85)
         let doneButton = app.buttons["trade_done_button"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "You asked for $50.00")).firstMatch.exists
-            || app.staticTexts["Total $50.00"].exists, "The receipt explains any leftover")
+        // The live price decides whether $50 leaves a leftover; either way the receipt is exact.
+        let total = app.staticTexts["trade_fill_total"]
+        let note = app.staticTexts["trade_fill_note"]
+        XCTAssertTrue(total.exists)
+        if total.label == "Total $50.00" {
+            XCTAssertFalse(note.exists, "No leftover line when the cost is exactly $50.00")
+        } else {
+            XCTAssertTrue(total.label.hasPrefix("Total $49."), total.label)
+            XCTAssertTrue(note.exists, "The receipt explains the leftover")
+            XCTAssertTrue(note.label.hasPrefix("You asked for $50.00; the leftover $0."), note.label)
+            XCTAssertTrue(note.label.hasSuffix(" stays in your cash."), note.label)
+        }
         doneButton.tap()
 
         app.tabBars.buttons["Portfolio"].tap()
@@ -299,6 +309,65 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(position.waitForExistence(timeout: 5))
         let fractional = NSPredicate(format: "label MATCHES %@", "AAPL, 0\\.\\d+ shares, .*")
         XCTAssertTrue(fractional.evaluate(with: position), position.label)
+    }
+
+    /// The whole form, confirm button included, fits the sheet's opening height with no scrolling:
+    /// in Amount mode with the estimate showing, and with an error in either mode.
+    func testConfirmButtonIsOnScreenWithoutScrolling() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buyButton.waitForExistence(timeout: 5))
+        buyButton.tap()
+        let confirm = app.buttons["trade_hold_confirm_button"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        let errorTitle = app.staticTexts["Cannot place order"]
+
+        // Shares with an error: 999 shares is far over the $10,000 buying power.
+        for key in ["9", "9", "9"] { app.buttons["keypad_key_\(key)"].tap() }
+        XCTAssertTrue(errorTitle.waitForExistence(timeout: 5))
+        assertFullyOnScreen(confirm, in: app, "Shares with an error")
+
+        // Amount with $50 typed: the estimate and its note are showing.
+        app.segmentedControls["trade_entry_mode_control"].buttons["Amount"].tap()
+        for key in ["5", "0"] { app.buttons["keypad_key_\(key)"].tap() }
+        XCTAssertTrue(app.staticTexts["trade_amount_estimate_note"].waitForExistence(timeout: 5))
+        XCTAssertTrue(errorTitle.waitForNonExistence(timeout: 5))
+        assertFullyOnScreen(confirm, in: app, "Amount with $50")
+
+        // Amount with an error as well as the estimate: $50,000 is over buying power.
+        for key in ["0", "0", "0"] { app.buttons["keypad_key_\(key)"].tap() }
+        XCTAssertTrue(errorTitle.waitForExistence(timeout: 5))
+        assertFullyOnScreen(confirm, in: app, "Amount with an error")
+    }
+
+    /// At the largest accessibility text size the form is taller than any sheet, so it scrolls
+    /// to the confirm button.
+    func testTradeFormScrollsToConfirmAtTheLargestTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-inMemoryPersistence", "-skipOnboarding",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+        let apple = app.cells["watchlist_cell_AAPL"]
+        XCTAssertTrue(apple.waitForExistence(timeout: 5))
+        apple.tap()
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        for _ in 0..<3 where !buyButton.isHittable {
+            app.swipeUp()
+        }
+        buyButton.tap()
+
+        let form = app.scrollViews["trade_form_scroll"]
+        XCTAssertTrue(form.waitForExistence(timeout: 5))
+        app.segmentedControls["trade_entry_mode_control"].buttons.element(boundBy: 1).tap()
+        let confirm = app.buttons["trade_hold_confirm_button"]
+        for _ in 0..<6 where !(confirm.isHittable && form.frame.contains(confirm.frame)) {
+            form.swipeUp()
+        }
+        XCTAssertTrue(confirm.isHittable)
+        XCTAssertTrue(form.frame.contains(confirm.frame), "confirm \(confirm.frame) outside form \(form.frame)")
     }
 
     func testWelcomePagesThroughToStartAndStaysDismissedAfterRelaunch() {
@@ -374,6 +443,18 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tap()
         XCTAssertTrue(doneButton.waitForNonExistence(timeout: 5))
+    }
+
+    /// Asserts `element` is tappable and entirely inside the visible order form and the window,
+    /// without scrolling first (XCUITest's `tap` and `press` would scroll it into view).
+    private func assertFullyOnScreen(_ element: XCUIElement, in app: XCUIApplication, _ state: String) {
+        let frame = element.frame
+        let form = app.scrollViews["trade_form_scroll"].frame
+        let window = app.windows.firstMatch.frame
+        print("CONFIRM_FRAME \(state): \(frame) form \(form) window \(window)")
+        XCTAssertTrue(element.isHittable, "\(state): not hittable at \(frame)")
+        XCTAssertTrue(form.contains(frame), "\(state): \(frame) is cut off by the form \(form)")
+        XCTAssertTrue(window.contains(frame), "\(state): \(frame) is outside the window \(window)")
     }
 
     /// Clears the saved "seen" flag so the welcome shows whatever state the simulator is in.

@@ -12,6 +12,8 @@ struct TradeAmountOrder: Equatable {
 
     enum Issue: Equatable {
         case belowMinimum
+        /// Selling, but the whole position is worth less than the minimum amount.
+        case positionBelowMinimum
         case overBuyingPower(available: Decimal)
         case overPositionValue(value: Decimal)
         case tooSmallForAnyShares
@@ -39,17 +41,19 @@ struct TradeAmountOrder: Equatable {
         if side == .sell { shares = min(shares, ownedShares) }
         let total = PortfolioMath.estimatedOrderTotal(shares: shares, price: price)
 
+        let positionValue = PortfolioMath.positionMarketValue(shares: ownedShares, currentPrice: price)
         let issue: Issue?
         if amount <= .zero {
             issue = nil // Nothing entered yet: no error, but nothing to submit either.
+        } else if side == .sell && ownedShares > .zero && positionValue < minimumAmount {
+            // No amount can work here (it's either under $1 or over the value): point to Sell All.
+            issue = .positionBelowMinimum
         } else if amount < minimumAmount {
             issue = .belowMinimum
         } else if side == .buy && amount > availableCash {
             issue = .overBuyingPower(available: availableCash)
-        } else if side == .sell,
-                  case let value = PortfolioMath.positionMarketValue(shares: ownedShares, currentPrice: price),
-                  amount > value {
-            issue = .overPositionValue(value: value)
+        } else if side == .sell && amount > positionValue {
+            issue = .overPositionValue(value: positionValue)
         } else if shares <= .zero {
             issue = .tooSmallForAnyShares
         } else {
@@ -64,6 +68,8 @@ struct TradeAmountOrder: Equatable {
         switch issue {
         case .belowMinimum:
             return "Enter at least \(Formatters.currency(minimumAmount))."
+        case .positionBelowMinimum:
+            return "Your \(symbol) is worth less than \(Formatters.currency(minimumAmount)). Tap Sell All to sell it."
         case .overBuyingPower(let available):
             return "That's more than your \(Formatters.currency(available)) buying power."
         case .overPositionValue(let value):

@@ -591,7 +591,21 @@ final class TradePresenterAmountTests: XCTestCase {
         XCTAssertNil(result.fills.first?.note, "0.025 x $200.00 is exactly $5.00")
     }
 
-    func testSellAllFillsTheExactSharesOwnedAndSwitchesToShares() {
+    func testSmallPositionShowsTheSellAllMessage() {
+        let interactor = FakeTradeInteractor(price: 200, ownedShares: d("0.0025"))
+        let result = run(interactor, side: .sell, [
+            (10, { $0.selectEntryMode(.amount) }),
+            (20, type("1")),
+            (30, { $0.confirmOrder() })
+        ])
+        XCTAssertEqual(result.last.balanceLabelText, "Your AAPL is worth $0.50")
+        XCTAssertEqual(result.last.validationMessage, "Your AAPL is worth less than $1.00. Tap Sell All to sell it.")
+        XCTAssertFalse(result.last.canSubmit)
+        XCTAssertTrue(result.last.showsSellAll)
+        XCTAssertTrue(interactor.submittedOrders.isEmpty)
+    }
+
+        func testSellAllFillsTheExactSharesOwnedAndSwitchesToShares() {
         let interactor = FakeTradeInteractor(price: 200, cash: 1_000, ownedShares: d("0.0547"))
         let result = run(interactor, side: .sell, [
             (10, { $0.selectEntryMode(.amount) }),

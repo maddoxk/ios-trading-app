@@ -230,6 +230,7 @@
                         <outlet property="estimateLabel" destination="estimate-value" id="o-76"/>
                         <outlet property="estimateNoteLabel" destination="estimate-note" id="o-77"/>
                         <outlet property="successNoteLabel" destination="success-note" id="o-78"/>
+                        <outlet property="formStack" destination="form-stack" id="o-79"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="trade-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>

@@ -65,6 +65,21 @@ final class TradeAmountOrderTests: XCTestCase {
         XCTAssertEqual(sell("1", price: "200", owned: "0").issue, .overPositionValue(value: 0))
     }
 
+    func testAPositionWorthLessThanTheMinimumPointsToSellAll() {
+        // 0.0025 x $200.00 = $0.50: $1 is over the value and $0.50 is under the minimum,
+        // so every amount points to Sell All instead of bouncing between two errors.
+        for amount in ["0.5", "1", "0.01"] {
+            let order = sell(amount, price: "200", owned: "0.0025")
+            XCTAssertEqual(order.issue, .positionBelowMinimum, amount)
+            XCTAssertFalse(order.canSubmit, amount)
+        }
+        XCTAssertNil(sell("0", price: "200", owned: "0.0025").issue, "Nothing typed is not an error")
+        XCTAssertEqual(
+            TradeAmountOrder.message(for: .positionBelowMinimum, symbol: "AAPL", side: .sell),
+            "Your AAPL is worth less than $1.00. Tap Sell All to sell it."
+        )
+    }
+
     func testSellNeverWorksOutMoreSharesThanOwned() {
         // 3 x $0.335 = $1.005, shown as $1.01; $1.01 / $0.335 = 3.0149 shares, more than owned.
         let order = sell("1.01", price: "0.335", owned: "3")
