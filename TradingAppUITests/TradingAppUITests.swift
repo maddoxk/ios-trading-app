@@ -8,7 +8,7 @@ final class TradingAppUITests: XCTestCase {
 
     func testLaunchOpenStockBuyOneShareAndVerifyInPortfolio() {
         let app = XCUIApplication()
-        app.launchArguments = ["-inMemoryPersistence"]
+        app.launchArguments = ["-inMemoryPersistence", "-skipOnboarding"]
         app.launch()
 
         let appleCell = app.cells["watchlist_cell_AAPL"]
@@ -207,9 +207,71 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertEqual(app.images["portfolio_allocation_bar"].value as? String, "Cash 100 percent")
     }
 
+    func testWelcomePagesThroughToStartAndStaysDismissedAfterRelaunch() {
+        let app = launchWelcome()
+
+        let practiceBody = app.staticTexts["onboarding_page_0_body"]
+        XCTAssertTrue(practiceBody.waitForExistence(timeout: 5))
+        XCTAssertEqual(practiceBody.label, "You have $10,000.00 of practice cash. It's not real money, so nothing real is at stake.")
+        XCTAssertEqual(app.staticTexts["onboarding_page_0_title"].label, "Practice with pretend money")
+        XCTAssertEqual(app.pageIndicators["onboarding_page_control"].value as? String, "Page 1 of 3")
+        XCTAssertTrue(app.buttons["onboarding_skip"].isHittable)
+
+        let next = app.buttons["onboarding_next"]
+        next.tap()
+        let tradeTitle = app.staticTexts["onboarding_page_1_title"]
+        XCTAssertTrue(tradeTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(tradeTitle.label, "How a trade works")
+        XCTAssertTrue(app.descendants(matching: .any)["onboarding_page_1_step_4"].exists)
+        XCTAssertTrue(app.buttons["onboarding_skip"].isHittable, "Skip is on every page")
+
+        next.tap()
+        let infoTitle = app.staticTexts["onboarding_page_2_title"]
+        XCTAssertTrue(infoTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(infoTitle.label, "Stuck on a word? Tap the info button.")
+        XCTAssertEqual(app.pageIndicators["onboarding_page_control"].value as? String, "Page 3 of 3")
+
+        let start = app.buttons["onboarding_start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertEqual(start.label, "Start Practicing")
+        start.tap()
+
+        XCTAssertTrue(app.otherElements["onboarding_screen"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+
+        // Relaunch without forcing it: the welcome is remembered as seen.
+        app.terminate()
+        app.launchArguments = ["-inMemoryPersistence"]
+        app.launch()
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.otherElements["onboarding_screen"].exists)
+    }
+
+    func testSkipClosesTheWelcomeFromTheMiddlePage() {
+        let app = launchWelcome()
+        let next = app.buttons["onboarding_next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["onboarding_page_1_title"].waitForExistence(timeout: 5))
+
+        app.buttons["onboarding_skip"].tap()
+        XCTAssertTrue(app.otherElements["onboarding_screen"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.cells["watchlist_cell_AAPL"].isHittable)
+    }
+
+    /// Clears the saved "seen" flag so the welcome shows whatever state the simulator is in.
+    private func launchWelcome() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-inMemoryPersistence", "-resetOnboarding"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["onboarding_screen"].waitForExistence(timeout: 5))
+        return app
+    }
+
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-inMemoryPersistence"]
+        app.launchArguments = ["-inMemoryPersistence", "-skipOnboarding"]
         app.launch()
         XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
         return app

@@ -8,6 +8,7 @@ struct AppDependencies {
     let limitOrderMatcher: LimitOrderMatcherProtocol
     let priceAlertMonitor: PriceAlertMonitorProtocol
     let notificationDeliverer: AlertNotificationDelivering
+    let onboardingPreferences: OnboardingPreferencesProtocol
 
     static func live() -> AppDependencies {
         let simulator = MarketSimulator()
@@ -33,7 +34,8 @@ struct AppDependencies {
             portfolioRepository: repository,
             limitOrderMatcher: limitOrderMatcher,
             priceAlertMonitor: priceAlertMonitor,
-            notificationDeliverer: notificationDeliverer
+            notificationDeliverer: notificationDeliverer,
+            onboardingPreferences: OnboardingPreferences()
         )
     }
 }

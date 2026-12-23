@@ -132,6 +132,11 @@ enum Theme {
             scaled(.systemFont(ofSize: 15, weight: .semibold), textStyle: .headline)
         }
 
+        /// Larger reading text for short, important paragraphs (like the welcome pages).
+        static var lead: UIFont {
+            scaled(.systemFont(ofSize: 17, weight: .regular), textStyle: .body)
+        }
+
         static var body: UIFont {
             scaled(.systemFont(ofSize: 14, weight: .regular), textStyle: .body)
         }

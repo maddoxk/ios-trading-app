@@ -4,7 +4,7 @@ import RxRelay
 import RxSwift
 
 /// Core Data-backed implementation of `PortfolioRepositoryProtocol`.
-/// Reads on `viewContext` and executes writes atomically on background contexts.
+/// Reads on `viewContext` and executes writes atomically on one serial writer context.
 ///
 /// Every write that touches the account (trades, limit orders, fills and resets) runs on one
 /// serial writer context. Its private queue runs `perform` blocks one at a time, in the order

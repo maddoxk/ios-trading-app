@@ -44,6 +44,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
 
+        // First launch only: the welcome covers the Watchlist until it's skipped or finished.
+        // Unanimated, so the Watchlist never flashes behind it.
+        if let welcome = OnboardingBuilder.buildIfNeeded(dependencies: deps) {
+            tabBarController.present(welcome, animated: false)
+        }
+
         bindLiveNotifications(deps: deps)
     }
 
