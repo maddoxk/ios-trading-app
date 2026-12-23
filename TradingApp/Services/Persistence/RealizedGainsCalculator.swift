@@ -5,7 +5,7 @@ struct RealizedSale: Equatable {
     let orderId: UUID
     /// What the sold shares cost at the average cost held then, rounded to cents.
     let costBasis: Decimal
-    /// Sale proceeds minus cost, rounded to cents. Positive is a gain, negative a loss.
+    /// `(sellPrice - avgCost) × shares`, rounded to cents. Positive is a gain, negative a loss.
     let realizedAmount: Decimal
     /// `(sellPrice - avgCost) / avgCost`, e.g. 0.083 for +8.3%. Zero when the average cost is zero.
     let realizedPercent: Decimal
@@ -37,6 +37,9 @@ enum RealizedGainsCalculator {
     /// Orders can come in any order (the repository emits newest first). They're replayed by
     /// `filledAt`, oldest first; orders filled at the same instant keep their input order.
     static func calculate(_ orders: [OrderRecord]) -> RealizedGains {
+        // Ties shouldn't happen in practice: each fill stamps its own `Date()` on the repository's
+        // serial writer. The offset tie-break makes this a stable sort anyway (Swift's `sorted`
+        // doesn't promise stability), so orders with equal `filledAt` keep their input order.
         let fillOrder = orders.enumerated().sorted { lhs, rhs in
             lhs.element.filledAt != rhs.element.filledAt
                 ? lhs.element.filledAt < rhs.element.filledAt

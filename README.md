@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/iOS-17%2B%20Portrait-660033?style=flat-square&labelColor=151a21" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Swift-5.9%2B%20UIKit-3a7a0d?style=flat-square&labelColor=151a21" alt="Swift 5.9+ UIKit" />
   <img src="https://img.shields.io/badge/Architecture-VIPER%20%2B%20RxSwift%206-151a21?style=flat-square&labelColor=0e1116" alt="VIPER + RxSwift 6" />
-  <img src="https://img.shields.io/badge/Tests-172%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="172 Passing Tests" />
+  <img src="https://img.shields.io/badge/Tests-178%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="178 Passing Tests" />
 </p>
 
 <p align="center">
@@ -113,7 +113,7 @@ ios-trading-app/
 │   │   ├── Preferences/                  # OnboardingPreferences (UserDefaults behind a protocol)
 │   │   └── Persistence/                  # Model.xcdatamodeld, ManagedObjects, PersistenceController, PortfolioMath, AllocationCalculator, Repository
 │   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, Components/
-├── TradingAppTests/                      # 164 XCTest + RxTest + in-memory Core Data unit tests
+├── TradingAppTests/                      # 170 XCTest + RxTest + in-memory Core Data unit tests
 └── TradingAppUITests/                    # 8 end-to-end XCUITest flows
 ```
 
@@ -143,6 +143,6 @@ GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds
 | `TradingAppTests` | `RealizedGainsCalculatorTests` | Average-cost ledger replay: partial sells, full exits, rounded weighted averages, sell-all-then-rebuy, interleaved symbols, losses, break-even, empty ledger, newest-first input, zero average cost, and a replay of a real in-memory Core Data ledger (including a limit fill) that ends at every stored `Position.avgCost` (`14 tests`) |
 | `TradingAppTests` | `AllocationCalculatorTests` | Sector aggregation, sorting with Cash last, avg-cost fallback, "Other" bucket, largest-remainder percents that always sum to 100, and every insight threshold (`18 tests`) |
 | `TradingAppTests` | `Onboarding*Tests`, `OnboardingPreferencesTests` | Welcome defaults to unseen, "seen" persists across instances, `-skipOnboarding` / `-resetOnboarding`; starting cash formatted from the account (and updated after a reset); paging, clamping, a fast double tap on Next never skipping page 3, Skip from every page and Start finishing exactly once; every shown and spoken string pinned and checked for advice-free wording; the glyph on the leading edge in left-to-right and right-to-left layouts; a late Reduce Motion crossfade never pulls the user back a page (`22 tests`) |
-| `TradingAppTests` | `ThemeContrastTests` | WCAG contrast of link text (`textLink`) against every surface a link-style button sits on, at least 4.5:1 in light and dark mode, with the ratios pinned (`4 tests`) |
+| `TradingAppTests` | `ThemeContrastTests` | WCAG contrast of link text (`textLink`) and accent foregrounds (`accent`, the `AccentColor` system tint) at least 4.5:1 on every surface they sit on, and the `focusRing` at least 3:1 against its surfaces and the unfocused borders, in light and dark mode, with the ratios pinned (`10 tests`) |
 | `TradingAppTests` | `GlossaryTests` | Every `GlossaryKey` has a complete entry, live-number vs. fallback examples, descriptive-only copy, 44 pt info button, sheet content (`14 tests`) |
 | `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence -skipOnboarding`: buys 1 share via keypad + hold-to-confirm and verifies it in `Portfolio` and its diversification card; opens every storyboard screen; checks a price alert shows the typed price; opens each "What's this?" explainer (including over the Trade sheet) and verifies the keypad state survives; buys and sells a share and checks the sale shows what it made or lost and the "Realized from sales" total; buys a share, starts over with $1,000 and checks the total and that the position is gone; with `-resetOnboarding`, pages through the welcome to **Start Practicing**, relaunches to confirm it stays dismissed, and skips it from the middle page (`8 tests`) |
