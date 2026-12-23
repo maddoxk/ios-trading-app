@@ -24,6 +24,8 @@ final class AppSectionHeaderView: UIView {
         titleLabel.font = Theme.Font.label
         titleLabel.textColor = Theme.Color.textSecondary
         titleLabel.adjustsFontForContentSizeCategory = true
+        // Longer titles wrap at large text sizes instead of truncating.
+        titleLabel.numberOfLines = 0
 
         countLabel.font = Theme.Font.data
         countLabel.textColor = Theme.Color.textSecondary

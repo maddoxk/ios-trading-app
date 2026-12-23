@@ -468,6 +468,113 @@ final class PortfolioRepositoryTests: XCTestCase {
         XCTAssertEqual(positionEmissions, 2, "Initial value, then the new position")
         XCTAssertEqual(alertEmissions, 1, "A trade doesn't re-send unchanged alerts")
     }
+
+    // MARK: - Start prices
+
+    func testCreatingTheAccountRecordsOneStartPricePerTickerInTheSameSave() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let prices = StartPriceBox(["AAPL": 180, "MSFT": Decimal(string: "414.25")!, "NVDA": 130, "DEAD": 0])
+        let repository = PortfolioRepository(persistenceController: persistence, startPriceProvider: prices.read)
+
+        let expected: [String: Decimal] = ["AAPL": 180, "MSFT": Decimal(string: "414.25")!, "NVDA": 130]
+        XCTAssertEqual(storedStartPrices(persistence), expected, "One row per ticker; a zero price isn't recorded")
+        XCTAssertEqual(try repository.ledger.toBlocking().first()?.startPrices, expected)
+        XCTAssertEqual(prices.reads, 1, "Read once, for the new account")
+
+        // A relaunch on the same store finds the account and leaves its start prices alone.
+        prices.set(["AAPL": 999])
+        let relaunched = PortfolioRepository(persistenceController: persistence, startPriceProvider: prices.read)
+        XCTAssertEqual(try relaunched.ledger.toBlocking().first()?.startPrices, expected)
+        XCTAssertEqual(storedStartPrices(persistence), expected)
+        XCTAssertEqual(prices.reads, 1)
+    }
+
+    func testResetReplacesStartPricesWithTodaysInTheSameSaveAsTheAccount() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let prices = StartPriceBox(["AAPL": 100, "MSFT": 200, "NVDA": 50])
+        let saves = SaveSpy()
+        let repository = PortfolioRepository(
+            persistenceController: persistence,
+            startPriceProvider: prices.read,
+            saveWriter: saves.save
+        )
+        try seedTradingActivity(in: repository)
+        let before = try XCTUnwrap(repository.ledger.toBlocking().first())
+        XCTAssertEqual(before.startPrices, ["AAPL": 100, "MSFT": 200, "NVDA": 50])
+
+        var states: [PortfolioLedgerState] = []
+        let disposeBag = DisposeBag()
+        repository.ledger.subscribe(onNext: { states.append($0) }).disposed(by: disposeBag)
+
+        // NVDA has no price today; TSLA is new.
+        prices.set(["AAPL": 120, "MSFT": 180, "TSLA": 250])
+        saves.reset()
+        let summary = try repository.resetAccount(startingCash: 1_000).toBlocking().single()
+
+        let after: [String: Decimal] = ["AAPL": 120, "MSFT": 180, "TSLA": 250]
+        XCTAssertEqual(storedStartPrices(persistence), after, "Old rows are gone, new ones in place")
+        XCTAssertEqual(try repository.ledger.toBlocking().first()?.startPrices, after)
+        XCTAssertGreaterThan(summary.createdAt, before.account.createdAt)
+
+        // One save carried the account change, the deleted rows and the new rows together.
+        XCTAssertEqual(saves.records.count, 1)
+        let save = try XCTUnwrap(saves.records.first)
+        XCTAssertEqual(save.updated["Account"], 1)
+        XCTAssertEqual(save.deleted["StartPrice"], 3)
+        XCTAssertEqual(save.inserted["StartPrice"], 3)
+
+        // Every value subscribers saw pairs an account with its own start prices.
+        XCTAssertEqual(states.count, 2, "The current value, then the reset")
+        for (index, state) in states.enumerated() {
+            if state.account.createdAt == before.account.createdAt {
+                XCTAssertEqual(state.startPrices, before.startPrices, "State \(index)")
+                XCTAssertEqual(state.account.startingCash, 10_000, "State \(index)")
+            } else {
+                XCTAssertEqual(state.startPrices, after, "State \(index)")
+                XCTAssertEqual(state.account, summary, "State \(index)")
+            }
+        }
+    }
+
+    func testFailedResetKeepsTheOldStartPrices() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let prices = StartPriceBox(["AAPL": 100])
+        let saveFailure = SaveFailureSwitch()
+        let repository = PortfolioRepository(
+            persistenceController: persistence,
+            startPriceProvider: prices.read,
+            saveWriter: saveFailure.save
+        )
+        prices.set(["AAPL": 300])
+        saveFailure.isFailing = true
+        XCTAssertThrowsError(try repository.resetAccount(startingCash: 1_000).toBlocking().single())
+
+        XCTAssertEqual(storedStartPrices(persistence), ["AAPL": 100])
+        XCTAssertEqual(try repository.ledger.toBlocking().first()?.startPrices, ["AAPL": 100])
+    }
+
+    func testInMemoryRepositoryRecordsAndReplacesStartPricesLikeCoreData() throws {
+        let prices = StartPriceBox(["AAPL": 100, "DEAD": 0])
+        let repository = InMemoryPortfolioRepository(startPriceProvider: prices.read)
+        XCTAssertEqual(try repository.ledger.toBlocking().first()?.startPrices, ["AAPL": 100])
+
+        prices.set(["AAPL": 120, "MSFT": 180])
+        _ = try repository.resetAccount(startingCash: 1_000).toBlocking().single()
+        XCTAssertEqual(try repository.ledger.toBlocking().first()?.startPrices, ["AAPL": 120, "MSFT": 180])
+    }
+
+    /// Start prices straight from the store.
+    private func storedStartPrices(_ persistence: PersistenceController) -> [String: Decimal] {
+        let context = persistence.newBackgroundContext()
+        var prices: [String: Decimal] = [:]
+        context.performAndWait {
+            for entity in (try? context.fetch(NSFetchRequest<StartPriceEntity>(entityName: "StartPrice"))) ?? [] {
+                XCTAssertNil(prices[entity.symbol], "Duplicate row for \(entity.symbol)")
+                prices[entity.symbol] = entity.price.decimalValue
+            }
+        }
+        return prices
+    }
 }
 
 /// Test-only save hook: saves normally until `isFailing` is set, then throws without saving.
@@ -485,5 +592,54 @@ private final class SaveFailureSwitch {
     func save(_ context: NSManagedObjectContext) throws {
         if isFailing { throw InjectedFailure() }
         try context.save()
+    }
+}
+
+/// Prices the repository reads as start prices; tests change them between account events.
+private final class StartPriceBox {
+    private let lock = NSLock()
+    private var prices: [String: Decimal]
+    private var readCount = 0
+
+    init(_ prices: [String: Decimal]) { self.prices = prices }
+
+    var reads: Int { lock.lock(); defer { lock.unlock() }; return readCount }
+
+    func set(_ newPrices: [String: Decimal]) { lock.lock(); prices = newPrices; lock.unlock() }
+
+    func read() -> [String: Decimal] {
+        lock.lock(); defer { lock.unlock() }
+        readCount += 1
+        return prices
+    }
+}
+
+/// Saves normally and records, per save, how many objects of each entity it inserted, updated
+/// and deleted.
+private final class SaveSpy {
+    struct Record {
+        let inserted: [String: Int]
+        let updated: [String: Int]
+        let deleted: [String: Int]
+    }
+
+    private let lock = NSLock()
+    private var saved: [Record] = []
+
+    var records: [Record] { lock.lock(); defer { lock.unlock() }; return saved }
+
+    func reset() { lock.lock(); saved = []; lock.unlock() }
+
+    func save(_ context: NSManagedObjectContext) throws {
+        func counts(_ objects: Set<NSManagedObject>) -> [String: Int] {
+            objects.reduce(into: [:]) { $0[$1.entity.name ?? "?", default: 0] += 1 }
+        }
+        let record = Record(
+            inserted: counts(context.insertedObjects),
+            updated: counts(context.updatedObjects),
+            deleted: counts(context.deletedObjects)
+        )
+        try context.save()
+        lock.lock(); saved.append(record); lock.unlock()
     }
 }

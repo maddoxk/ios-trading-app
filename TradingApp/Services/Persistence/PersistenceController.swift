@@ -1,8 +1,9 @@
 import CoreData
 import Foundation
 
-/// Wraps the Core Data stack (`Model.xcdatamodeld`).
+/// Wraps the Core Data stack (`Model.xcdatamodeld`, current version `ModelV2`).
 /// Reads occur on `viewContext`; mutations run on background contexts and merge automatically.
+/// Stores from an older model version are migrated in place with an inferred (lightweight) mapping.
 final class PersistenceController {
 
     let container: NSPersistentContainer
@@ -11,7 +12,9 @@ final class PersistenceController {
         container.viewContext
     }
 
-    init(inMemory: Bool = false) {
+    /// `storeURL` opens a SQLite file at that location instead of the default one; tests use it
+    /// to open a store written with an older model. Ignored when `inMemory` is set.
+    init(inMemory: Bool = false, storeURL: URL? = nil) {
         let modelURL = Bundle(for: PersistenceController.self).url(forResource: "Model", withExtension: "momd")
         let managedObjectModel = modelURL.flatMap { NSManagedObjectModel(contentsOf: $0) }
 
@@ -21,18 +24,14 @@ final class PersistenceController {
             container = NSPersistentContainer(name: "Model")
         }
 
-        if inMemory {
-            let description = NSPersistentStoreDescription()
+        if let url = inMemory ? URL(fileURLWithPath: "/dev/null") : storeURL {
+            let description = NSPersistentStoreDescription(url: url)
             description.type = NSSQLiteStoreType
-            description.url = URL(fileURLWithPath: "/dev/null")
+            container.persistentStoreDescriptions = [description]
+        }
+        container.persistentStoreDescriptions.forEach { description in
             description.shouldMigrateStoreAutomatically = true
             description.shouldInferMappingModelAutomatically = true
-            container.persistentStoreDescriptions = [description]
-        } else {
-            container.persistentStoreDescriptions.forEach { description in
-                description.shouldMigrateStoreAutomatically = true
-                description.shouldInferMappingModelAutomatically = true
-            }
         }
 
         container.loadPersistentStores { _, error in

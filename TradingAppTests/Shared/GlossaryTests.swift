@@ -44,16 +44,19 @@ final class GlossaryTests: XCTestCase {
     private static let sampleContexts: [(name: String, context: GlossaryExampleContext)] = [
         ("gain", GlossaryExampleContext(
             symbol: "AAPL", side: .buy, cash: 2_340, equity: 10_500, startingCash: 10_000,
-            shares: 3, avgCost: Decimal(string: "182.10")!, lastPrice: 200, dayReferencePrice: 196, realizedTotal: 40, amount: 25
+            shares: 3, avgCost: Decimal(string: "182.10")!, lastPrice: 200, dayReferencePrice: 196, realizedTotal: 40, amount: 25,
+            equalWeight: EqualWeightReference(value: 10_310, symbolCount: 14)
         )),
         ("loss", GlossaryExampleContext(
             symbol: "TSLA", side: .sell, cash: 1_000, equity: 9_400, startingCash: 10_000,
             shares: Decimal(string: "0.5")!, avgCost: 250, lastPrice: 210, limitPrice: 220,
-            dayReferencePrice: Decimal(string: "214.5")!, realizedTotal: Decimal(string: "-12.50")!
+            dayReferencePrice: Decimal(string: "214.5")!, realizedTotal: Decimal(string: "-12.50")!,
+            equalWeight: EqualWeightReference(value: Decimal(string: "9871.42")!, symbolCount: 13)
         )),
         ("zero", GlossaryExampleContext(
             symbol: "MSFT", side: .buy, cash: 10_000, equity: 10_000, startingCash: 10_000,
-            shares: 2, avgCost: 400, lastPrice: 400, limitPrice: 390, dayReferencePrice: 400, realizedTotal: 0
+            shares: 2, avgCost: 400, lastPrice: 400, limitPrice: 390, dayReferencePrice: 400, realizedTotal: 0,
+            equalWeight: EqualWeightReference(value: 10_000, symbolCount: 1)
         ))
     ]
 
@@ -241,6 +244,40 @@ final class GlossaryTests: XCTestCase {
             Glossary.term(.totalReturn).definition,
             "How much your whole account is up or down since you started, in dollars and as a percent. For just today's move, see Today's change."
         )
+    }
+
+    func testEqualWeightComparisonCopyAndLiveExample() {
+        let term = Glossary.term(.equalWeightComparison)
+        XCTAssertEqual(term.title, "Equal-weight comparison")
+        XCTAssertEqual(term.accessibilityLabel, "What is an equal-weight comparison?")
+        XCTAssertEqual(GlossaryKey.equalWeightComparison.accessibilityIdentifier, "info_equal_weight_comparison")
+        XCTAssertEqual(
+            term.definition,
+            "A what-if that splits your starting balance equally across every stock in the practice market on the day your account started, then holds them without trading. None of it is kept as cash, and fees aren't counted. It uses this practice market's simulated prices, not real-world data. It's a reference point, not advice, and past results in the practice market don't predict future ones."
+        )
+        XCTAssertTrue(term.definition.contains("not real-world data"))
+        XCTAssertTrue(term.definition.contains("not advice"))
+        XCTAssertTrue(term.definition.contains("don't predict future ones"))
+        XCTAssertEqual(
+            term.example(context: .empty),
+            "With $14,000.00 and 14 stocks, each stock gets $1,000.00. If one started at $100.00, that buys 10 shares, worth $1,100.00 at $110.00. The what-if adds up all 14 stocks the same way."
+        )
+
+        let live = GlossaryExampleContext(
+            equity: Decimal(10_420), startingCash: Decimal(10_000),
+            equalWeight: EqualWeightReference(value: Decimal(10_310), symbolCount: 14)
+        )
+        XCTAssertEqual(
+            term.example(context: live),
+            "Your account started with $10,000.00. Split equally across 14 practice-market stocks that day and held, it would be worth $10,310.00 now. Your portfolio is worth $10,420.00."
+        )
+        var single = live
+        single.equalWeight = EqualWeightReference(value: Decimal(10_000), symbolCount: 1)
+        XCTAssertTrue(term.example(context: single).contains("across 1 practice-market stock that day"))
+
+        // Without a recorded reference (an older account), the generic example is used.
+        let noReference = GlossaryExampleContext(equity: Decimal(10_420), startingCash: Decimal(10_000))
+        XCTAssertEqual(term.example(context: noReference), term.fallbackExample)
     }
 
     // MARK: - Component

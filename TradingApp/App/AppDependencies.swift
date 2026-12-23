@@ -14,7 +14,18 @@ struct AppDependencies {
         let simulator = MarketSimulator()
         let inMemory = ProcessInfo.processInfo.arguments.contains("-inMemoryPersistence")
         let persistence = PersistenceController(inMemory: inMemory)
-        let repository = PortfolioRepository(persistenceController: persistence)
+        // A new or reset account records every ticker's live price as its start price.
+        let repository = PortfolioRepository(
+            persistenceController: persistence,
+            startPriceProvider: { [weak simulator] in
+                guard let simulator else { return [:] }
+                var prices: [String: Decimal] = [:]
+                for ticker in simulator.allTickers {
+                    prices[ticker.symbol] = simulator.currentQuote(for: ticker.symbol)?.price
+                }
+                return prices
+            }
+        )
         repository.seedInitialWatchlistIfNeeded(defaultSymbols: MarketUniverse.defaultWatchlistSymbols)
 
         let notificationDeliverer = UserNotificationDeliverer()

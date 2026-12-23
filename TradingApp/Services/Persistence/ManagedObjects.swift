@@ -112,3 +112,11 @@ final class PriceAlertEntity: NSManagedObject {
         )
     }
 }
+
+/// One ticker's price on the day the current account started (or was last reset). Written in
+/// the same save as the account change, so the two never disagree.
+@objc(StartPriceEntity)
+final class StartPriceEntity: NSManagedObject {
+    @NSManaged var symbol: String
+    @NSManaged var price: NSDecimalNumber
+}

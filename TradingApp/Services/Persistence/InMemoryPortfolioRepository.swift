@@ -8,6 +8,7 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
     private let watchlistRelay: BehaviorRelay<[WatchlistEntry]>
     private let ledgerRelay: BehaviorRelay<PortfolioLedgerState>
     private var didSeedWatchlist = false
+    private let startPriceProvider: PortfolioRepository.StartPriceProvider
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
     // Same shape as the Core Data repository: one ledger relay, per-field views of it.
@@ -19,12 +20,25 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
     var account: Observable<AccountSummary> { ledgerRelay.map(\.account).distinctUntilChanged() }
 
     /// `orders` seeds the order history (newest first, like the Core Data repository emits it).
-    init(startingCash: Decimal = Decimal(10_000), orders: [OrderRecord] = []) {
+    /// Like the Core Data repository, the account records `startPriceProvider`'s prices when it's
+    /// created and again on every reset.
+    init(
+        startingCash: Decimal = Decimal(10_000),
+        orders: [OrderRecord] = [],
+        startPriceProvider: @escaping PortfolioRepository.StartPriceProvider = { [:] }
+    ) {
+        self.startPriceProvider = startPriceProvider
         self.watchlistRelay = BehaviorRelay(value: [])
         self.ledgerRelay = BehaviorRelay(value: PortfolioLedgerState(
             account: AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date()),
-            positions: [], orders: orders, limitOrders: [], priceAlerts: []
+            positions: [], orders: orders, limitOrders: [], priceAlerts: [],
+            startPrices: Self.recordable(startPriceProvider())
         ))
+    }
+
+    /// Only prices above zero are recorded, as in the Core Data repository.
+    private static func recordable(_ prices: [String: Decimal]) -> [String: Decimal] {
+        prices.filter { $0.value > .zero }
     }
 
     func seedInitialWatchlistIfNeeded(defaultSymbols: [String]) {
@@ -80,10 +94,11 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
         guard startingCash > .zero else { return .error(TradeError.invalidStartingBalance) }
         let amount = startingCash.rounded(scale: 2)
         let summary = AccountSummary(cash: amount, startingCash: amount, createdAt: Date())
-        // One value, like the Core Data repository. Price alerts are kept.
+        // One value, like the Core Data repository. Price alerts are kept; start prices are replaced.
         ledgerRelay.accept(PortfolioLedgerState(
             account: summary, positions: [], orders: [], limitOrders: [],
-            priceAlerts: ledgerRelay.value.priceAlerts
+            priceAlerts: ledgerRelay.value.priceAlerts,
+            startPrices: Self.recordable(startPriceProvider())
         ))
         return .just(summary)
     }

@@ -17,7 +17,8 @@ final class PortfolioInteractor: PortfolioInteractorProtocol {
     var portfolioSnapshot: Observable<PortfolioSnapshotData> {
         // Two inputs, each internally consistent: the ledger as one value and the quotes with
         // their day start. A fill can't show up as new positions with the old orders or cash.
-        Observable.combineLatest(repository.ledger, marketSimulator.marketDay)
+        // The repository re-sends an unchanged ledger after watchlist edits; those are dropped.
+        Observable.combineLatest(repository.ledger.distinctUntilChanged(), marketSimulator.marketDay)
         .map { ledger, market in
             var bySymbol: [String: Quote] = [:]
             for (ticker, quote) in market.quotes {
@@ -29,6 +30,7 @@ final class PortfolioInteractor: PortfolioInteractorProtocol {
                 orders: ledger.orders,
                 limitOrders: ledger.limitOrders,
                 priceAlerts: ledger.priceAlerts,
+                startPrices: ledger.startPrices,
                 quotesBySymbol: bySymbol,
                 dayStartedAt: market.startedAt
             )
