@@ -11,6 +11,17 @@ struct PortfolioSummaryViewModel: Equatable {
     let buyingPowerText: String
     let equitySeries: [Double]
     let accessibilitySummary: String
+    /// e.g. "Realized from sales: +$12.40". Always shown, "$0.00" before the first sale.
+    let realizedText: String
+    /// e.g. "Realized from sales, made $12.40". Words instead of a "+" or "-" sign.
+    let realizedAccessibilityLabel: String
+}
+
+/// Whether a sale made money, lost money, or broke even (to the cent).
+enum RealizedTone: Equatable {
+    case gain
+    case loss
+    case even
 }
 
 /// Palette slot for an allocation slice. The view maps it to `Theme.Color.vizN`,
@@ -73,6 +84,12 @@ struct PortfolioOrderViewModel: Equatable {
     let detailText: String
     let totalText: String
     let timestampText: String
+    /// Sells only, e.g. "Made $12.40 (+8.30%)", "Lost $5.10 (-3.20%)" or "Broke even". `nil` for buys.
+    let realizedText: String?
+    /// Sells only. The word and sign in `realizedText` carry the meaning; this only picks the color.
+    let realizedTone: RealizedTone?
+    /// The whole row in words, e.g. "Sold 2 shares of AAPL at $190.00 each, $380.00 total. Made $12.40, up 8.30 percent. Mar 3, 14:05".
+    let accessibilityLabel: String
 }
 
 struct PortfolioSnapshotData: Equatable {

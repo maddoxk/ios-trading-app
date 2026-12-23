@@ -1,4 +1,5 @@
 import XCTest
+import RxBlocking
 import RxCocoa
 import RxRelay
 import RxSwift
@@ -328,6 +329,227 @@ final class PortfolioPresenterTests: XCTestCase {
             // Tick 120: $9,000 cash + 10 shares at $220.
             XCTAssertEqual(last?.equitySeries.last, 11_200)
             XCTAssertEqual(last?.equitySeries.first, 10_310, "The oldest points drop off first")
+        }
+    }
+
+    // MARK: - Realized gain/loss
+
+    private let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 100, annualDrift: 0.1, annualVolatility: 0.2)
+    private let ledgerStart = Date(timeIntervalSince1970: 1_700_000_000)
+
+    private func filled(_ side: TradeSide, _ shares: Decimal, at price: Decimal, minute: Double) -> OrderRecord {
+        OrderRecord(id: UUID(), symbol: "AAPL", side: side, shares: shares, price: price, filledAt: ledgerStart.addingTimeInterval(minute * 60))
+    }
+
+    private func snapshot(orders: [OrderRecord], price: Decimal = 100) -> PortfolioSnapshotData {
+        let quote = Quote(ticker: apple, price: price, openPrice: 100, highPrice: price, lowPrice: 100, volume: 1, timestamp: ledgerStart)
+        return PortfolioSnapshotData(
+            account: AccountSummary(cash: Decimal(10_000), startingCash: Decimal(10_000), createdAt: ledgerStart),
+            positions: [], orders: orders, limitOrders: [], priceAlerts: [],
+            quotesBySymbol: ["AAPL": quote]
+        )
+    }
+
+    func testSellRowsSayMadeLostOrBrokeEvenInWordsAndBuyRowsAreUnchanged() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        let gain = filled(.sell, 4, at: 110, minute: 2)
+        let loss = filled(.sell, 2, at: 95, minute: 3)
+        let even = filled(.sell, 1, at: 100, minute: 4)
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let orders = scheduler.createObserver([PortfolioOrderViewModel].self)
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            presenter.ordersDriver.drive(orders).disposed(by: disposeBag)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+
+            // Newest first, the way the repository emits the ledger.
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.snapshot(orders: [even, loss, gain, buy])) }
+            scheduler.start()
+
+            XCTAssertEqual(orders.events.map(\.time), [11])
+            let rows = orders.events.compactMap { $0.value.element }.last ?? []
+            XCTAssertEqual(rows.map(\.realizedText), ["Broke even", "Lost $10.00 (-5.00%)", "Made $40.00 (+10.00%)", nil])
+            XCTAssertEqual(rows.map(\.realizedTone), [.even, .loss, .gain, nil])
+            XCTAssertEqual(rows.map(\.accessibilityLabel), [
+                "Sold 1 share of AAPL at $100.00 each, $100.00 total. Broke even. \(Formatters.dateTime(even.filledAt))",
+                "Sold 2 shares of AAPL at $95.00 each, $190.00 total. Lost $10.00, down 5.00 percent. \(Formatters.dateTime(loss.filledAt))",
+                "Sold 4 shares of AAPL at $110.00 each, $440.00 total. Made $40.00, up 10.00 percent. \(Formatters.dateTime(gain.filledAt))",
+                "Bought 10 shares of AAPL at $100.00 each, $1,000.00 total. \(Formatters.dateTime(buy.filledAt))"
+            ])
+            for row in rows {
+                XCTAssertFalse(row.accessibilityLabel.contains("+"), "VoiceOver reads words, not signs")
+                XCTAssertFalse(row.accessibilityLabel.contains("-"), "VoiceOver reads words, not signs")
+            }
+            let buyRow = rows[3]
+            XCTAssertEqual(buyRow.sideBadgeText, "BUY")
+            XCTAssertEqual(buyRow.detailText, "10 shares @ $100.00")
+            XCTAssertEqual(buyRow.totalText, "$1,000.00")
+            XCTAssertEqual(rows[2].sideBadgeText, "SELL")
+
+            let summary = summaries.events.compactMap { $0.value.element }.last
+            XCTAssertEqual(summary?.realizedText, "Realized from sales: +\u{2060}$30.00")
+            XCTAssertEqual(summary?.realizedAccessibilityLabel, "Realized from sales, made $30.00")
+        }
+    }
+
+    func testRealizedSummaryCopyForNoSalesLossAndBreakEven() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryText(.empty), "Realized from sales: $0.00")
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryAccessibilityLabel(.empty), "Realized from sales, $0.00, no sales yet")
+        let buysOnly = RealizedGainsCalculator.calculate([buy])
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryAccessibilityLabel(buysOnly), "Realized from sales, $0.00, no sales yet")
+
+        let lost = RealizedGainsCalculator.calculate([buy, filled(.sell, 2, at: Decimal(string: "97.45")!, minute: 2)])
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryText(lost), "Realized from sales: -\u{2060}$5.10")
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryAccessibilityLabel(lost), "Realized from sales, lost $5.10")
+
+        let even = RealizedGainsCalculator.calculate([buy, filled(.sell, 2, at: 100, minute: 2)])
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryText(even), "Realized from sales: $0.00")
+        XCTAssertEqual(PortfolioPresenter.realizedSummaryAccessibilityLabel(even), "Realized from sales, broke even")
+    }
+
+    func testRealizedLineHoldsStillOnPriceTicksAndUpdatesWhenASaleFills() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        let sell = filled(.sell, 5, at: 120, minute: 2)
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let orders = scheduler.createObserver([PortfolioOrderViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.ordersDriver.drive(orders).disposed(by: disposeBag)
+
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.snapshot(orders: [buy], price: 110)) }
+            scheduler.scheduleAt(20) { interactor.snapshotSubject.onNext(self.snapshot(orders: [buy], price: 130)) }
+            scheduler.scheduleAt(30) { interactor.snapshotSubject.onNext(self.snapshot(orders: [sell, buy], price: 120)) }
+            scheduler.scheduleAt(40) { interactor.snapshotSubject.onNext(self.snapshot(orders: [sell, buy], price: 90)) }
+            scheduler.start()
+
+            XCTAssertEqual(summaries.events.map(\.time), [11, 21, 31, 41])
+            XCTAssertEqual(summaries.events.compactMap { $0.value.element?.realizedText }, [
+                "Realized from sales: $0.00",
+                "Realized from sales: $0.00",
+                "Realized from sales: +\u{2060}$100.00",
+                "Realized from sales: +\u{2060}$100.00"
+            ], "Price moves change unrealized results only")
+            let rows = orders.events.compactMap { $0.value.element }
+            XCTAssertEqual(rows.map { $0.compactMap(\.realizedText) }, [[], [], ["Made $100.00 (+20.00%)"], ["Made $100.00 (+20.00%)"]])
+        }
+    }
+
+    func testRealizedInfoTapUsesTheUsersTotalOnceThereIsASale() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        let sell = filled(.sell, 4, at: 110, minute: 2)
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let router = SpyPortfolioRouter()
+            let presenter = PortfolioPresenter(interactor: interactor, router: router)
+            presenter.summaryDriver.drive().disposed(by: disposeBag)
+
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.snapshot(orders: [buy])) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.realizedVsUnrealized) }
+            scheduler.scheduleAt(30) { interactor.snapshotSubject.onNext(self.snapshot(orders: [sell, buy])) }
+            scheduler.scheduleAt(40) { presenter.didTapInfo(.realizedVsUnrealized) }
+            scheduler.start()
+
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.realizedVsUnrealized, .realizedVsUnrealized])
+            let beforeSale = router.glossaryRequests[0].1
+            XCTAssertNil(beforeSale.realizedTotal)
+            let term = Glossary.term(.realizedVsUnrealized)
+            XCTAssertEqual(term.example(context: beforeSale), term.fallbackExample)
+
+            let afterSale = router.glossaryRequests[1].1
+            XCTAssertEqual(afterSale.realizedTotal, 40)
+            XCTAssertEqual(
+                term.example(context: afterSale),
+                "From the shares you've sold in this practice account, you made $40.00 in total. That's realized, so it won't change as prices move. Shares you still own have an unrealized gain or loss that keeps changing."
+            )
+        }
+    }
+
+    func testResetClearsSellRowsAndRealizedTotal() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        let sell = filled(.sell, 4, at: 110, minute: 2)
+        let repository = InMemoryPortfolioRepository(orders: [sell, buy])
+        let interactor = PortfolioInteractor(marketSimulator: FakeMarketSimulator(), repository: repository)
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let orders = scheduler.createObserver([PortfolioOrderViewModel].self)
+            scheduler.scheduleAt(10) {
+                presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+                presenter.ordersDriver.drive(orders).disposed(by: disposeBag)
+            }
+            scheduler.scheduleAt(20) {
+                _ = repository.resetAccount(startingCash: Decimal(1_000)).subscribe()
+            }
+            scheduler.start()
+
+            XCTAssertEqual(summaries.events.first?.value.element?.realizedText, "Realized from sales: +\u{2060}$40.00")
+            XCTAssertEqual(orders.events.first?.value.element?.first?.realizedText, "Made $40.00 (+10.00%)")
+
+            let lastSummary = summaries.events.last?.value.element
+            XCTAssertEqual(lastSummary?.realizedText, "Realized from sales: $0.00")
+            XCTAssertEqual(lastSummary?.realizedAccessibilityLabel, "Realized from sales, $0.00, no sales yet")
+            XCTAssertEqual(lastSummary?.totalValueText, "$1,000.00")
+            XCTAssertEqual(orders.events.last?.value.element, [], "No old sell rows remain")
+        }
+    }
+
+    func testRowsAndSummaryUpdateLiveAfterAMarketSellAndALimitSellFill() throws {
+        let repository = PortfolioRepository(persistenceController: PersistenceController(inMemory: true))
+        let simulator = FakeMarketSimulator()
+        let interactor = PortfolioInteractor(marketSimulator: simulator, repository: repository)
+        let scheduler = TestScheduler(initialClock: 0)
+        try SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let orders = scheduler.createObserver([PortfolioOrderViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.ordersDriver.drive(orders).disposed(by: disposeBag)
+
+            // Each repository write publishes on main; the Drivers then deliver one virtual tick later.
+            var clock = 0
+            func settle() {
+                clock += 10
+                scheduler.advanceTo(clock)
+            }
+            func latestRealized() -> (summary: String?, rows: [String]) {
+                (summaries.events.last?.value.element?.realizedText,
+                 orders.events.last?.value.element?.compactMap(\.realizedText) ?? [])
+            }
+            settle()
+            XCTAssertEqual(latestRealized().summary, "Realized from sales: $0.00")
+
+            _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .buy, shares: 10, price: 180)).toBlocking().single()
+            settle()
+            simulator.emitQuote(symbol: "AAPL", price: 190)
+            settle()
+            XCTAssertEqual(latestRealized().summary, "Realized from sales: $0.00")
+            XCTAssertEqual(latestRealized().rows, [])
+
+            _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .sell, shares: 4, price: 190)).toBlocking().single()
+            settle()
+            XCTAssertEqual(latestRealized().summary, "Realized from sales: +\u{2060}$40.00")
+            XCTAssertEqual(latestRealized().rows, ["Made $40.00 (+5.56%)"])
+
+            let limit = try repository.placeLimitOrder(
+                LimitOrderRequest(symbol: "AAPL", side: .sell, shares: 2, limitPrice: 170)
+            ).toBlocking().single()
+            _ = try repository.fillLimitOrder(id: limit.id, fillPrice: 170).toBlocking().single()
+            settle()
+            XCTAssertEqual(latestRealized().summary, "Realized from sales: +\u{2060}$20.00")
+            XCTAssertEqual(latestRealized().rows, ["Lost $20.00 (-5.56%)", "Made $40.00 (+5.56%)"], "Newest first")
         }
     }
 

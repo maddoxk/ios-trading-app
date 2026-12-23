@@ -14,6 +14,7 @@ enum GlossaryKey: String, CaseIterable {
     case positionGainLoss = "position_gain_loss"
     case diversification
     case startingBalance = "starting_balance"
+    case realizedVsUnrealized = "realized_vs_unrealized"
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -30,6 +31,8 @@ struct GlossaryExampleContext: Equatable {
     var avgCost: Decimal?
     var lastPrice: Decimal?
     var limitPrice: Decimal?
+    /// Total realized from sales. Leave it `nil` when nothing has been sold yet.
+    var realizedTotal: Decimal?
 
     static let empty = GlossaryExampleContext()
 }
@@ -201,6 +204,16 @@ enum Glossary {
                     return "Your account started with \(Formatters.currency(start)). Every gain or loss in your total return is measured from that amount."
                 }
             )
+
+        case .realizedVsUnrealized:
+            return GlossaryTerm(
+                key: key,
+                title: "Realized vs. unrealized",
+                spokenName: "realized versus unrealized gain or loss",
+                definition: "Realized gain or loss is what you actually made or lost on shares you sold. Unrealized is the gain or loss on shares you still own, and it changes as the price moves.",
+                fallbackExample: "Buy 10 shares at $100.00, then sell 4 at $110.00. You've realized a $40.00 gain. If the price stays at $110.00, the 6 shares you still own show a $60.00 unrealized gain, which keeps changing with the price until you sell.",
+                liveExample: realizedExample
+            )
         }
     }
 
@@ -238,6 +251,19 @@ enum Glossary {
         let delta = (equity - start).rounded(scale: 2)
         let change = Formatters.signedDeltaAndPercent(delta: delta, percentRatio: delta / start)
         return "You started with \(Formatters.currency(start)) and now have \(Formatters.currency(equity)). That's a total return of \(change)."
+    }
+
+    private static func realizedExample(_ context: GlossaryExampleContext) -> String? {
+        guard let total = context.realizedTotal?.rounded(scale: 2) else { return nil }
+        let result: String
+        if total > .zero {
+            result = "made \(Formatters.currency(total))"
+        } else if total < .zero {
+            result = "lost \(Formatters.currency(-total))"
+        } else {
+            result = "broke even"
+        }
+        return "From the shares you've sold in this practice account, you \(result) in total. That's realized, so it won't change as prices move. Shares you still own have an unrealized gain or loss that keeps changing."
     }
 
     private static func positionGainLossExample(_ context: GlossaryExampleContext) -> String? {

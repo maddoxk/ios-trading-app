@@ -9,7 +9,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     private let router: PortfolioRouterProtocol
     private let disposeBag = DisposeBag()
     /// Most recent snapshot, kept so info taps can build examples from the user's own numbers.
-    private var latestSnapshot: PortfolioSnapshotData?
+    private var latestSnapshot: AnalyzedSnapshot?
     private let sectorBySymbol: [String: String]
 
     /// Ticks arrive every 500 ms; the mix is shown at most once a second.
@@ -27,14 +27,27 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         self.sectorBySymbol = sectorBySymbol
     }
 
+    /// A snapshot plus what its order ledger has realized, replayed once per snapshot and
+    /// shared by the summary and order history (pure, so it can run on the simulator queue).
+    private struct AnalyzedSnapshot {
+        let snapshot: PortfolioSnapshotData
+        let realized: RealizedGains
+    }
+
+    private lazy var sharedAnalyzedSnapshot: Observable<AnalyzedSnapshot> = {
+        interactor.portfolioSnapshot
+            .map { AnalyzedSnapshot(snapshot: $0, realized: RealizedGainsCalculator.calculate($0.orders)) }
+            .share(replay: 1, scope: .whileConnected)
+    }()
+
     private lazy var sharedSnapshot: Observable<PortfolioSnapshotData> = {
-        interactor.portfolioSnapshot.share(replay: 1, scope: .whileConnected)
+        sharedAnalyzedSnapshot.map(\.snapshot)
     }()
 
     /// Snapshots can arrive on the simulator queue. The Driver delivers on main (via
     /// `SharingScheduler`), so the cache read by info taps is only ever touched on main.
-    private lazy var cachingSnapshotDriver: Driver<PortfolioSnapshotData> = {
-        sharedSnapshot
+    private lazy var cachingSnapshotDriver: Driver<AnalyzedSnapshot> = {
+        sharedAnalyzedSnapshot
             .asDriver(onErrorDriveWith: .empty())
             .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
     }()
@@ -51,7 +64,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         var historyAccount: (createdAt: Date, startingCash: Decimal)?
 
         return cachingSnapshotDriver
-            .map { snapshot in
+            .map { analyzed in
+                let snapshot = analyzed.snapshot
                 let account = snapshot.account
                 if let historyAccount,
                    historyAccount.createdAt != account.createdAt || historyAccount.startingCash != account.startingCash {
@@ -91,7 +105,9 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                     cashText: Formatters.currency(snapshot.account.cash),
                     buyingPowerText: Formatters.currency(snapshot.account.cash),
                     equitySeries: equityHistory,
-                    accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))"
+                    accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))",
+                    realizedText: Self.realizedSummaryText(analyzed.realized),
+                    realizedAccessibilityLabel: Self.realizedSummaryAccessibilityLabel(analyzed.realized)
                 )
             }
     }()
@@ -233,23 +249,84 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }()
 
     lazy var ordersDriver: Driver<[PortfolioOrderViewModel]> = {
-        sharedSnapshot
-            .map { snapshot in
-                snapshot.orders.map { order in
-                    let total = PortfolioMath.estimatedOrderTotal(shares: order.shares, price: order.price)
-                    return PortfolioOrderViewModel(
-                        id: order.id,
-                        symbol: order.symbol,
-                        side: order.side,
-                        sideBadgeText: order.side == .buy ? "BUY" : "SELL",
-                        detailText: "\(Formatters.sharesLabel(order.shares)) @ \(Formatters.currency(order.price))",
-                        totalText: Formatters.currency(total),
-                        timestampText: Formatters.dateTime(order.filledAt)
-                    )
+        sharedAnalyzedSnapshot
+            .map { analyzed in
+                analyzed.snapshot.orders.map { order in
+                    Self.orderViewModel(order, sale: analyzed.realized.salesByOrderId[order.id])
                 }
             }
             .asDriver(onErrorJustReturn: [])
     }()
+
+    // MARK: - Realized gain/loss copy
+
+    static func orderViewModel(_ order: OrderRecord, sale: RealizedSale?) -> PortfolioOrderViewModel {
+        let total = Formatters.currency(PortfolioMath.estimatedOrderTotal(shares: order.shares, price: order.price))
+        let price = Formatters.currency(order.price)
+        let shares = Formatters.sharesLabel(order.shares)
+        let timestamp = Formatters.dateTime(order.filledAt)
+        let verb = order.side == .buy ? "Bought" : "Sold"
+        var spoken = "\(verb) \(shares) of \(order.symbol) at \(price) each, \(total) total."
+
+        let tone = sale.map { realizedTone($0.realizedAmount) }
+        var realizedText: String?
+        if let sale, let tone {
+            let amount = Formatters.currency(abs(sale.realizedAmount))
+            let percent = Formatters.percent(sale.realizedPercent)
+            let spokenPercent = abs((sale.realizedPercent * 100).rounded(scale: 2)).doubleValue
+            switch tone {
+            case .gain:
+                realizedText = "Made \(amount) (\(percent))"
+                spoken += String(format: " Made %@, up %.2f percent.", amount, spokenPercent)
+            case .loss:
+                realizedText = "Lost \(amount) (\(percent))"
+                spoken += String(format: " Lost %@, down %.2f percent.", amount, spokenPercent)
+            case .even:
+                realizedText = "Broke even"
+                spoken += " Broke even."
+            }
+        }
+
+        return PortfolioOrderViewModel(
+            id: order.id,
+            symbol: order.symbol,
+            side: order.side,
+            sideBadgeText: order.side == .buy ? "BUY" : "SELL",
+            detailText: "\(shares) @ \(price)",
+            totalText: total,
+            timestampText: timestamp,
+            realizedText: realizedText,
+            realizedTone: tone,
+            accessibilityLabel: "\(spoken) \(timestamp)"
+        )
+    }
+
+    /// Judged on the cent-rounded amount, so a $0.00 result reads "Broke even", never "Made $0.00".
+    static func realizedTone(_ amount: Decimal) -> RealizedTone {
+        let cents = amount.rounded(scale: 2)
+        if cents > .zero { return .gain }
+        if cents < .zero { return .loss }
+        return .even
+    }
+
+    /// A word joiner (U+2060) after the sign keeps "-$5.10" together when the line wraps at
+    /// large text sizes. It's invisible, and VoiceOver reads `realizedSummaryAccessibilityLabel`.
+    static func realizedSummaryText(_ realized: RealizedGains) -> String {
+        let amount = Formatters.signedCurrency(realized.total)
+        let glued = amount.first.map { "+-".contains($0) } == true
+            ? "\(amount.prefix(1))\u{2060}\(amount.dropFirst())"
+            : amount
+        return "Realized from sales: \(glued)"
+    }
+
+    static func realizedSummaryAccessibilityLabel(_ realized: RealizedGains) -> String {
+        guard !realized.salesByOrderId.isEmpty else { return "Realized from sales, $0.00, no sales yet" }
+        switch realizedTone(realized.total) {
+        case .gain: return "Realized from sales, made \(Formatters.currency(realized.total.rounded(scale: 2)))"
+        case .loss: return "Realized from sales, lost \(Formatters.currency(-realized.total.rounded(scale: 2)))"
+        case .even: return "Realized from sales, broke even"
+        }
+    }
 
     func didSelectPosition(symbol: String) {
         router.showStockDetail(for: symbol)
@@ -280,7 +357,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     /// Account-level numbers plus the first position (for the positions header example).
     /// Without a snapshot yet, the empty context makes every term use its generic example.
     private func glossaryContext() -> GlossaryExampleContext {
-        guard let snapshot = latestSnapshot else { return .empty }
+        guard let analyzed = latestSnapshot else { return .empty }
+        let snapshot = analyzed.snapshot
         let equity = PortfolioMath.totalEquity(
             cash: snapshot.account.cash,
             positions: snapshot.positions,
@@ -294,7 +372,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             startingCash: snapshot.account.startingCash,
             shares: position?.shares,
             avgCost: position?.avgCost,
-            lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost }
+            lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost },
+            realizedTotal: analyzed.realized.salesByOrderId.isEmpty ? nil : analyzed.realized.total
         )
     }
 }

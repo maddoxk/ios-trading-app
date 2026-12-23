@@ -65,7 +65,7 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(allocationBar.waitForExistence(timeout: 5))
         XCTAssertEqual(allocationBar.value as? String, "Cash 100 percent")
         XCTAssertTrue(app.staticTexts["portfolio_allocation_insight"].label.hasPrefix("You're all in cash"))
-        XCTAssertTrue(app.staticTexts["No open positions"].waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollToEmptyPositions(in: app))
 
         app.tabBars.buttons["Watchlist"].tap()
         app.cells["watchlist_cell_AAPL"].tap()
@@ -203,8 +203,40 @@ final class TradingAppUITests: XCTestCase {
         let showsNewBalance = NSPredicate(format: "label == %@", freshSummary)
         wait(for: [expectation(for: showsNewBalance, evaluatedWith: total)], timeout: 5)
         XCTAssertFalse(app.cells["portfolio_position_AAPL"].exists, "The bought position is gone")
-        XCTAssertTrue(app.staticTexts["No open positions"].waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollToEmptyPositions(in: app))
         XCTAssertEqual(app.images["portfolio_allocation_bar"].value as? String, "Cash 100 percent")
+    }
+
+    func testSellingShowsWhatTheSaleMadeOrLost() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+
+        // Buy one share, then sell it from the same screen.
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buyButton.waitForExistence(timeout: 5))
+        buyButton.tap()
+        completeOneShareTrade(in: app)
+
+        let sellButton = app.buttons["stock_detail_sell_button"]
+        wait(for: [expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: sellButton)], timeout: 5)
+        sellButton.tap()
+        completeOneShareTrade(in: app)
+
+        app.tabBars.buttons["Portfolio"].tap()
+
+        // The simulated price may or may not have moved, so any of the three results is right.
+        let realizedTotal = app.staticTexts["portfolio_realized_total"]
+        XCTAssertTrue(realizedTotal.waitForExistence(timeout: 5))
+        XCTAssertTrue(realizedTotal.label.hasPrefix("Realized from sales, "), realizedTotal.label)
+        XCTAssertFalse(realizedTotal.label.contains("no sales yet"), realizedTotal.label)
+
+        let sellRow = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Sold 1 share of AAPL")).firstMatch
+        for _ in 0..<4 where !sellRow.exists {
+            app.collectionViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(sellRow.waitForExistence(timeout: 5))
+        let showsResult = ["Made $", "Lost $", "Broke even"].contains { sellRow.label.contains($0) }
+        XCTAssertTrue(showsResult, sellRow.label)
     }
 
     func testWelcomePagesThroughToStartAndStaysDismissedAfterRelaunch() {
@@ -258,6 +290,28 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["onboarding_screen"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.cells["watchlist_cell_AAPL"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.cells["watchlist_cell_AAPL"].isHittable)
+    }
+
+    /// The empty-positions callout sits below the summary and diversification cards, so on
+    /// shorter screens it starts off screen. Scrolls until it's loaded (at most three swipes).
+    private func scrollToEmptyPositions(in app: XCUIApplication) -> Bool {
+        let callout = app.staticTexts["No open positions"]
+        for _ in 0..<3 where !callout.waitForExistence(timeout: 2) {
+            app.collectionViews.firstMatch.swipeUp()
+        }
+        return callout.waitForExistence(timeout: 5)
+    }
+
+    /// Enters 1 share on the open Trade sheet, holds to confirm and closes the receipt.
+    private func completeOneShareTrade(in app: XCUIApplication) {
+        let keyOne = app.buttons["keypad_key_1"]
+        XCTAssertTrue(keyOne.waitForExistence(timeout: 5))
+        keyOne.tap()
+        app.buttons["trade_hold_confirm_button"].press(forDuration: 0.85)
+        let doneButton = app.buttons["trade_done_button"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        doneButton.tap()
+        XCTAssertTrue(doneButton.waitForNonExistence(timeout: 5))
     }
 
     /// Clears the saved "seen" flag so the welcome shows whatever state the simulator is in.

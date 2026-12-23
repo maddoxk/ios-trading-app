@@ -14,6 +14,8 @@ final class PortfolioHeaderCell: UICollectionViewCell {
     private let portfolioValueInfo = AppInfoButton(key: .portfolioValue)
     private let totalReturnInfo = AppInfoButton(key: .totalReturn)
     private let buyingPowerInfo = AppInfoButton(key: .cashAndBuyingPower)
+    private let realizedLabel = UILabel()
+    private let realizedInfo = AppInfoButton(key: .realizedVsUnrealized)
 
     /// Called with the tapped term's key; the view controller forwards it to the presenter.
     var onInfoTap: ((GlossaryKey) -> Void)?
@@ -57,18 +59,26 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         // One explainer covers both rows, since "why are there two?" is the question.
         let bpRow = makeBalanceRow(title: "Buying Power", valueLabel: buyingPowerValueLabel, info: buyingPowerInfo)
 
-        for button in [portfolioValueInfo, totalReturnInfo, buyingPowerInfo] {
+        realizedLabel.font = Theme.Font.dataStrong
+        realizedLabel.textColor = Theme.Color.textSecondary
+        realizedLabel.adjustsFontForContentSizeCategory = true
+        realizedLabel.numberOfLines = 0
+        realizedLabel.accessibilityIdentifier = "portfolio_realized_total"
+
+        for button in [portfolioValueInfo, totalReturnInfo, buyingPowerInfo, realizedInfo] {
             button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
         }
 
         let captionRow = AppInfoButton.captionRow(captionLabel, button: portfolioValueInfo, fillsWidth: true)
         let tagRow = AppInfoButton.captionRow(pnlTag, button: totalReturnInfo, fillsWidth: true)
         tagRow.spacing = Theme.Space.s1
+        let realizedRow = AppInfoButton.captionRow(realizedLabel, button: realizedInfo, fillsWidth: true)
 
         let stack = UIStackView(arrangedSubviews: [
             captionRow,
             totalValueLabel,
             tagRow,
+            realizedRow,
             chartView,
             divider,
             cashRow,
@@ -80,6 +90,7 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         // The caption row's 44pt info target already adds vertical room.
         stack.setCustomSpacing(0, after: captionRow)
         stack.setCustomSpacing(0, after: totalValueLabel)
+        stack.setCustomSpacing(0, after: tagRow)
 
         panel.addSubview(stack)
         stack.pinEdges(
@@ -122,5 +133,7 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         chartView.configure(points: vm.equitySeries, isPositive: vm.isPositive)
         cashValueLabel.text = vm.cashText
         buyingPowerValueLabel.text = vm.buyingPowerText
+        realizedLabel.text = vm.realizedText
+        realizedLabel.accessibilityLabel = vm.realizedAccessibilityLabel
     }
 }
