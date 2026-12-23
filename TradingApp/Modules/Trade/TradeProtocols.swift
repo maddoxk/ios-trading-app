@@ -62,6 +62,13 @@ struct KeypadEntryBuffer: Equatable {
     }
 }
 
+/// How a market order's size is entered: a share count, or a dollar amount ("Buy $50 of COST").
+/// Limit orders are always entered in shares.
+enum TradeEntryMode: CaseIterable, Equatable {
+    case shares
+    case amount
+}
+
 enum TradeInputField: Equatable {
     case shares
     case limitPrice
@@ -73,9 +80,28 @@ struct TradeViewModel: Equatable {
     let side: TradeSide
     let orderType: OrderType
     let activeField: TradeInputField
+    let entryMode: TradeEntryMode
+    /// The Shares / Amount toggle only shows for market orders.
+    let showsEntryModeControl: Bool
+    /// Shown in place of the toggle for limit orders ("Limit orders use shares.").
+    let entryModeNote: String?
     let orderTypeText: String
     let livePriceText: String
+    /// "Shares" or "Amount".
+    let quantityCaption: String
+    /// What's typed: a share count ("2.5") or, in Amount mode, dollars ("$50").
     let quantityText: String
+    /// Spoken form of `quantityText` in Amount mode ("50 dollars"); `nil` reads the text as is.
+    let quantityAccessibilityLabel: String?
+    /// Amount mode only: "≈ 0.0546 shares at $914.22".
+    let estimateText: String?
+    /// The estimate as VoiceOver reads it, without the "≈" symbol.
+    let estimateAccessibilityLabel: String?
+    /// Amount mode only: how the share count is rounded and priced.
+    let estimateNote: String?
+    /// "Sell All" shows on market sells while a position is held.
+    let showsSellAll: Bool
+    let sellAllAccessibilityHint: String?
     let limitPriceText: String
     let estimatedTotalText: String
     let balanceLabelText: String
@@ -88,6 +114,8 @@ struct TradeFillSummary: Equatable {
     let title: String
     let detail: String
     let totalText: String
+    /// Amount orders only, when the real total differs from what was entered.
+    var note: String? = nil
 }
 
 protocol TradeViewProtocol: AnyObject {}
@@ -108,6 +136,10 @@ protocol TradePresenterProtocol: AnyObject {
 
     func selectOrderType(_ type: OrderType)
     func selectInputField(_ field: TradeInputField)
+    /// Switches between share and dollar entry (market orders only). Clears what was typed.
+    func selectEntryMode(_ mode: TradeEntryMode)
+    /// Fills in every share owned (switching to share entry), so a position can be closed exactly.
+    func sellAll()
     func handleKeypad(_ input: KeypadInput)
     func confirmOrder()
     func didTapInfo(_ key: GlossaryKey)

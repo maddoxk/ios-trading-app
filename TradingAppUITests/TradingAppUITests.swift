@@ -239,6 +239,68 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(showsResult, sellRow.label)
     }
 
+    func testBuyingByDollarAmountMakesAFractionalPosition() {
+        let app = launchApp()
+        app.cells["watchlist_cell_AAPL"].tap()
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buyButton.waitForExistence(timeout: 5))
+        buyButton.tap()
+
+        let entryMode = app.segmentedControls["trade_entry_mode_control"]
+        XCTAssertTrue(entryMode.waitForExistence(timeout: 5))
+        XCTAssertTrue(entryMode.buttons["Shares"].isSelected, "Shares is the default")
+        entryMode.buttons["Amount"].tap()
+        for key in ["5", "0"] {
+            app.buttons["keypad_key_\(key)"].tap()
+        }
+
+        let amount = app.staticTexts["trade_quantity_label"]
+        XCTAssertEqual(amount.label, "50 dollars", "VoiceOver reads the amount as words")
+        let estimate = app.staticTexts["trade_amount_estimate_label"]
+        XCTAssertTrue(estimate.waitForExistence(timeout: 5))
+        XCTAssertTrue(estimate.label.hasPrefix("About 0."), estimate.label)
+        XCTAssertFalse(estimate.label.contains("≈"), "No bare symbol for VoiceOver")
+
+        // The explainer stacks over the sheet and leaves the typed amount alone.
+        app.buttons["info_fractional_shares"].tap()
+        let title = app.staticTexts["glossary_title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "Fractional shares")
+        app.buttons["glossary_done_button"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(amount.label, "50 dollars")
+        XCTAssertTrue(entryMode.buttons["Amount"].isSelected)
+
+        // Limit orders are share-only.
+        app.buttons["Limit"].tap()
+        XCTAssertTrue(app.staticTexts["trade_entry_mode_note"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["trade_entry_mode_note"].label, "Limit orders use shares.")
+        XCTAssertFalse(entryMode.exists)
+        app.buttons["Market"].tap()
+        XCTAssertTrue(entryMode.waitForExistence(timeout: 5))
+        entryMode.buttons["Amount"].tap()
+        for key in ["5", "0"] {
+            app.buttons["keypad_key_\(key)"].tap()
+        }
+        XCTAssertEqual(amount.label, "50 dollars")
+
+        app.buttons["trade_hold_confirm_button"].press(forDuration: 0.85)
+        let doneButton = app.buttons["trade_done_button"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "You asked for $50.00")).firstMatch.exists
+            || app.staticTexts["Total $50.00"].exists, "The receipt explains any leftover")
+        doneButton.tap()
+
+        app.tabBars.buttons["Portfolio"].tap()
+        let position = app.cells["portfolio_position_AAPL"]
+        for _ in 0..<3 where !position.exists {
+            app.collectionViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(position.waitForExistence(timeout: 5))
+        let fractional = NSPredicate(format: "label MATCHES %@", "AAPL, 0\\.\\d+ shares, .*")
+        XCTAssertTrue(fractional.evaluate(with: position), position.label)
+    }
+
     func testWelcomePagesThroughToStartAndStaysDismissedAfterRelaunch() {
         let app = launchWelcome()
 

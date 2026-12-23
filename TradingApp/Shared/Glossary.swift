@@ -15,6 +15,7 @@ enum GlossaryKey: String, CaseIterable {
     case diversification
     case startingBalance = "starting_balance"
     case realizedVsUnrealized = "realized_vs_unrealized"
+    case fractionalShares = "fractional_shares"
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -33,6 +34,8 @@ struct GlossaryExampleContext: Equatable {
     var limitPrice: Decimal?
     /// Total realized from sales. Leave it `nil` when nothing has been sold yet.
     var realizedTotal: Decimal?
+    /// A dollar amount the user typed on the Trade sheet, if they're entering one.
+    var amount: Decimal?
 
     static let empty = GlossaryExampleContext()
 }
@@ -214,6 +217,16 @@ enum Glossary {
                 fallbackExample: "Buy 10 shares at $100.00, then sell 4 at $110.00. You've realized a $40.00 gain. If the price stays at $110.00, the 6 shares you still own show a $60.00 unrealized gain, which keeps changing with the price until you sell.",
                 liveExample: realizedExample
             )
+
+        case .fractionalShares:
+            return GlossaryTerm(
+                key: key,
+                title: "Fractional shares",
+                spokenName: "a fractional share",
+                definition: "You don't have to buy a whole share. You can own part of one, and its value moves with the stock price just like a whole share.",
+                fallbackExample: "If a stock is $500.00 a share, $50.00 buys 0.1 of a share. If the price rises to $550.00, that part is worth $55.00.",
+                liveExample: fractionalSharesExample
+            )
         }
     }
 
@@ -264,6 +277,16 @@ enum Glossary {
             result = "broke even"
         }
         return "From the shares you've sold in this practice account, you \(result) in total. That's realized, so it won't change as prices move. Shares you still own have an unrealized gain or loss that keeps changing."
+    }
+
+    private static func fractionalSharesExample(_ context: GlossaryExampleContext) -> String? {
+        guard let price = context.lastPrice, price > .zero else { return nil }
+        let stock = context.symbol ?? "this stock"
+        let amount = context.amount.flatMap { $0 > .zero ? $0 : nil } ?? Decimal(50)
+        let shares = PortfolioMath.sharesForAmount(amount, price: price)
+        guard shares > .zero else { return nil }
+        let portion = shares < 1 ? "\(Formatters.shares(shares)) of a share" : Formatters.sharesLabel(shares)
+        return "In this practice account, \(Formatters.currency(amount)) of \(stock) at \(Formatters.currency(price)) is about \(portion). Its value goes up and down with the price."
     }
 
     private static func positionGainLossExample(_ context: GlossaryExampleContext) -> String? {

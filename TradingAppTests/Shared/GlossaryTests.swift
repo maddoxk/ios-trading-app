@@ -176,6 +176,36 @@ final class GlossaryTests: XCTestCase {
 
     // MARK: - Component
 
+    func testFractionalSharesCopyAndLiveExamples() {
+        let term = Glossary.term(.fractionalShares)
+        XCTAssertEqual(term.title, "Fractional shares")
+        XCTAssertEqual(term.accessibilityLabel, "What is a fractional share?")
+        XCTAssertEqual(GlossaryKey.fractionalShares.accessibilityIdentifier, "info_fractional_shares")
+        XCTAssertEqual(
+            term.definition,
+            "You don't have to buy a whole share. You can own part of one, and its value moves with the stock price just like a whole share."
+        )
+        XCTAssertEqual(
+            term.example(context: .empty),
+            "If a stock is $500.00 a share, $50.00 buys 0.1 of a share. If the price rises to $550.00, that part is worth $55.00."
+        )
+
+        // With a quote but nothing typed, the example uses $50.
+        let quoteOnly = GlossaryExampleContext(symbol: "COST", lastPrice: Decimal(string: "914.22")!)
+        XCTAssertEqual(
+            term.example(context: quoteOnly),
+            "In this practice account, $50.00 of COST at $914.22 is about 0.0546 of a share. Its value goes up and down with the price."
+        )
+
+        // A typed amount that buys more than one share says "shares", not "of a share".
+        var cheap = GlossaryExampleContext(symbol: "AMD", lastPrice: Decimal(string: "160.37")!)
+        cheap.amount = Decimal(500)
+        XCTAssertEqual(
+            term.example(context: cheap),
+            "In this practice account, $500.00 of AMD at $160.37 is about 3.1177 shares. Its value goes up and down with the price."
+        )
+    }
+
     func testInfoButtonMeetsMinimumHitTargetAndAccessibility() {
         let button = AppInfoButton(key: .estimatedTotal)
         // Lay it out the way screens do (hugging inside a stack) and measure the real frame.
