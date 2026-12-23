@@ -42,8 +42,14 @@ enum Theme {
         static let actionDangerHover = hex(0xE64800)
 
         // Accent & Focus
-        static let focusRing = dynamic(dark: 0xFFD60A, light: 0xB38F00)
-        static let accent = dynamic(dark: 0xFFD60A, light: 0xB38F00)
+        /// Active field and selected option border. The light value matches `accent`: at least 3:1 against
+        /// every surface it sits on and against the `borderControl` / `borderSubtle` it replaces.
+        static let focusRing = dynamic(dark: 0xFFD60A, light: 0x786000)
+        /// Accent foreground: tag text, info glyphs, the selected tab, nav bar tint, chart crosshair.
+        /// Never a fill (yellow fills use `actionPrimary` / `selectionBg`), so the light value is the same
+        /// deep gold as `textLink`, keeping at least 4.5:1 on every light surface. See `ThemeContrastTests`.
+        /// The `AccentColor` asset (system tint for alerts and the search bar) uses the same light value.
+        static let accent = dynamic(dark: 0xFFD60A, light: 0x786000)
         static let selectionBg = dynamicRGBA(
             dark: (255, 214, 10, 0.16),
             light: (255, 214, 10, 0.25)
