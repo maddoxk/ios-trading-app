@@ -116,7 +116,11 @@ final class OnboardingPresenterTests: XCTestCase {
 
     func testCopyGivesNoAdviceAndPromisesNoReturns() {
         let pages = OnboardingPresenter.makePages(startingCash: Decimal(10_000))
-        let text = (pages.flatMap { [$0.title, $0.body, $0.note ?? ""] + $0.steps.map(\.text) }
+        // Both what's shown and what VoiceOver says.
+        let text = (pages.flatMap { page in
+            [page.title, page.titleAccessibilityLabel, page.body, page.bodyAccessibilityLabel, page.note ?? ""]
+                + page.steps.map(\.text) + page.steps.map(\.accessibilityLabel)
+        }
             + [OnboardingCopy.skipTitle, OnboardingCopy.nextTitle, OnboardingCopy.startTitle, OnboardingCopy.skipHint])
             .joined(separator: " ")
             .lowercased()
@@ -135,7 +139,9 @@ final class OnboardingPresenterTests: XCTestCase {
         let interactor = FakeOnboardingInteractor()
         let states = run(interactor: interactor, router: router) { presenter in
             presenter.didTapPrimary()
+            presenter.didShowPage(1)
             presenter.didTapPrimary()
+            presenter.didShowPage(2)
         }
 
         XCTAssertEqual(states.map(\.currentPage), [0, 1, 2])
@@ -157,6 +163,49 @@ final class OnboardingPresenterTests: XCTestCase {
         XCTAssertEqual(states.map(\.currentPage), [0, 2, 0])
     }
 
+    func testRapidSecondNextOnPageTwoIsIgnoredUntilPageThreeIsShown() {
+        let router = SpyOnboardingRouter()
+        let interactor = FakeOnboardingInteractor()
+        var dismissesBeforePageThreeShown = -1
+        let states = run(interactor: interactor, router: router) { presenter in
+            presenter.didTapPrimary()
+            presenter.didShowPage(1)
+            // Double tap on page 2: the second tap would land on "Start Practicing".
+            presenter.didTapPrimary()
+            presenter.didTapPrimary()
+            presenter.didTapPrimary()
+            dismissesBeforePageThreeShown = router.dismissCount
+            // Once page 3 is on screen, Start Practicing works.
+            presenter.didShowPage(2)
+            presenter.didTapPrimary()
+        }
+        XCTAssertEqual(dismissesBeforePageThreeShown, 0, "Taps during the page change must not finish")
+        XCTAssertEqual(states.map(\.currentPage), [0, 1, 2])
+        XCTAssertEqual(interactor.markCount, 1)
+        XCTAssertEqual(router.dismissCount, 1)
+    }
+
+    func testSkipStillWorksWhileAPageChangeIsInProgress() {
+        let router = SpyOnboardingRouter()
+        let interactor = FakeOnboardingInteractor()
+        _ = run(interactor: interactor, router: router) { presenter in
+            presenter.didTapPrimary()
+            presenter.didTapSkip()
+        }
+        XCTAssertEqual(interactor.markCount, 1)
+        XCTAssertEqual(router.dismissCount, 1)
+    }
+
+    func testASwipeAlsoEndsTheNextGuard() {
+        let states = run(interactor: FakeOnboardingInteractor(), router: SpyOnboardingRouter()) { presenter in
+            presenter.didTapPrimary()
+            presenter.didTapPrimary() // ignored: page 2 isn't on screen yet
+            presenter.didShowPage(0) // the user grabbed the pager and swiped back
+            presenter.didTapPrimary()
+        }
+        XCTAssertEqual(states.map(\.currentPage), [0, 1, 0, 1])
+    }
+
     // MARK: - Finishing
 
     func testStartOnTheLastPageMarksSeenAndDismissesOnce() {
@@ -164,7 +213,9 @@ final class OnboardingPresenterTests: XCTestCase {
         let interactor = FakeOnboardingInteractor()
         _ = run(interactor: interactor, router: router) { presenter in
             presenter.didTapPrimary()
+            presenter.didShowPage(1)
             presenter.didTapPrimary()
+            presenter.didShowPage(2)
             presenter.didTapPrimary()
             // A double tap, or Skip landing in the same moment, must not finish twice.
             presenter.didTapPrimary()

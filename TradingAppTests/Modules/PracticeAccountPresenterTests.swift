@@ -51,8 +51,12 @@ private final class SpyPracticeAccountRouter: PracticeAccountRouterProtocol {
         confirmations.append((title, message, confirmTitle, onConfirm))
     }
 
+    /// Called inside `finishReset`, so a test can see what state the sheet was in as it dismissed.
+    var onFinishReset: (() -> Void)?
+
     func finishReset(toastTitle: String, toastMessage: String, announcement: String) {
         finishes.append((toastTitle, toastMessage, announcement))
+        onFinishReset?()
     }
 
     func dismiss() {
@@ -203,9 +207,42 @@ final class PracticeAccountPresenterTests: XCTestCase {
         XCTAssertEqual(router.finishes[0].announcement, "Fresh Start. Your $1,000 practice account is ready.")
 
         let final = try XCTUnwrap(states.last)
-        XCTAssertFalse(final.isResetting)
+        XCTAssertTrue(final.isResetting, "Stays resetting while the sheet dismisses")
+        XCTAssertFalse(final.isStartOverEnabled)
         XCTAssertEqual(final.currentBalanceText, "$1,000.00")
         XCTAssertNil(final.errorTitle)
+    }
+
+    func testSuccessfulResetKeepsResettingStateThroughTheDismissal() throws {
+        let interactor = FakePracticeAccountInteractor()
+        let router = SpyPracticeAccountRouter()
+        var observer: TestableObserver<PracticeAccountViewState>!
+        var finishedAt: TestTime?
+        router.onFinishReset = { finishedAt = self.scheduler.clock }
+        SharingScheduler.mock(scheduler: scheduler) {
+            let presenter = PracticeAccountPresenter(interactor: interactor, router: router)
+            observer = scheduler.createObserver(PracticeAccountViewState.self)
+            presenter.viewState.drive(observer).disposed(by: disposeBag)
+            scheduler.scheduleAt(10) { presenter.didSelect(amount: Decimal(500)) }
+            scheduler.scheduleAt(20) { presenter.didConfirmHold() }
+            scheduler.scheduleAt(30) { interactor.succeed() }
+            scheduler.scheduleAt(40) { presenter.didConfirmHold() } // a press during the dismissal
+            scheduler.start()
+        }
+
+        // Each Driver hop delivers on the test scheduler one virtual tick after the action that caused it.
+        let finishTime = try XCTUnwrap(finishedAt)
+        XCTAssertEqual(finishTime, 31, "finishReset runs on the Driver tick right after the success at 30")
+        let startedResetting = try XCTUnwrap(observer.events.first { $0.value.element?.isResetting == true }?.time)
+        XCTAssertEqual(startedResetting, 21, "Resetting is drawn on the tick after the hold at 20")
+        // Nothing drawn from the hold onwards may show "Hold to Start Over" or an enabled button again.
+        let afterHold = observer.events.filter { $0.time >= startedResetting }.compactMap { $0.value.element }
+        XCTAssertFalse(afterHold.isEmpty)
+        XCTAssertTrue(afterHold.allSatisfy(\.isResetting))
+        XCTAssertTrue(afterHold.allSatisfy { !$0.isStartOverEnabled })
+        XCTAssertEqual(afterHold.last?.currentBalanceText, "$500.00")
+        XCTAssertEqual(interactor.resetRequests, [Decimal(500)], "A press during the dismissal is ignored")
+        XCTAssertEqual(router.finishes.count, 1)
     }
 
     func testFailedResetShowsInlineErrorAndCanBeRetried() throws {

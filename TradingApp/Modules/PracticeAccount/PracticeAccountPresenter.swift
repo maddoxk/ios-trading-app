@@ -159,14 +159,16 @@ final class PracticeAccountPresenter: PracticeAccountPresenterProtocol {
             .asDriver(onErrorJustReturn: false)
             .drive(onNext: { [weak self] succeeded in
                 guard let self else { return }
-                self.isResettingRelay.accept(false)
                 if succeeded {
+                    // Stay "resetting" while the sheet slides away, so "Hold to Start Over" can't flash
+                    // back on (or be pressed again) during the dismissal. The sheet is gone afterwards.
                     self.router.finishReset(
                         toastTitle: PracticeAccountCopy.toastTitle,
                         toastMessage: PracticeAccountCopy.toastMessage(amount: amount),
                         announcement: PracticeAccountCopy.announcement(amount: amount)
                     )
                 } else {
+                    self.isResettingRelay.accept(false)
                     self.didFailRelay.accept(true)
                 }
             })

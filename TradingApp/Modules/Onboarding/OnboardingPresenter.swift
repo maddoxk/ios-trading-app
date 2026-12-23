@@ -51,6 +51,9 @@ final class OnboardingPresenter: OnboardingPresenterProtocol {
     private let currentPageRelay = BehaviorRelay<Int>(value: 0)
     /// Skip and Start can both land in the same run loop (or be double-tapped); finish only once.
     private var didFinish = false
+    /// True from a Next tap until the view reports the new page is on screen. A quick double tap
+    /// on page 2 would otherwise land on "Start Practicing" before page 3 was ever seen.
+    private var isChangingPage = false
 
     init(interactor: OnboardingInteractorProtocol, router: OnboardingRouterProtocol) {
         self.interactor = interactor
@@ -69,8 +72,10 @@ final class OnboardingPresenter: OnboardingPresenterProtocol {
     }()
 
     func didTapPrimary() {
+        guard !isChangingPage else { return }
         let page = currentPageRelay.value
         if page < Self.pageCount - 1 {
+            isChangingPage = true
             currentPageRelay.accept(page + 1)
         } else {
             finish()
@@ -82,6 +87,7 @@ final class OnboardingPresenter: OnboardingPresenterProtocol {
     }
 
     func didShowPage(_ index: Int) {
+        isChangingPage = false
         currentPageRelay.accept(min(max(index, 0), Self.pageCount - 1))
     }
 

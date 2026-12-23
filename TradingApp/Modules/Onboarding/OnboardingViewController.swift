@@ -23,8 +23,15 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     /// Width the pager was last laid out at, so rotation and split view keep the current page.
     private var lastPagerWidth: CGFloat = 0
 
-    init(presenter: OnboardingPresenterProtocol) {
+    /// Injected so tests can exercise the Reduce Motion crossfade.
+    private let isReduceMotionEnabled: () -> Bool
+
+    init(
+        presenter: OnboardingPresenterProtocol,
+        isReduceMotionEnabled: @escaping () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+    ) {
         self.presenter = presenter
+        self.isReduceMotionEnabled = isReduceMotionEnabled
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -178,22 +185,37 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     }
 
     /// Slides to the page, or crossfades when Reduce Motion is on. A swipe that already landed there is a no-op.
+    /// Every path tells the presenter once the page is on screen, which re-enables Next.
     private func scrollToPage(_ index: Int) {
         let width = pager.bounds.width
-        guard width > 0 else { return }
         let target = CGPoint(x: CGFloat(index) * width, y: 0)
-        guard abs(pager.contentOffset.x - target.x) > 0.5 else { return }
+        guard width > 0, abs(pager.contentOffset.x - target.x) > 0.5 else {
+            // Already there. Confirm on the next turn so the presenter isn't re-entered mid-render,
+            // and only if no newer page change (a Next tap in the same turn) has happened since.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.lastState?.currentPage == index else { return }
+                self.presenter.didShowPage(index)
+            }
+            return
+        }
         pageViews[index].scrollToTop()
 
-        if UIAccessibility.isReduceMotionEnabled {
+        if isReduceMotionEnabled() {
             UIView.transition(
                 with: pager,
                 duration: 0.25,
                 options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState],
-                animations: { self.pager.setContentOffset(target, animated: false) }
+                animations: { self.pager.setContentOffset(target, animated: false) },
+                // A crossfade that finishes (or is interrupted) after the page has moved on must not
+                // pull the user back to `index`.
+                completion: { [weak self] _ in
+                    guard let self, self.lastState?.currentPage == index else { return }
+                    self.presenter.didShowPage(index)
+                }
             )
         } else {
-            // The system scroll animation stops as soon as the user touches the pager.
+            // The system scroll animation stops as soon as the user touches the pager; the drag that
+            // follows reports where it lands. Otherwise `scrollViewDidEndScrollingAnimation` confirms.
             pager.setContentOffset(target, animated: true)
         }
     }
@@ -220,11 +242,27 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        reportSettledPage(of: scrollView)
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        guard !decelerate else { return }
+        reportSettledPage(of: scrollView)
+    }
+
+    /// The Next slide finished.
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        reportSettledPage(of: scrollView, isUserSwipe: false)
+    }
+
+    /// Always reports the page (that's what re-enables Next), but only clicks when a swipe changed it.
+    private func reportSettledPage(of scrollView: UIScrollView, isUserSwipe: Bool = true) {
         let width = scrollView.bounds.width
         guard width > 0 else { return }
         let index = Int((scrollView.contentOffset.x / width).rounded())
-        guard index != lastState?.currentPage else { return }
-        TactileFeedback.selection()
+        if isUserSwipe, index != lastState?.currentPage {
+            TactileFeedback.selection()
+        }
         presenter.didShowPage(index)
     }
 }
