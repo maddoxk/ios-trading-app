@@ -111,6 +111,14 @@ final class HoldConfirmButton: UIView {
 
         container.addSubview(contentStack)
         contentStack.center(in: container)
+        // Keep the title inside the button. High, not required, so a fixed-height button (Trade's
+        // 56 pt) never conflicts; a button without one grows to fit a wrapped title.
+        let insetConstraints = [
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: Theme.Space.s3),
+            contentStack.topAnchor.constraint(greaterThanOrEqualTo: container.topAnchor, constant: Theme.Space.s2)
+        ]
+        insetConstraints.forEach { $0.priority = .defaultHigh }
+        NSLayoutConstraint.activate(insetConstraints)
 
         let holdGesture = UILongPressGestureRecognizer(target: self, action: #selector(handleHold(_:)))
         holdGesture.minimumPressDuration = 0.0
@@ -144,6 +152,19 @@ final class HoldConfirmButton: UIView {
         ringTrackLayer.path = path.cgPath
         ringProgressLayer.frame = ringBounds
         ringProgressLayer.path = path.cgPath
+    }
+
+    /// 1 by default. 0 makes a long title wrap at large text sizes instead of truncating: the
+    /// label then gives way sideways to the 750 inset constraints (rather than tying with them)
+    /// and never squashes vertically, so the button grows to fit.
+    var titleLineLimit: Int {
+        get { titleLabel.numberOfLines }
+        set {
+            titleLabel.numberOfLines = newValue
+            let wraps = newValue != 1
+            titleLabel.setContentCompressionResistancePriority(wraps ? .defaultLow : .defaultHigh, for: .horizontal)
+            titleLabel.setContentCompressionResistancePriority(wraps ? .required : .defaultHigh, for: .vertical)
+        }
     }
 
     func setTitle(_ title: String) {
