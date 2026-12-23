@@ -7,24 +7,13 @@ import UIKit
 ///
 /// Built in code like `PracticeAccountViewController`, so each page can scroll and re-flow at
 /// accessibility text sizes.
-final class OnboardingViewController: UIViewController, OnboardingViewProtocol, UIScrollViewDelegate,
-    UIGestureRecognizerDelegate {
+final class OnboardingViewController: UIViewController, OnboardingViewProtocol, UIScrollViewDelegate {
 
     private let presenter: OnboardingPresenterProtocol
     private let disposeBag = DisposeBag()
 
     private lazy var skipButton = AppButton(title: OnboardingCopy.skipTitle, variant: .minimal)
     private let pager = UIScrollView()
-    /// Sees a touch-and-release on the pager that never becomes a drag. Such a touch can stop the
-    /// Next slide without any scroll-view callback, so the slide is finished (and confirmed) on release.
-    private lazy var pagerTouchWatcher: UILongPressGestureRecognizer = {
-        let watcher = UILongPressGestureRecognizer(target: self, action: #selector(pagerTouchChanged(_:)))
-        watcher.minimumPressDuration = 0
-        watcher.cancelsTouchesInView = false
-        watcher.delaysTouchesEnded = false
-        watcher.delegate = self
-        return watcher
-    }()
     private let pagesStack = UIStackView()
     private var pageViews: [OnboardingPageView] = []
     private let pageControl = OnboardingPageControl()
@@ -34,8 +23,15 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     /// Width the pager was last laid out at, so rotation and split view keep the current page.
     private var lastPagerWidth: CGFloat = 0
 
-    init(presenter: OnboardingPresenterProtocol) {
+    /// Injected so tests can exercise the Reduce Motion crossfade.
+    private let isReduceMotionEnabled: () -> Bool
+
+    init(
+        presenter: OnboardingPresenterProtocol,
+        isReduceMotionEnabled: @escaping () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+    ) {
         self.presenter = presenter
+        self.isReduceMotionEnabled = isReduceMotionEnabled
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -84,7 +80,6 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
         pager.alwaysBounceVertical = false
         pager.contentInsetAdjustmentBehavior = .never
         pager.delegate = self
-        pager.addGestureRecognizer(pagerTouchWatcher)
         pager.accessibilityIdentifier = "onboarding_pager"
 
         pagesStack.axis = .horizontal
@@ -205,13 +200,18 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
         }
         pageViews[index].scrollToTop()
 
-        if UIAccessibility.isReduceMotionEnabled {
+        if isReduceMotionEnabled() {
             UIView.transition(
                 with: pager,
                 duration: 0.25,
                 options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState],
                 animations: { self.pager.setContentOffset(target, animated: false) },
-                completion: { [weak self] _ in self?.presenter.didShowPage(index) }
+                // A crossfade that finishes (or is interrupted) after the page has moved on must not
+                // pull the user back to `index`.
+                completion: { [weak self] _ in
+                    guard let self, self.lastState?.currentPage == index else { return }
+                    self.presenter.didShowPage(index)
+                }
             )
         } else {
             // The system scroll animation stops as soon as the user touches the pager; the drag that
@@ -233,30 +233,6 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     @objc private func pageControlChanged() {
         TactileFeedback.selection()
         presenter.didShowPage(pageControl.currentPage)
-    }
-
-    /// A touch that lifted without dragging: finish sliding to the page the presenter is on.
-    /// Drags are left to the scroll-view callbacks below.
-    @objc private func pagerTouchChanged(_ watcher: UILongPressGestureRecognizer) {
-        guard watcher.state == .ended || watcher.state == .cancelled else { return }
-        // Let a drag that ends with this touch report first.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, !self.pager.isDragging, !self.pager.isDecelerating,
-                  let index = self.lastState?.currentPage else { return }
-            let target = CGPoint(x: CGFloat(index) * self.pager.bounds.width, y: 0)
-            if abs(self.pager.contentOffset.x - target.x) > 0.5 {
-                self.pager.setContentOffset(target, animated: true) // ends in scrollViewDidEndScrollingAnimation
-            } else {
-                self.reportSettledPage(of: self.pager, isUserSwipe: false)
-            }
-        }
-    }
-
-    func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-        gestureRecognizer === pagerTouchWatcher
     }
 
     // MARK: - UIScrollViewDelegate
