@@ -15,26 +15,22 @@ final class PortfolioInteractor: PortfolioInteractorProtocol {
     }
 
     var portfolioSnapshot: Observable<PortfolioSnapshotData> {
-        Observable.combineLatest(
-            repository.account,
-            repository.positions,
-            repository.orders,
-            repository.limitOrders,
-            repository.priceAlerts,
-            marketSimulator.prices
-        )
-        .map { account, positions, orders, limitOrders, priceAlerts, quotesMap in
+        // Two inputs, each internally consistent: the ledger as one value and the quotes with
+        // their day start. A fill can't show up as new positions with the old orders or cash.
+        Observable.combineLatest(repository.ledger, marketSimulator.marketDay)
+        .map { ledger, market in
             var bySymbol: [String: Quote] = [:]
-            for (ticker, quote) in quotesMap {
+            for (ticker, quote) in market.quotes {
                 bySymbol[ticker.symbol] = quote
             }
             return PortfolioSnapshotData(
-                account: account,
-                positions: positions,
-                orders: orders,
-                limitOrders: limitOrders,
-                priceAlerts: priceAlerts,
-                quotesBySymbol: bySymbol
+                account: ledger.account,
+                positions: ledger.positions,
+                orders: ledger.orders,
+                limitOrders: ledger.limitOrders,
+                priceAlerts: ledger.priceAlerts,
+                quotesBySymbol: bySymbol,
+                dayStartedAt: market.startedAt
             )
         }
     }

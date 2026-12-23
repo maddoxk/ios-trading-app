@@ -12,6 +12,14 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     private var latestSnapshot: AnalyzedSnapshot?
     private let sectorBySymbol: [String: String]
     private let realizedCalculator: ([OrderRecord]) -> RealizedGains
+    private let dayReferenceCalculator: DayReferenceCalculator
+
+    typealias DayReferenceCalculator = (
+        _ positions: [PositionRecord],
+        _ orders: [OrderRecord],
+        _ dayStartedAt: Date,
+        _ openPrices: [String: Decimal]
+    ) -> [String: Decimal]
 
     /// Ticks arrive every 500 ms; the mix is shown at most once a second.
     /// Milliseconds on purpose: RxSwift's throttle rounds the time left in the window to the
@@ -22,23 +30,30 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         interactor: PortfolioInteractorProtocol,
         router: PortfolioRouterProtocol,
         sectorBySymbol: [String: String] = AllocationCalculator.defaultSectorBySymbol,
-        realizedCalculator: @escaping ([OrderRecord]) -> RealizedGains = RealizedGainsCalculator.calculate
+        realizedCalculator: @escaping ([OrderRecord]) -> RealizedGains = RealizedGainsCalculator.calculate,
+        dayReferenceCalculator: @escaping DayReferenceCalculator = DayChangeCalculator.referencePrices
     ) {
         self.interactor = interactor
         self.router = router
         self.sectorBySymbol = sectorBySymbol
         self.realizedCalculator = realizedCalculator
+        self.dayReferenceCalculator = dayReferenceCalculator
     }
 
-    /// A snapshot plus what its order ledger has realized, shared by the summary and order
-    /// history (pure, so it can run on the simulator queue).
+    /// A snapshot plus what its order ledger has realized and how the holdings moved today,
+    /// shared by the summary, positions and order history (pure, so it can run on the simulator queue).
     private struct AnalyzedSnapshot {
         let snapshot: PortfolioSnapshotData
         let realized: RealizedGains
+        /// Today's open for each held symbol, part of the key for `dayReferences`.
+        let dayOpens: [String: Decimal]
+        let dayReferences: [String: Decimal]
+        let dayChange: PortfolioDayChange
     }
 
     private lazy var sharedAnalyzedSnapshot: Observable<AnalyzedSnapshot> = {
         let realizedCalculator = realizedCalculator
+        let dayReferenceCalculator = dayReferenceCalculator
         // The ledger only changes when a trade fills, so price ticks reuse the last replay. The
         // cached result travels with the snapshot it came from, so a snapshot can never be paired
         // with another ledger's totals. `scan` keeps that state per subscription.
@@ -46,7 +61,36 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             .scan(nil) { (previous: AnalyzedSnapshot?, snapshot) in
                 let realized = previous.flatMap { $0.snapshot.orders == snapshot.orders ? $0.realized : nil }
                     ?? realizedCalculator(snapshot.orders)
-                return AnalyzedSnapshot(snapshot: snapshot, realized: realized)
+
+                // Today's reference prices don't depend on the live price, so a tick reuses them.
+                // They're replayed again only when a fill, the holdings or the day (and so its
+                // opens) change. The per-tick work below is O(positions).
+                var opens: [String: Decimal] = [:]
+                var prices: [String: Decimal] = [:]
+                for position in snapshot.positions {
+                    guard let quote = snapshot.quotesBySymbol[position.symbol] else { continue }
+                    opens[position.symbol] = quote.openPrice
+                    prices[position.symbol] = quote.price
+                }
+                let references = previous.flatMap { previous in
+                    previous.snapshot.dayStartedAt == snapshot.dayStartedAt
+                        && previous.dayOpens == opens
+                        && previous.snapshot.positions == snapshot.positions
+                        && previous.snapshot.orders == snapshot.orders
+                        ? previous.dayReferences : nil
+                } ?? dayReferenceCalculator(snapshot.positions, snapshot.orders, snapshot.dayStartedAt, opens)
+
+                return AnalyzedSnapshot(
+                    snapshot: snapshot,
+                    realized: realized,
+                    dayOpens: opens,
+                    dayReferences: references,
+                    dayChange: DayChangeCalculator.change(
+                        positions: snapshot.positions,
+                        referencePrices: references,
+                        prices: prices
+                    )
+                )
             }
             .compactMap { $0 }
             .share(replay: 1, scope: .whileConnected)
@@ -108,18 +152,27 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
                 let totalText = Formatters.currency(totalEquity)
                 let pnlText = Formatters.signedDeltaAndPercent(delta: totalPnL, percentRatio: pnlRatio)
+                // Hidden with no holdings, so the line never reads "$0.00" for an all-cash account.
+                let today = analyzed.dayChange
+                let holdsShares = !today.positionsBySymbol.isEmpty
 
                 return PortfolioSummaryViewModel(
                     totalValueDecimal: totalEquity,
                     totalValueText: totalText,
                     totalPnLText: pnlText,
+                    totalReturnAccessibilityLabel: "Total return, \(Self.spokenChange(amount: totalPnL, percent: pnlRatio))",
                     isPositive: totalPnL >= .zero,
                     cashText: Formatters.currency(snapshot.account.cash),
                     buyingPowerText: Formatters.currency(snapshot.account.cash),
                     equitySeries: equityHistory,
                     accessibilitySummary: "Portfolio total value \(totalText), total return \(pnlText), cash \(Formatters.currency(snapshot.account.cash))",
                     realizedText: Self.realizedSummaryText(analyzed.realized),
-                    realizedAccessibilityLabel: Self.realizedSummaryAccessibilityLabel(analyzed.realized)
+                    realizedAccessibilityLabel: Self.realizedSummaryAccessibilityLabel(analyzed.realized),
+                    todayText: holdsShares ? Self.todayChangeText(amount: today.total, percent: today.percent) : nil,
+                    todayTone: Self.realizedTone(today.total),
+                    todayAccessibilityLabel: holdsShares
+                        ? "Today, \(Self.spokenChange(amount: today.total, percent: today.percent))"
+                        : nil
                 )
             }
     }()
@@ -185,9 +238,10 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }
 
     lazy var positionsDriver: Driver<[PortfolioPositionViewModel]> = {
-        sharedSnapshot
-            .map { snapshot in
-                snapshot.positions.map { position in
+        sharedAnalyzedSnapshot
+            .map { analyzed in
+                let snapshot = analyzed.snapshot
+                return snapshot.positions.map { position in
                     let quote = snapshot.quotesBySymbol[position.symbol]
                     let currentPrice = quote?.price ?? position.avgCost
                     let marketValue = PortfolioMath.positionMarketValue(
@@ -208,6 +262,13 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                     let avgText = Formatters.currency(position.avgCost)
                     let valueText = Formatters.currency(marketValue)
                     let pnlText = Formatters.signedDeltaAndPercent(delta: pnl, percentRatio: pnlRatio)
+                    let today = analyzed.dayChange.positionsBySymbol[position.symbol]
+
+                    var spoken = "\(position.symbol), \(sharesText), market value \(valueText)."
+                    if let today {
+                        spoken += " Today, \(Self.spokenChange(amount: today.amount, percent: today.percent))."
+                    }
+                    spoken += " Since you bought, \(Self.spokenChange(amount: pnl, percent: pnlRatio))."
 
                     return PortfolioPositionViewModel(
                         symbol: position.symbol,
@@ -215,7 +276,9 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                         marketValueText: valueText,
                         pnlText: pnlText,
                         isPositive: pnl >= .zero,
-                        accessibilityLabel: "\(position.symbol), \(sharesText), market value \(valueText), P and L \(pnlText)"
+                        todayText: today.map { Self.todayChangeText(amount: $0.amount, percent: $0.percent) },
+                        todayTone: Self.realizedTone(today?.amount ?? .zero),
+                        accessibilityLabel: spoken
                     )
                 }
             }
@@ -314,7 +377,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }
 
     /// Judged on the cent-rounded amount, so a $0.00 result reads "Broke even", never "Made $0.00".
-    static func realizedTone(_ amount: Decimal) -> RealizedTone {
+    static func realizedTone(_ amount: Decimal) -> ChangeTone {
         let cents = amount.rounded(scale: 2)
         if cents > .zero { return .gain }
         if cents < .zero { return .loss }
@@ -337,6 +400,28 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         case .gain: return "Realized from sales, made \(Formatters.currency(realized.total.rounded(scale: 2)))"
         case .loss: return "Realized from sales, lost \(Formatters.currency(-realized.total.rounded(scale: 2)))"
         case .even: return "Realized from sales, broke even"
+        }
+    }
+
+    // MARK: - Today's change copy
+
+    /// "Up $12.34 (+0.52%)", "Down $3.10 (-0.13%)" or "No change", judged on the cent-rounded amount.
+    static func todayChangeText(amount: Decimal, percent: Decimal) -> String {
+        switch realizedTone(amount) {
+        case .gain: return "Up \(Formatters.currency(amount.rounded(scale: 2))) (\(Formatters.percent(percent)))"
+        case .loss: return "Down \(Formatters.currency(-amount.rounded(scale: 2))) (\(Formatters.percent(percent)))"
+        case .even: return "No change"
+        }
+    }
+
+    /// A change in words for VoiceOver, never a bare "+" or "-": "up $2.40, 1.20 percent",
+    /// "down $3.10, 0.13 percent" or "no change".
+    static func spokenChange(amount: Decimal, percent: Decimal) -> String {
+        let spokenPercent = String(format: "%.2f percent", abs((percent * 100).rounded(scale: 2)).doubleValue)
+        switch realizedTone(amount) {
+        case .gain: return "up \(Formatters.currency(amount.rounded(scale: 2))), \(spokenPercent)"
+        case .loss: return "down \(Formatters.currency(-amount.rounded(scale: 2))), \(spokenPercent)"
+        case .even: return "no change"
         }
     }
 
@@ -366,8 +451,9 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         router.presentPracticeAccount()
     }
 
-    /// Account-level numbers plus the first position (for the positions header example).
-    /// Without a snapshot yet, the empty context makes every term use its generic example.
+    /// Account-level numbers plus the largest holding by value, the most representative one for
+    /// the per-stock examples (ties keep the first). Without a snapshot yet, the empty context
+    /// makes every term use its generic example.
     private func glossaryContext() -> GlossaryExampleContext {
         guard let analyzed = latestSnapshot else { return .empty }
         let snapshot = analyzed.snapshot
@@ -376,7 +462,13 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             positions: snapshot.positions,
             quotesBySymbol: snapshot.quotesBySymbol
         )
-        let position = snapshot.positions.first
+        func value(_ position: PositionRecord) -> Decimal {
+            position.shares * (snapshot.quotesBySymbol[position.symbol]?.price ?? position.avgCost)
+        }
+        let position = snapshot.positions.reduce(nil) { (largest: PositionRecord?, next) in
+            guard let largest else { return next }
+            return value(next) > value(largest) ? next : largest
+        }
         return GlossaryExampleContext(
             symbol: position?.symbol,
             cash: snapshot.account.cash,
@@ -385,6 +477,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             shares: position?.shares,
             avgCost: position?.avgCost,
             lastPrice: position.map { snapshot.quotesBySymbol[$0.symbol]?.price ?? $0.avgCost },
+            dayReferencePrice: position.flatMap { analyzed.dayReferences[$0.symbol] },
             realizedTotal: analyzed.realized.salesByOrderId.isEmpty ? nil : analyzed.realized.total
         )
     }

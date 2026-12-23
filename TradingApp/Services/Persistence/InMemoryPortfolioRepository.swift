@@ -6,31 +6,24 @@ import RxSwift
 final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
 
     private let watchlistRelay: BehaviorRelay<[WatchlistEntry]>
-    private let positionsRelay: BehaviorRelay<[PositionRecord]>
-    private let ordersRelay: BehaviorRelay<[OrderRecord]>
-    private let limitOrdersRelay: BehaviorRelay<[LimitOrderRecord]>
-    private let priceAlertsRelay: BehaviorRelay<[PriceAlertRecord]>
-    private let accountRelay: BehaviorRelay<AccountSummary>
+    private let ledgerRelay: BehaviorRelay<PortfolioLedgerState>
     private var didSeedWatchlist = false
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
-    var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
-    var orders: Observable<[OrderRecord]> { ordersRelay.asObservable() }
-    var limitOrders: Observable<[LimitOrderRecord]> { limitOrdersRelay.asObservable() }
-    var priceAlerts: Observable<[PriceAlertRecord]> { priceAlertsRelay.asObservable() }
-    var account: Observable<AccountSummary> { accountRelay.asObservable() }
+    // Same shape as the Core Data repository: one ledger relay, per-field views of it.
+    var ledger: Observable<PortfolioLedgerState> { ledgerRelay.asObservable() }
+    var positions: Observable<[PositionRecord]> { ledgerRelay.map(\.positions).distinctUntilChanged() }
+    var orders: Observable<[OrderRecord]> { ledgerRelay.map(\.orders).distinctUntilChanged() }
+    var limitOrders: Observable<[LimitOrderRecord]> { ledgerRelay.map(\.limitOrders).distinctUntilChanged() }
+    var priceAlerts: Observable<[PriceAlertRecord]> { ledgerRelay.map(\.priceAlerts).distinctUntilChanged() }
+    var account: Observable<AccountSummary> { ledgerRelay.map(\.account).distinctUntilChanged() }
 
     /// `orders` seeds the order history (newest first, like the Core Data repository emits it).
     init(startingCash: Decimal = Decimal(10_000), orders: [OrderRecord] = []) {
         self.watchlistRelay = BehaviorRelay(value: [])
-        self.positionsRelay = BehaviorRelay(value: [])
-        self.ordersRelay = BehaviorRelay(value: orders)
-        self.limitOrdersRelay = BehaviorRelay(value: [])
-        self.priceAlertsRelay = BehaviorRelay(value: [])
-        self.accountRelay = BehaviorRelay(value: AccountSummary(
-            cash: startingCash,
-            startingCash: startingCash,
-            createdAt: Date()
+        self.ledgerRelay = BehaviorRelay(value: PortfolioLedgerState(
+            account: AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date()),
+            positions: [], orders: orders, limitOrders: [], priceAlerts: []
         ))
     }
 
@@ -87,11 +80,11 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
         guard startingCash > .zero else { return .error(TradeError.invalidStartingBalance) }
         let amount = startingCash.rounded(scale: 2)
         let summary = AccountSummary(cash: amount, startingCash: amount, createdAt: Date())
-        // Same order as the Core Data repository: emptied lists first, the new account last.
-        positionsRelay.accept([])
-        ordersRelay.accept([])
-        limitOrdersRelay.accept([])
-        accountRelay.accept(summary)
+        // One value, like the Core Data repository. Price alerts are kept.
+        ledgerRelay.accept(PortfolioLedgerState(
+            account: summary, positions: [], orders: [], limitOrders: [],
+            priceAlerts: ledgerRelay.value.priceAlerts
+        ))
         return .just(summary)
     }
 

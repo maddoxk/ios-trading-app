@@ -31,6 +31,11 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
     var nextResetResult: Single<AccountSummary>?
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
+    /// Built from the separate relays, so tests can still change one field at a time.
+    var ledger: Observable<PortfolioLedgerState> {
+        Observable.combineLatest(accountRelay, positionsRelay, ordersRelay, limitOrdersRelay, priceAlertsRelay)
+            .map(PortfolioLedgerState.init)
+    }
     var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
     var orders: Observable<[OrderRecord]> { ordersRelay.asObservable() }
     var limitOrders: Observable<[LimitOrderRecord]> { limitOrdersRelay.asObservable() }

@@ -86,4 +86,59 @@ final class MarketSimulatorTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - Trading day
+
+    func testDayStartsAtTheReferenceDateAndTicksKeepIt() throws {
+        let refDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let simulator = MarketSimulator(seed: 555, referenceDate: refDate)
+        XCTAssertEqual(simulator.dayStartedAt, refDate)
+
+        simulator.step(at: refDate.addingTimeInterval(0.5))
+        let day = try XCTUnwrap(simulator.marketDay.toBlocking().first())
+        XCTAssertEqual(day.startedAt, refDate, "A tick doesn't start a new day")
+        XCTAssertEqual(simulator.dayStartedAt, refDate)
+        for ticker in simulator.allTickers {
+            XCTAssertEqual(day.quotes[ticker], simulator.currentQuote(for: ticker.symbol), "Same quotes as `prices`")
+        }
+    }
+
+    func testResetDayStartsANewDayInTheSameEmissionAsTheNewOpens() throws {
+        let refDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let resetDate = refDate.addingTimeInterval(3_600)
+        let simulator = MarketSimulator(seed: 555, referenceDate: refDate, now: { resetDate })
+        simulator.step(at: refDate.addingTimeInterval(0.5))
+
+        let disposeBag = DisposeBag()
+        var days: [MarketDay] = []
+        let reset = expectation(description: "New day emitted")
+        reset.assertForOverFulfill = false
+        simulator.marketDay
+            .subscribe(onNext: { day in
+                days.append(day)
+                if day.startedAt == resetDate { reset.fulfill() }
+            })
+            .disposed(by: disposeBag)
+
+        simulator.resetDay()
+        wait(for: [reset], timeout: 1.0)
+        // Later ticks keep the new day.
+        simulator.step(at: resetDate.addingTimeInterval(0.5))
+
+        XCTAssertEqual(simulator.dayStartedAt, resetDate)
+        for day in days {
+            let opensAreReset = simulator.allTickers.allSatisfy { ticker in
+                day.quotes[ticker].map { $0.openPrice == $0.price } ?? false
+            }
+            if day.startedAt == refDate {
+                XCTAssertFalse(opensAreReset, "An old day never carries the new opens")
+            }
+        }
+        let resetEmission = try XCTUnwrap(days.first { $0.startedAt == resetDate })
+        for ticker in simulator.allTickers {
+            let quote = try XCTUnwrap(resetEmission.quotes[ticker])
+            XCTAssertEqual(quote.openPrice, quote.price, "The new day's opens arrive with its start")
+        }
+        XCTAssertEqual(days.last?.startedAt, resetDate)
+    }
 }

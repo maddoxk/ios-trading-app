@@ -7,6 +7,12 @@ protocol MarketSimulatorProtocol: AnyObject {
     var allTickers: [Ticker] { get }
     var defaultWatchlistTickers: [Ticker] { get }
     var prices: Observable<[Ticker: Quote]> { get }
+    /// When the current simulated trading day began: app launch, or the last `resetDay()`.
+    /// Every `Quote.openPrice` is that day's open.
+    var dayStartedAt: Date { get }
+    /// The same quotes as `prices`, each emission paired with the day they belong to, so a new
+    /// open is never seen with an old day start (or the other way round).
+    var marketDay: Observable<MarketDay> { get }
     func quote(for ticker: Ticker) -> Observable<Quote>
     func candles(for ticker: Ticker, range: ChartRange) -> Observable<[Candle]>
     func currentQuote(for symbol: String) -> Quote?
@@ -36,19 +42,31 @@ final class MarketSimulator: MarketSimulatorProtocol {
     private var volumes: [String: Int] = [:]
     private var aggregators: [String: [ChartRange: CandleAggregator]] = [:]
 
-    private let pricesRelay: BehaviorRelay<[Ticker: Quote]>
+    private let now: () -> Date
+    /// Quotes and the day start live in one relay and are only written together on `queue`, so
+    /// every emission (and every read) pairs the open prices with the day they belong to.
+    private let marketRelay: BehaviorRelay<MarketDay>
     private var candleRelays: [String: [ChartRange: BehaviorRelay<[Candle]>]] = [:]
 
     lazy var prices: Observable<[Ticker: Quote]> = {
-        pricesRelay.asObservable().share(replay: 1, scope: .whileConnected)
+        marketRelay.map(\.quotes).share(replay: 1, scope: .whileConnected)
     }()
+
+    var marketDay: Observable<MarketDay> {
+        marketRelay.asObservable()
+    }
+
+    var dayStartedAt: Date {
+        marketRelay.value.startedAt
+    }
 
     init(
         tickers: [Ticker] = MarketUniverse.allTickers,
         defaultWatchlistSymbols: [String] = MarketUniverse.defaultWatchlistSymbols,
         seed: UInt64 = 42_2026,
         tickInterval: TimeInterval = 0.5,
-        referenceDate: Date = Date()
+        referenceDate: Date = Date(),
+        now: @escaping () -> Date = Date.init
     ) {
         self.allTickers = tickers
         let map = Dictionary(uniqueKeysWithValues: tickers.map { ($0.symbol, $0) })
@@ -56,7 +74,8 @@ final class MarketSimulator: MarketSimulatorProtocol {
         self.defaultWatchlistTickers = defaultWatchlistSymbols.compactMap { map[$0] }
         self.generator = SeededGenerator(seed: seed)
         self.tickInterval = tickInterval
-        self.pricesRelay = BehaviorRelay(value: [:])
+        self.now = now
+        self.marketRelay = BehaviorRelay(value: MarketDay(startedAt: referenceDate, quotes: [:]))
 
         seedInitialHistory(referenceDate: referenceDate)
     }
@@ -80,7 +99,7 @@ final class MarketSimulator: MarketSimulatorProtocol {
 
     func currentQuote(for symbol: String) -> Quote? {
         guard let ticker = tickerBySymbol[symbol] else { return nil }
-        return pricesRelay.value[ticker]
+        return marketRelay.value.quotes[ticker]
     }
 
     func ticker(for symbol: String) -> Ticker? {
@@ -111,7 +130,7 @@ final class MarketSimulator: MarketSimulatorProtocol {
     func resetDay() {
         queue.async { [weak self] in
             guard let self else { return }
-            let now = Date()
+            let now = self.now()
             var updatedQuotes: [Ticker: Quote] = [:]
             for ticker in self.allTickers {
                 let currentDouble = self.currentPricesDouble[ticker.symbol] ?? ticker.initialPrice.doubleValue
@@ -130,7 +149,8 @@ final class MarketSimulator: MarketSimulatorProtocol {
                     timestamp: now
                 )
             }
-            self.pricesRelay.accept(updatedQuotes)
+            // The new day start ships in the same emission as the reset opens.
+            self.marketRelay.accept(MarketDay(startedAt: now, quotes: updatedQuotes))
         }
     }
 
@@ -244,7 +264,7 @@ final class MarketSimulator: MarketSimulatorProtocol {
             )
         }
 
-        pricesRelay.accept(initialQuotes)
+        marketRelay.accept(MarketDay(startedAt: referenceDate, quotes: initialQuotes))
     }
 
     private func advanceTickLocked(at timestamp: Date) {
@@ -294,7 +314,7 @@ final class MarketSimulator: MarketSimulatorProtocol {
             }
         }
 
-        pricesRelay.accept(nextQuotes)
+        marketRelay.accept(MarketDay(startedAt: marketRelay.value.startedAt, quotes: nextQuotes))
     }
 
     private func nextGBMPrice(current: Double, drift: Double, volatility: Double, dt: Double) -> Double {

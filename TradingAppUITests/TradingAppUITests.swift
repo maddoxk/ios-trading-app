@@ -40,6 +40,20 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(portfolioTab.waitForExistence(timeout: 5))
         portfolioTab.tap()
 
+        // Holding a stock shows how it moved today under the total. The price is live, so only
+        // the words are checked, not the direction.
+        let today = app.staticTexts["portfolio_today_change"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertTrue(today.label.hasPrefix("Today, "), today.label)
+        let todayInfo = app.buttons["info_todays_change"]
+        XCTAssertTrue(todayInfo.exists)
+        todayInfo.tap()
+        let glossaryTitle = app.staticTexts["glossary_title"]
+        XCTAssertTrue(glossaryTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(glossaryTitle.label, "Today's change")
+        app.buttons["glossary_done_button"].tap()
+        XCTAssertTrue(glossaryTitle.waitForNonExistence(timeout: 5))
+
         // The diversification card sits above positions and shows the new Technology slice.
         XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Technology"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["portfolio_allocation_row_Cash"].exists)
@@ -50,6 +64,9 @@ final class TradingAppUITests: XCTestCase {
             app.collectionViews.firstMatch.swipeUp()
         }
         XCTAssertTrue(portfolioPosition.waitForExistence(timeout: 5))
+        // The row reads today's move and the since-purchase result separately, in words.
+        XCTAssertTrue(portfolioPosition.label.contains(". Today, "), portfolioPosition.label)
+        XCTAssertTrue(portfolioPosition.label.contains(". Since you bought, "), portfolioPosition.label)
     }
 
     func testEveryStoryboardScreenOpens() {
@@ -65,6 +82,7 @@ final class TradingAppUITests: XCTestCase {
         XCTAssertTrue(allocationBar.waitForExistence(timeout: 5))
         XCTAssertEqual(allocationBar.value as? String, "Cash 100 percent")
         XCTAssertTrue(app.staticTexts["portfolio_allocation_insight"].label.hasPrefix("You're all in cash"))
+        XCTAssertFalse(app.staticTexts["portfolio_today_change"].exists, "All cash: no Today line")
         XCTAssertTrue(scrollToEmptyPositions(in: app))
 
         app.tabBars.buttons["Watchlist"].tap()

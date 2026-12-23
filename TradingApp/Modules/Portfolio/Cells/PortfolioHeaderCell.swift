@@ -16,6 +16,12 @@ final class PortfolioHeaderCell: UICollectionViewCell {
     private let buyingPowerInfo = AppInfoButton(key: .cashAndBuyingPower)
     private let realizedLabel = UILabel()
     private let realizedInfo = AppInfoButton(key: .realizedVsUnrealized)
+    /// "Today ↗ Up $12.34 (+0.52%)". Internal (not private) so tests can read the line.
+    let todayLabel = PortfolioToneLabel()
+    private let todayInfo = AppInfoButton(key: .todaysChange)
+    private var todayRow: UIStackView!
+    private let totalReturnCaption = UILabel()
+    private let totalReturnGroup = UIStackView()
 
     /// Called with the tapped term's key; the view controller forwards it to the presenter.
     var onInfoTap: ((GlossaryKey) -> Void)?
@@ -65,18 +71,39 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         realizedLabel.numberOfLines = 0
         realizedLabel.accessibilityIdentifier = "portfolio_realized_total"
 
-        for button in [portfolioValueInfo, totalReturnInfo, buyingPowerInfo, realizedInfo] {
+        todayLabel.accessibilityIdentifier = "portfolio_today_change"
+        // Moves with every tick, so VoiceOver re-reads it while focused.
+        todayLabel.accessibilityTraits.insert(.updatesFrequently)
+
+        // Labelled so the all-time figure can't be mistaken for today's move just above it.
+        totalReturnCaption.font = Theme.Font.small
+        totalReturnCaption.textColor = Theme.Color.textSecondary
+        totalReturnCaption.adjustsFontForContentSizeCategory = true
+        totalReturnCaption.text = "Total return"
+        totalReturnGroup.addArrangedSubview(totalReturnCaption)
+        totalReturnGroup.addArrangedSubview(pnlTag)
+        totalReturnGroup.spacing = Theme.Space.s2
+        // One VoiceOver element that says the label and the change in words.
+        totalReturnGroup.isAccessibilityElement = true
+        updateTotalReturnAxis()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: PortfolioHeaderCell, _) in
+            self.updateTotalReturnAxis()
+        }
+
+        for button in [portfolioValueInfo, totalReturnInfo, buyingPowerInfo, realizedInfo, todayInfo] {
             button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
         }
 
         let captionRow = AppInfoButton.captionRow(captionLabel, button: portfolioValueInfo, fillsWidth: true)
-        let tagRow = AppInfoButton.captionRow(pnlTag, button: totalReturnInfo, fillsWidth: true)
+        todayRow = AppInfoButton.captionRow(todayLabel, button: todayInfo, fillsWidth: true)
+        let tagRow = AppInfoButton.captionRow(totalReturnGroup, button: totalReturnInfo, fillsWidth: true)
         tagRow.spacing = Theme.Space.s1
         let realizedRow = AppInfoButton.captionRow(realizedLabel, button: realizedInfo, fillsWidth: true)
 
         let stack = UIStackView(arrangedSubviews: [
             captionRow,
             totalValueLabel,
+            todayRow,
             tagRow,
             realizedRow,
             chartView,
@@ -90,6 +117,7 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         // The caption row's 44pt info target already adds vertical room.
         stack.setCustomSpacing(0, after: captionRow)
         stack.setCustomSpacing(0, after: totalValueLabel)
+        stack.setCustomSpacing(0, after: todayRow)
         stack.setCustomSpacing(0, after: tagRow)
 
         panel.addSubview(stack)
@@ -119,6 +147,13 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         return row
     }
 
+    /// Side by side normally; stacked at accessibility text sizes so neither part is squeezed.
+    private func updateTotalReturnAxis() {
+        let stacked = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        totalReturnGroup.axis = stacked ? .vertical : .horizontal
+        totalReturnGroup.alignment = stacked ? .leading : .center
+    }
+
     @objc private func didTapInfo(_ sender: AppInfoButton) {
         onInfoTap?(sender.key)
     }
@@ -135,5 +170,9 @@ final class PortfolioHeaderCell: UICollectionViewCell {
         buyingPowerValueLabel.text = vm.buyingPowerText
         realizedLabel.text = vm.realizedText
         realizedLabel.accessibilityLabel = vm.realizedAccessibilityLabel
+        totalReturnGroup.accessibilityLabel = vm.totalReturnAccessibilityLabel
+        todayLabel.configure(lead: "Today", text: vm.todayText, tone: vm.todayTone)
+        todayLabel.accessibilityLabel = vm.todayAccessibilityLabel
+        todayRow.isHidden = vm.todayText == nil
     }
 }
