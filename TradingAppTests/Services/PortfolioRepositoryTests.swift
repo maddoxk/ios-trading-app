@@ -428,6 +428,46 @@ final class PortfolioRepositoryTests: XCTestCase {
         }
         return counts
     }
+
+    func testEveryLedgerEmissionIsConsistentAndOnePerWrite() throws {
+        let repository = PortfolioRepository(persistenceController: PersistenceController(inMemory: true))
+        let disposeBag = DisposeBag()
+        var states: [PortfolioLedgerState] = []
+        repository.ledger.subscribe(onNext: { states.append($0) }).disposed(by: disposeBag)
+
+        for (side, shares) in [(TradeSide.buy, Decimal(10)), (.buy, Decimal(5)), (.sell, Decimal(4)), (.sell, Decimal(11))] {
+            _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: side, shares: shares, price: 100)).toBlocking().single()
+        }
+        _ = try repository.resetAccount(startingCash: 1_000).toBlocking().single()
+
+        XCTAssertEqual(states.map { $0.orders.count }, [0, 1, 2, 3, 4, 0], "One emission per write")
+        for (index, state) in states.enumerated() {
+            // Positions always match a replay of the orders that came with them, and the cash
+            // matches what those orders spent.
+            let replayed = RealizedGainsCalculator.calculate(state.orders).heldPositions
+            XCTAssertEqual(Dictionary(uniqueKeysWithValues: state.positions.map { ($0.symbol, $0) }), replayed, "State \(index)")
+            let spent = state.orders.reduce(Decimal.zero) { sum, order in
+                let total = PortfolioMath.estimatedOrderTotal(shares: order.shares, price: order.price)
+                return order.side == .buy ? sum + total : sum - total
+            }
+            XCTAssertEqual(state.account.cash, state.account.startingCash - spent, "State \(index)")
+        }
+        XCTAssertEqual(states.last?.account.startingCash, 1_000)
+    }
+
+    func testPerFieldStreamsOnlyEmitWhenTheirFieldChanges() throws {
+        let repository = PortfolioRepository(persistenceController: PersistenceController(inMemory: true))
+        let disposeBag = DisposeBag()
+        var alertEmissions = 0
+        var positionEmissions = 0
+        repository.priceAlerts.subscribe(onNext: { _ in alertEmissions += 1 }).disposed(by: disposeBag)
+        repository.positions.subscribe(onNext: { _ in positionEmissions += 1 }).disposed(by: disposeBag)
+
+        _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .buy, shares: 1, price: 100)).toBlocking().single()
+
+        XCTAssertEqual(positionEmissions, 2, "Initial value, then the new position")
+        XCTAssertEqual(alertEmissions, 1, "A trade doesn't re-send unchanged alerts")
+    }
 }
 
 /// Test-only save hook: saves normally until `isFailing` is set, then throws without saving.

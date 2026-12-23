@@ -11,7 +11,7 @@ import UIKit
 final class PortfolioToneLabel: UILabel {
 
     /// Kept so the line can be rebuilt at a new text size without being configured again.
-    private var content: (lead: String?, text: String, tone: RealizedTone)?
+    private var content: (lead: String?, text: String, tone: ChangeTone)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -37,7 +37,7 @@ final class PortfolioToneLabel: UILabel {
 
     /// `lead` is an optional label before the glyph ("Today"), in secondary text. `nil` text
     /// clears the label.
-    func configure(lead: String? = nil, text: String?, tone: RealizedTone) {
+    func configure(lead: String? = nil, text: String?, tone: ChangeTone) {
         content = text.map { (lead, $0, tone) }
         rebuild()
     }
@@ -50,7 +50,7 @@ final class PortfolioToneLabel: UILabel {
         attributedText = content.map { Self.line(lead: $0.lead, text: $0.text, tone: $0.tone, font: font) }
     }
 
-    private static func line(lead: String?, text: String, tone: RealizedTone, font: UIFont) -> NSAttributedString {
+    private static func line(lead: String?, text: String, tone: ChangeTone, font: UIFont) -> NSAttributedString {
         let (symbol, color): (String, UIColor) = switch tone {
         case .gain: ("arrow.up.right", Theme.Color.marketUpText)
         case .loss: ("arrow.down.right", Theme.Color.marketDownText)

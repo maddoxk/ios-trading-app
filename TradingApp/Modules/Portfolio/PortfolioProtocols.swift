@@ -21,14 +21,14 @@ struct PortfolioSummaryViewModel: Equatable {
     /// "No change". `nil` (the line is hidden) when nothing is held, so it never shows "$0.00".
     let todayText: String?
     /// Picks the glyph and its color. The words in `todayText` carry the meaning on their own.
-    let todayTone: RealizedTone
+    let todayTone: ChangeTone
     /// e.g. "Today, up $12.34, 0.52 percent". `nil` when `todayText` is.
     let todayAccessibilityLabel: String?
 }
 
 /// Whether an amount is up, down or flat to the cent: what a sale made, lost or broke even on,
 /// and the direction of today's change.
-enum RealizedTone: Equatable {
+enum ChangeTone: Equatable {
     case gain
     case loss
     case even
@@ -68,7 +68,7 @@ struct PortfolioPositionViewModel: Equatable {
     let isPositive: Bool
     /// Shown under the "Today" label, e.g. "Up $2.40 (+1.20%)". `nil` without a quote.
     let todayText: String?
-    let todayTone: RealizedTone
+    let todayTone: ChangeTone
     /// The whole row in words, e.g. "AAPL, 10 shares, market value $1,100.00. Today, up $2.40,
     /// 1.20 percent. Since you bought, up $100.00, 10.00 percent."
     let accessibilityLabel: String
@@ -103,7 +103,7 @@ struct PortfolioOrderViewModel: Equatable {
     /// Sells only, e.g. "Made $12.40 (+8.30%)", "Lost $5.10 (-3.20%)" or "Broke even". `nil` for buys.
     let realizedText: String?
     /// Sells only. The word and sign in `realizedText` carry the meaning; this only picks the color.
-    let realizedTone: RealizedTone?
+    let realizedTone: ChangeTone?
     /// The whole row in words, e.g. "Sold 2 shares of AAPL at $190.00 each, $380.00 total. Made $12.40, up 8.30 percent. Mar 3, 14:05".
     let accessibilityLabel: String
 }

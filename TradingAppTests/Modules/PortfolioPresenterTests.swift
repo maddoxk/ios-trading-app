@@ -892,13 +892,106 @@ final class PortfolioPresenterTests: XCTestCase {
             XCTAssertEqual(latest().header, "Up $4.00 (+1.09%)")
 
             // Pull-to-refresh on the Watchlist re-bases right away, without a relaunch.
-            simulator.startNewDay(at: Date().addingTimeInterval(1))
+            // A fixed time just after the last fill, taken from the ledger rather than the clock.
+            let lastFill = try XCTUnwrap(try repository.orders.toBlocking().first()?.first).filledAt
+            simulator.startNewDay(at: lastFill.addingTimeInterval(1))
             settle()
             XCTAssertEqual(latest().header, "No change")
             XCTAssertEqual(latest().row, "No change")
             simulator.emitQuote(symbol: "AAPL", price: 184)
             settle()
             XCTAssertEqual(latest().header, "Down $2.00 (-0.54%)")
+        }
+    }
+
+    func testEverySnapshotThroughABuyAPartialSellAndASellAllIsConsistent() throws {
+        let repository = PortfolioRepository(persistenceController: PersistenceController(inMemory: true))
+        let simulator = FakeMarketSimulator()
+        let interactor = PortfolioInteractor(marketSimulator: simulator, repository: repository)
+        let scheduler = TestScheduler(initialClock: 0)
+        try SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let positions = scheduler.createObserver([PortfolioPositionViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.positionsDriver.drive(positions).disposed(by: disposeBag)
+
+            var clock = 0
+            func settle() {
+                clock += 10
+                scheduler.advanceTo(clock)
+            }
+            func trade(_ side: TradeSide, _ shares: Decimal) throws {
+                _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: side, shares: shares, price: 180)).toBlocking().single()
+                settle()
+            }
+
+            // AAPL opened at $170 and every trade fills at the current $180, so at no point is
+            // there a gain or loss: the account stays at $10,000 and today shows "No change".
+            simulator.emitQuote(symbol: "AAPL", price: 180, openPrice: 170)
+            settle()
+            try trade(.buy, 10)
+            try trade(.sell, 4)
+            try trade(.sell, 6)
+
+            let header = summaries.events.compactMap { $0.value.element }
+            XCTAssertEqual(header.first?.todayText, nil)
+            XCTAssertEqual(header.last?.todayText, nil, "Sold out: nothing held")
+            XCTAssertTrue(header.contains { $0.todayText == "No change" })
+            for (index, summary) in header.enumerated() {
+                XCTAssertTrue(
+                    summary.todayText == nil || summary.todayText == "No change",
+                    "Event \(index) showed \(summary.todayText ?? "nil")"
+                )
+                XCTAssertEqual(summary.totalValueText, "$10,000.00", "Event \(index)")
+                XCTAssertEqual(summary.totalPnLText, "$0.00 (0.00%)", "Event \(index)")
+                XCTAssertEqual(Set(summary.equitySeries), [10_000], "Event \(index): no spike in the equity curve")
+            }
+
+            let rows = positions.events.compactMap { $0.value.element }
+            XCTAssertEqual(rows.map { $0.map(\.sharesAndCostText) }.filter { !$0.isEmpty }.first, ["10 shares · Avg $180.00"])
+            XCTAssertEqual(rows.last, [])
+            for (index, list) in rows.enumerated() {
+                for row in list {
+                    XCTAssertEqual(row.todayText, "No change", "Event \(index): \(row.sharesAndCostText)")
+                    XCTAssertEqual(row.pnlText, "$0.00 (0.00%)", "Event \(index)")
+                }
+            }
+        }
+    }
+
+    func testTodaysChangeExampleUsesTheLargestHolding() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let router = SpyPortfolioRouter()
+            let presenter = PortfolioPresenter(interactor: interactor, router: router)
+            presenter.summaryDriver.drive().disposed(by: disposeBag)
+
+            let msft = Ticker(symbol: "MSFT", name: "Microsoft Corp.", sector: "Technology", initialPrice: 400, annualDrift: 0.1, annualVolatility: 0.2)
+            let base = todaySnapshot(price: 102)
+            let snapshot = PortfolioSnapshotData(
+                account: base.account,
+                // AAPL sorts first, but MSFT is worth more ($4,040 vs. $1,020).
+                positions: base.positions + [PositionRecord(symbol: "MSFT", shares: 10, avgCost: 390)],
+                orders: base.orders, limitOrders: [], priceAlerts: [],
+                quotesBySymbol: base.quotesBySymbol.merging([
+                    "MSFT": Quote(ticker: msft, price: 404, openPrice: 400, highPrice: 404, lowPrice: 400, volume: 1, timestamp: dayStart)
+                ]) { $1 },
+                dayStartedAt: dayStart
+            )
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(snapshot) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.todaysChange) }
+            scheduler.start()
+
+            let context = router.glossaryRequests.first?.1
+            XCTAssertEqual(context?.symbol, "MSFT")
+            XCTAssertEqual(
+                context.map { Glossary.term(.todaysChange).example(context: $0) },
+                "Today's change for your 10 shares of MSFT is measured from $400.00 a share. At $404.00 now, that's +$40.00 (+1.00%) today."
+            )
         }
     }
 

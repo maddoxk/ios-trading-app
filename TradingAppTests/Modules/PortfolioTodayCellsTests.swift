@@ -4,7 +4,7 @@ import XCTest
 
 final class PortfolioTodayCellsTests: XCTestCase {
 
-    private func summary(todayText: String?, tone: RealizedTone = .gain) -> PortfolioSummaryViewModel {
+    private func summary(todayText: String?, tone: ChangeTone = .gain) -> PortfolioSummaryViewModel {
         PortfolioSummaryViewModel(
             totalValueDecimal: 10_020,
             totalValueText: "$10,020.00",
@@ -116,6 +116,43 @@ final class PortfolioTodayCellsTests: XCTestCase {
 
         XCTAssertGreaterThan(cell.todayLabel.bounds.height, cell.todayLabel.font.lineHeight * 1.5, "The line wraps")
         assertNothingTruncated(in: cell.contentView, cell: cell)
+    }
+
+    func testTotalReturnIsLabelledAndReadAsOneElement() throws {
+        let cell = PortfolioHeaderCell(frame: CGRect(x: 0, y: 0, width: 358, height: 400))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        let vm = summary(todayText: "Up $12.34 (+0.52%)")
+        cell.configure(with: vm)
+        fit(cell)
+
+        let caption = try XCTUnwrap(allLabels(in: cell.contentView).first { $0.text == "Total return" })
+        let group = try XCTUnwrap(caption.superview as? UIStackView)
+        XCTAssertTrue(group.isAccessibilityElement, "Caption and tag are one VoiceOver stop")
+        XCTAssertEqual(group.accessibilityLabel, vm.totalReturnAccessibilityLabel)
+        XCTAssertEqual(group.accessibilityLabel, "Total return, up $20.00, 0.20 percent")
+        XCTAssertTrue(group.arrangedSubviews.contains { $0 is AppTagView }, "The tag sits in the group")
+        let captionFrame = caption.convert(caption.bounds, to: cell)
+        let tag = try XCTUnwrap(group.arrangedSubviews.first { $0 is AppTagView })
+        let tagFrame = tag.convert(tag.bounds, to: cell)
+        XCTAssertLessThan(captionFrame.maxX, tagFrame.minX + 0.5, "Side by side at the default size")
+    }
+
+    func testTotalReturnCaptionStacksAboveItsTagAtTheLargestTextSize() throws {
+        let cell = PortfolioHeaderCell(frame: CGRect(x: 0, y: 0, width: 358, height: 400))
+        let window = hosted(cell, size: .accessibilityExtraExtraExtraLarge)
+        defer { window.isHidden = true }
+        cell.configure(with: summary(todayText: "Up $12.34 (+0.52%)"))
+        fit(cell)
+
+        let caption = try XCTUnwrap(allLabels(in: cell.contentView).first { $0.text == "Total return" })
+        let group = try XCTUnwrap(caption.superview as? UIStackView)
+        let tag = try XCTUnwrap(group.arrangedSubviews.first { $0 is AppTagView })
+        let captionFrame = caption.convert(caption.bounds, to: cell)
+        let tagFrame = tag.convert(tag.bounds, to: cell)
+        XCTAssertLessThanOrEqual(captionFrame.maxY, tagFrame.minY + 0.5, "The caption sits above the tag")
+        XCTAssertLessThanOrEqual(tagFrame.maxX, cell.bounds.maxX + 0.5)
+        assertNothingTruncated(in: group, cell: cell)
     }
 
     // MARK: - Position row

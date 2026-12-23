@@ -22,18 +22,17 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
     private let saveWriter: SaveHandler
 
     private let watchlistRelay = BehaviorRelay<[WatchlistEntry]>(value: [])
-    private let positionsRelay = BehaviorRelay<[PositionRecord]>(value: [])
-    private let ordersRelay = BehaviorRelay<[OrderRecord]>(value: [])
-    private let limitOrdersRelay = BehaviorRelay<[LimitOrderRecord]>(value: [])
-    private let priceAlertsRelay = BehaviorRelay<[PriceAlertRecord]>(value: [])
-    private let accountRelay: BehaviorRelay<AccountSummary>
+    /// The whole ledger, accepted once per reload (see `PortfolioLedgerState`).
+    private let ledgerRelay: BehaviorRelay<PortfolioLedgerState>
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
-    var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
-    var orders: Observable<[OrderRecord]> { ordersRelay.asObservable() }
-    var limitOrders: Observable<[LimitOrderRecord]> { limitOrdersRelay.asObservable() }
-    var priceAlerts: Observable<[PriceAlertRecord]> { priceAlertsRelay.asObservable() }
-    var account: Observable<AccountSummary> { accountRelay.asObservable() }
+    var ledger: Observable<PortfolioLedgerState> { ledgerRelay.asObservable() }
+    // Per-field views of the same relay. Each emits only when its own field changes.
+    var positions: Observable<[PositionRecord]> { ledgerRelay.map(\.positions).distinctUntilChanged() }
+    var orders: Observable<[OrderRecord]> { ledgerRelay.map(\.orders).distinctUntilChanged() }
+    var limitOrders: Observable<[LimitOrderRecord]> { ledgerRelay.map(\.limitOrders).distinctUntilChanged() }
+    var priceAlerts: Observable<[PriceAlertRecord]> { ledgerRelay.map(\.priceAlerts).distinctUntilChanged() }
+    var account: Observable<AccountSummary> { ledgerRelay.map(\.account).distinctUntilChanged() }
 
     init(
         persistenceController: PersistenceController,
@@ -45,10 +44,9 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
         self.writer = persistenceController.newBackgroundContext()
         self.writer.name = "PortfolioRepository.writer"
         self.saveWriter = saveWriter
-        self.accountRelay = BehaviorRelay(value: AccountSummary(
-            cash: startingCash,
-            startingCash: startingCash,
-            createdAt: Date()
+        self.ledgerRelay = BehaviorRelay(value: PortfolioLedgerState(
+            account: AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date()),
+            positions: [], orders: [], limitOrders: [], priceAlerts: []
         ))
 
         seedAccountIfNeededSync()
@@ -582,15 +580,16 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
             let accountRecord = (try? ctx.fetch(accFetch))?.first?.toRecord()
                 ?? AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date())
 
-            // The account goes last on purpose. After a reset, subscribers see the emptied
-            // positions before the new account, so the first snapshot carrying the new
-            // `createdAt` already has no positions and the equity curve restarts cleanly.
             watchlistRelay.accept(watchItems)
-            positionsRelay.accept(posItems)
-            ordersRelay.accept(orderItems)
-            limitOrdersRelay.accept(limitItems)
-            priceAlertsRelay.accept(alertItems)
-            accountRelay.accept(accountRecord)
+            // One accept for the whole ledger, so no subscriber sees a fill's new positions with
+            // the old orders or cash, or a reset's new account with the old positions.
+            ledgerRelay.accept(PortfolioLedgerState(
+                account: accountRecord,
+                positions: posItems,
+                orders: orderItems,
+                limitOrders: limitItems,
+                priceAlerts: alertItems
+            ))
         }
     }
 }

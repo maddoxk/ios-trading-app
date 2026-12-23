@@ -377,7 +377,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     }
 
     /// Judged on the cent-rounded amount, so a $0.00 result reads "Broke even", never "Made $0.00".
-    static func realizedTone(_ amount: Decimal) -> RealizedTone {
+    static func realizedTone(_ amount: Decimal) -> ChangeTone {
         let cents = amount.rounded(scale: 2)
         if cents > .zero { return .gain }
         if cents < .zero { return .loss }
@@ -451,8 +451,9 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
         router.presentPracticeAccount()
     }
 
-    /// Account-level numbers plus the first position (for the positions header example).
-    /// Without a snapshot yet, the empty context makes every term use its generic example.
+    /// Account-level numbers plus the largest holding by value, the most representative one for
+    /// the per-stock examples (ties keep the first). Without a snapshot yet, the empty context
+    /// makes every term use its generic example.
     private func glossaryContext() -> GlossaryExampleContext {
         guard let analyzed = latestSnapshot else { return .empty }
         let snapshot = analyzed.snapshot
@@ -461,7 +462,13 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             positions: snapshot.positions,
             quotesBySymbol: snapshot.quotesBySymbol
         )
-        let position = snapshot.positions.first
+        func value(_ position: PositionRecord) -> Decimal {
+            position.shares * (snapshot.quotesBySymbol[position.symbol]?.price ?? position.avgCost)
+        }
+        let position = snapshot.positions.reduce(nil) { (largest: PositionRecord?, next) in
+            guard let largest else { return next }
+            return value(next) > value(largest) ? next : largest
+        }
         return GlossaryExampleContext(
             symbol: position?.symbol,
             cash: snapshot.account.cash,

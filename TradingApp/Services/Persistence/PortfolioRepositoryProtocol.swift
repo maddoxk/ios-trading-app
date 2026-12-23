@@ -120,8 +120,21 @@ enum TradeError: LocalizedError, Equatable {
     }
 }
 
+/// Everything the account's ledger holds, read in one pass and published as one value, so a
+/// subscriber never sees new positions with an old order list or an old account.
+struct PortfolioLedgerState: Equatable, Sendable {
+    let account: AccountSummary
+    let positions: [PositionRecord]
+    let orders: [OrderRecord]
+    let limitOrders: [LimitOrderRecord]
+    let priceAlerts: [PriceAlertRecord]
+}
+
 protocol PortfolioRepositoryProtocol: AnyObject {
     var watchlist: Observable<[WatchlistEntry]> { get }
+    /// One consistent ledger value per change. Combine this rather than the per-field streams
+    /// below when several fields must agree with each other.
+    var ledger: Observable<PortfolioLedgerState> { get }
     var positions: Observable<[PositionRecord]> { get }
     var orders: Observable<[OrderRecord]> { get }
     var limitOrders: Observable<[LimitOrderRecord]> { get }
