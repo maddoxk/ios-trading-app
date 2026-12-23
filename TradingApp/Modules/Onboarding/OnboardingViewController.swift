@@ -178,11 +178,15 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     }
 
     /// Slides to the page, or crossfades when Reduce Motion is on. A swipe that already landed there is a no-op.
+    /// Every path tells the presenter once the page is on screen, which re-enables Next.
     private func scrollToPage(_ index: Int) {
         let width = pager.bounds.width
-        guard width > 0 else { return }
         let target = CGPoint(x: CGFloat(index) * width, y: 0)
-        guard abs(pager.contentOffset.x - target.x) > 0.5 else { return }
+        guard width > 0, abs(pager.contentOffset.x - target.x) > 0.5 else {
+            // Already there. Confirm on the next turn so the presenter isn't re-entered mid-render.
+            DispatchQueue.main.async { [weak self] in self?.presenter.didShowPage(index) }
+            return
+        }
         pageViews[index].scrollToTop()
 
         if UIAccessibility.isReduceMotionEnabled {
@@ -190,10 +194,12 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
                 with: pager,
                 duration: 0.25,
                 options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState],
-                animations: { self.pager.setContentOffset(target, animated: false) }
+                animations: { self.pager.setContentOffset(target, animated: false) },
+                completion: { [weak self] _ in self?.presenter.didShowPage(index) }
             )
         } else {
-            // The system scroll animation stops as soon as the user touches the pager.
+            // The system scroll animation stops as soon as the user touches the pager; the drag that
+            // follows reports where it lands. Otherwise `scrollViewDidEndScrollingAnimation` confirms.
             pager.setContentOffset(target, animated: true)
         }
     }
@@ -220,11 +226,27 @@ final class OnboardingViewController: UIViewController, OnboardingViewProtocol, 
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        reportSettledPage(of: scrollView)
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        guard !decelerate else { return }
+        reportSettledPage(of: scrollView)
+    }
+
+    /// The Next slide finished.
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        reportSettledPage(of: scrollView, isUserSwipe: false)
+    }
+
+    /// Always reports the page (that's what re-enables Next), but only clicks when a swipe changed it.
+    private func reportSettledPage(of scrollView: UIScrollView, isUserSwipe: Bool = true) {
         let width = scrollView.bounds.width
         guard width > 0 else { return }
         let index = Int((scrollView.contentOffset.x / width).rounded())
-        guard index != lastState?.currentPage else { return }
-        TactileFeedback.selection()
+        if isUserSwipe, index != lastState?.currentPage {
+            TactileFeedback.selection()
+        }
         presenter.didShowPage(index)
     }
 }

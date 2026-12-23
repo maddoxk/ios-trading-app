@@ -11,7 +11,10 @@ final class OnboardingPageView: UIView {
     private let scrollView = UIScrollView()
     private let contentView = UIView()
     private let stack = UIStackView()
-    private let glyphView = UIImageView()
+    /// Internal so tests can check it sits on the leading edge in both layout directions.
+    let glyphView = UIImageView()
+    /// Full-width row that pins the glyph to the leading edge (the right edge in right-to-left languages).
+    private let glyphRow = UIView()
     private let bodyLabel = UILabel()
     private let noteLabel = UILabel()
     private let stepsStack = UIStackView()
@@ -78,6 +81,7 @@ final class OnboardingPageView: UIView {
         glyphView.tintColor = Theme.Color.accent
         glyphView.isAccessibilityElement = false
         glyphView.setContentHuggingPriority(.required, for: .vertical)
+        glyphView.setContentHuggingPriority(.required, for: .horizontal)
 
         titleLabel.font = Theme.Font.display
         titleLabel.textColor = Theme.Color.textPrimary
@@ -101,10 +105,17 @@ final class OnboardingPageView: UIView {
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = Theme.Space.s3
-        [glyphView, titleLabel, bodyLabel, noteLabel, stepsStack].forEach(stack.addArrangedSubview)
-        stack.setCustomSpacing(Theme.Space.s6, after: glyphView)
+        glyphView.translatesAutoresizingMaskIntoConstraints = false
+        glyphRow.addSubview(glyphView)
+        NSLayoutConstraint.activate([
+            glyphView.topAnchor.constraint(equalTo: glyphRow.topAnchor),
+            glyphView.bottomAnchor.constraint(equalTo: glyphRow.bottomAnchor),
+            glyphView.leadingAnchor.constraint(equalTo: glyphRow.leadingAnchor),
+            glyphView.trailingAnchor.constraint(lessThanOrEqualTo: glyphRow.trailingAnchor)
+        ])
+        [glyphRow, titleLabel, bodyLabel, noteLabel, stepsStack].forEach(stack.addArrangedSubview)
+        stack.setCustomSpacing(Theme.Space.s6, after: glyphRow)
         stack.setCustomSpacing(Theme.Space.s4, after: bodyLabel)
-        glyphView.contentMode = .left
         stack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stack)
 

@@ -52,7 +52,8 @@ protocol OnboardingPresenterProtocol: AnyObject {
     /// Next on pages 1 and 2, or Start Practicing on the last page.
     func didTapPrimary()
     func didTapSkip()
-    /// The user swiped, or used the page control, to reach `index`.
+    /// `index` is now on screen: the user swiped or used the page control there, or a Next
+    /// transition finished. Next is ignored between a Next tap and this confirmation.
     func didShowPage(_ index: Int)
 }
 

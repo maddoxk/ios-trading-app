@@ -24,7 +24,9 @@ enum Theme {
         static let textOnChrome = dynamic(dark: 0xFFFFFF, light: 0x000000)
         static let textOnAction = hex(0x000000)
         static let textOnTooltip = dynamic(dark: 0x000000, light: 0xFFFFFF)
-        static let textLink = dynamic(dark: 0xFFD60A, light: 0xB38F00)
+        /// Link-style text (`AppButton.minimal`). The light value is a deep gold that keeps at least 4.5:1
+        /// on every light surface it sits on, including `surfacePressed` while held. See `ThemeContrastTests`.
+        static let textLink = dynamic(dark: 0xFFD60A, light: 0x786000)
 
         // Borders (kept very subtle; the design relies on spacing, not outlines)
         static let borderDefault = dynamic(dark: 0x1F1F1F, light: 0xEBEBEB)
