@@ -442,6 +442,69 @@ final class PortfolioPresenterTests: XCTestCase {
         }
     }
 
+    func testRealizedReplayRunsOnlyWhenTheLedgerChangesAndMatchesAFullReplay() {
+        let buy = filled(.buy, 10, at: 100, minute: 1)
+        let sell = filled(.sell, 4, at: 120, minute: 2)
+        let loss = filled(.sell, 2, at: 90, minute: 3)
+        // Price-only ticks between fills, then a reset back to an empty ledger.
+        let sequence: [(time: TestTime, snapshot: PortfolioSnapshotData)] = [
+            (10, snapshot(orders: [buy], price: 110)),
+            (20, snapshot(orders: [buy], price: 130)),
+            (30, snapshot(orders: [sell, buy], price: 120)),
+            (40, snapshot(orders: [sell, buy], price: 90)),
+            (50, snapshot(orders: [sell, buy], price: 95)),
+            (60, snapshot(orders: [loss, sell, buy], price: 90)),
+            (70, snapshot(orders: [], price: 90))
+        ]
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            var replayed: [(time: TestTime, orders: [OrderRecord])] = []
+            let presenter = PortfolioPresenter(
+                interactor: interactor,
+                router: SpyPortfolioRouter(),
+                realizedCalculator: { orders in
+                    replayed.append((scheduler.clock, orders))
+                    return RealizedGainsCalculator.calculate(orders)
+                }
+            )
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let orders = scheduler.createObserver([PortfolioOrderViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.ordersDriver.drive(orders).disposed(by: disposeBag)
+
+            for (time, snapshot) in sequence {
+                scheduler.scheduleAt(time) { interactor.snapshotSubject.onNext(snapshot) }
+            }
+            scheduler.start()
+
+            // One replay per ledger change, shared by the summary and the order history.
+            XCTAssertEqual(replayed.map(\.time), [10, 30, 60, 70])
+            XCTAssertEqual(replayed.map(\.orders), [[buy], [sell, buy], [loss, sell, buy], []])
+
+            // Still one emission per snapshot, each paired with its own ledger's results.
+            XCTAssertEqual(summaries.events.map(\.time), sequence.map { $0.time + 1 })
+            XCTAssertEqual(orders.events.map(\.time), sequence.map { $0.time + 1 })
+            let fullReplays = sequence.map { RealizedGainsCalculator.calculate($0.snapshot.orders) }
+            XCTAssertEqual(
+                summaries.events.compactMap { $0.value.element?.realizedText },
+                fullReplays.map(PortfolioPresenter.realizedSummaryText)
+            )
+            XCTAssertEqual(
+                summaries.events.compactMap { $0.value.element?.realizedAccessibilityLabel },
+                fullReplays.map(PortfolioPresenter.realizedSummaryAccessibilityLabel)
+            )
+            XCTAssertEqual(
+                orders.events.compactMap { $0.value.element },
+                zip(sequence, fullReplays).map { item, realized in
+                    item.snapshot.orders.map { PortfolioPresenter.orderViewModel($0, sale: realized.salesByOrderId[$0.id]) }
+                }
+            )
+            XCTAssertEqual(summaries.events.last?.value.element?.realizedText, "Realized from sales: $0.00", "Reset clears the total")
+        }
+    }
+
     func testRealizedInfoTapUsesTheUsersTotalOnceThereIsASale() {
         let buy = filled(.buy, 10, at: 100, minute: 1)
         let sell = filled(.sell, 4, at: 110, minute: 2)

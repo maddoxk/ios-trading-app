@@ -11,6 +11,7 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     /// Most recent snapshot, kept so info taps can build examples from the user's own numbers.
     private var latestSnapshot: AnalyzedSnapshot?
     private let sectorBySymbol: [String: String]
+    private let realizedCalculator: ([OrderRecord]) -> RealizedGains
 
     /// Ticks arrive every 500 ms; the mix is shown at most once a second.
     /// Milliseconds on purpose: RxSwift's throttle rounds the time left in the window to the
@@ -20,23 +21,34 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
     init(
         interactor: PortfolioInteractorProtocol,
         router: PortfolioRouterProtocol,
-        sectorBySymbol: [String: String] = AllocationCalculator.defaultSectorBySymbol
+        sectorBySymbol: [String: String] = AllocationCalculator.defaultSectorBySymbol,
+        realizedCalculator: @escaping ([OrderRecord]) -> RealizedGains = RealizedGainsCalculator.calculate
     ) {
         self.interactor = interactor
         self.router = router
         self.sectorBySymbol = sectorBySymbol
+        self.realizedCalculator = realizedCalculator
     }
 
-    /// A snapshot plus what its order ledger has realized, replayed once per snapshot and
-    /// shared by the summary and order history (pure, so it can run on the simulator queue).
+    /// A snapshot plus what its order ledger has realized, shared by the summary and order
+    /// history (pure, so it can run on the simulator queue).
     private struct AnalyzedSnapshot {
         let snapshot: PortfolioSnapshotData
         let realized: RealizedGains
     }
 
     private lazy var sharedAnalyzedSnapshot: Observable<AnalyzedSnapshot> = {
-        interactor.portfolioSnapshot
-            .map { AnalyzedSnapshot(snapshot: $0, realized: RealizedGainsCalculator.calculate($0.orders)) }
+        let realizedCalculator = realizedCalculator
+        // The ledger only changes when a trade fills, so price ticks reuse the last replay. The
+        // cached result travels with the snapshot it came from, so a snapshot can never be paired
+        // with another ledger's totals. `scan` keeps that state per subscription.
+        return interactor.portfolioSnapshot
+            .scan(nil) { (previous: AnalyzedSnapshot?, snapshot) in
+                let realized = previous.flatMap { $0.snapshot.orders == snapshot.orders ? $0.realized : nil }
+                    ?? realizedCalculator(snapshot.orders)
+                return AnalyzedSnapshot(snapshot: snapshot, realized: realized)
+            }
+            .compactMap { $0 }
             .share(replay: 1, scope: .whileConnected)
     }()
 

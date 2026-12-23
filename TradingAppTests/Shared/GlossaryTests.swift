@@ -39,6 +39,37 @@ final class GlossaryTests: XCTestCase {
         }
     }
 
+    /// Representative accounts: up, down and flat, buying and selling, market and limit,
+    /// whole and fractional shares, and a sale history that made, lost or broke even.
+    private static let sampleContexts: [(name: String, context: GlossaryExampleContext)] = [
+        ("gain", GlossaryExampleContext(
+            symbol: "AAPL", side: .buy, cash: 2_340, equity: 10_500, startingCash: 10_000,
+            shares: 3, avgCost: Decimal(string: "182.10")!, lastPrice: 200, realizedTotal: 40, amount: 25
+        )),
+        ("loss", GlossaryExampleContext(
+            symbol: "TSLA", side: .sell, cash: 1_000, equity: 9_400, startingCash: 10_000,
+            shares: Decimal(string: "0.5")!, avgCost: 250, lastPrice: 210, limitPrice: 220,
+            realizedTotal: Decimal(string: "-12.50")!
+        )),
+        ("zero", GlossaryExampleContext(
+            symbol: "MSFT", side: .buy, cash: 10_000, equity: 10_000, startingCash: 10_000,
+            shares: 2, avgCost: 400, lastPrice: 400, limitPrice: 390, realizedTotal: 0
+        ))
+    ]
+
+    func testExamplesBuiltFromTheUsersNumbersStayDescriptive() {
+        var liveKeys = Set<GlossaryKey>()
+        for (name, context) in Self.sampleContexts {
+            for term in Glossary.allTerms {
+                let example = term.example(context: context)
+                if example != term.fallbackExample { liveKeys.insert(term.key) }
+                XCTAssertEqual(CopyGuard.violations(in: example), [], "\(term.key) with \(name): \(example)")
+            }
+        }
+        // Every term with a live example was actually built from the samples, so none is skipped.
+        XCTAssertEqual(liveKeys, Set(GlossaryKey.allCases).subtracting([.candlestick, .diversification, .volatility]))
+    }
+
     func testCashCopyIsHonestAboutNoMargin() {
         XCTAssertTrue(Glossary.term(.cashAndBuyingPower).definition.contains("same"))
         XCTAssertTrue(Glossary.term(.buyingPower).definition.contains("margin"))

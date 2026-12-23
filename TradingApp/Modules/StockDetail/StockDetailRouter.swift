@@ -20,7 +20,7 @@ final class StockDetailRouter: StockDetailRouterProtocol {
             let tradeForm = UISheetPresentationController.Detent.custom(
                 identifier: .init("tradeForm")
             ) { [weak tradeVC] context in
-                let fitted = (tradeVC as? TradeViewController)?.fittingSheetHeight() ?? 620
+                let fitted = (tradeVC as? SheetFittingHeightProviding)?.fittingSheetHeight() ?? 620
                 return min(max(fitted, 620), context.maximumDetentValue)
             }
             sheet.detents = [tradeForm, .large()]

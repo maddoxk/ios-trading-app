@@ -162,7 +162,12 @@ enum Theme {
         }
 
         static var dataStrong: UIFont {
-            scaled(.monospacedDigitSystemFont(ofSize: 14, weight: .medium), textStyle: .callout)
+            dataStrong(compatibleWith: nil)
+        }
+
+        /// `dataStrong` at the text size in `traits`, for content rebuilt when the text size changes.
+        static func dataStrong(compatibleWith traits: UITraitCollection?) -> UIFont {
+            scaled(.monospacedDigitSystemFont(ofSize: 14, weight: .medium), textStyle: .callout, compatibleWith: traits)
         }
 
         static var priceHero: UIFont {
@@ -173,8 +178,12 @@ enum Theme {
             scaled(.monospacedDigitSystemFont(ofSize: 22, weight: .medium), textStyle: .title2)
         }
 
-        private static func scaled(_ font: UIFont, textStyle: UIFont.TextStyle) -> UIFont {
-            UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
+        private static func scaled(
+            _ font: UIFont,
+            textStyle: UIFont.TextStyle,
+            compatibleWith traits: UITraitCollection? = nil
+        ) -> UIFont {
+            UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font, compatibleWith: traits)
         }
     }
 

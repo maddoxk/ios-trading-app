@@ -2,7 +2,7 @@ import RxCocoa
 import RxSwift
 import UIKit
 
-final class TradeViewController: UIViewController, TradeViewProtocol {
+final class TradeViewController: UIViewController, TradeViewProtocol, SheetFittingHeightProviding {
 
     private let presenter: TradePresenterProtocol
     private let disposeBag = DisposeBag()

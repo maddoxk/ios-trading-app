@@ -215,11 +215,14 @@ final class AllocationCalculatorTests: XCTestCase {
         )
         XCTAssertEqual(messages[6], "Your largest sector is Technology, at 42% of your money in stocks.")
 
-        let banned = ["you should", "guarantee", "recommend", "best time", "will rise", "will fall", "everything you own"]
+        // "largest" is banned for company claims ("the largest chipmaker"); here it only names
+        // the biggest slice of the user's own portfolio, so it's allowed for these messages.
         for message in messages {
-            for phrase in banned {
-                XCTAssertFalse(message.lowercased().contains(phrase), message)
-            }
+            XCTAssertEqual(
+                CopyGuard.violations(in: message, alsoBanning: ["everything you own"], allowing: ["largest"]),
+                [],
+                message
+            )
         }
     }
 }

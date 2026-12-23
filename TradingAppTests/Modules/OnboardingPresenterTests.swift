@@ -124,9 +124,7 @@ final class OnboardingPresenterTests: XCTestCase {
             + [OnboardingCopy.skipTitle, OnboardingCopy.nextTitle, OnboardingCopy.startTitle, OnboardingCopy.skipHint])
             .joined(separator: " ")
             .lowercased()
-        for banned in ["you should", "recommend", "guarantee", "profit", "earn", "returns", "best stock", "safe investment"] {
-            XCTAssertFalse(text.contains(banned), "Copy must not say \"\(banned)\"")
-        }
+        XCTAssertEqual(CopyGuard.violations(in: text, alsoBanning: CopyGuard.onboardingExtras), [], text)
         XCTAssertTrue(text.contains("practice cash"))
         XCTAssertTrue(text.contains("not real money"))
         XCTAssertTrue(text.contains("simulated, not live market data"))

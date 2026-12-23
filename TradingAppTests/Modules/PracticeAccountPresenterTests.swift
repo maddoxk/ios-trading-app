@@ -147,10 +147,13 @@ final class PracticeAccountPresenterTests: XCTestCase {
         for kept in ["watchlist", "price alerts"] {
             XCTAssertTrue(PracticeAccountCopy.erasedAndKept.contains(kept), kept)
         }
-        // Accurate scope: the watchlist and alerts survive, so never say "everything".
-        for phrase in ["everything", "all your data", "real money", "withdraw", "deposit", "guarantee"] {
-            XCTAssertFalse(text.contains(phrase), phrase)
-        }
+        // Accurate scope: the watchlist and alerts survive, so never say "everything". The rest
+        // keep real-money banking out of a practice reset.
+        XCTAssertEqual(
+            CopyGuard.violations(in: text, alsoBanning: ["everything", "all your data", "real money", "withdraw", "deposit"]),
+            [],
+            text
+        )
         XCTAssertTrue(text.contains("practice"))
         XCTAssertTrue(PracticeAccountCopy.erasedAndKept.hasSuffix("You can't undo this."), "Say it's permanent")
     }
