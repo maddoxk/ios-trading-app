@@ -150,6 +150,30 @@ final class GlossaryTests: XCTestCase {
         )
     }
 
+    func testRealizedVsUnrealizedCopyAndLiveExamples() {
+        let term = Glossary.term(.realizedVsUnrealized)
+        XCTAssertEqual(term.title, "Realized vs. unrealized")
+        XCTAssertEqual(term.accessibilityLabel, "What is realized versus unrealized gain or loss?")
+        XCTAssertEqual(GlossaryKey.realizedVsUnrealized.accessibilityIdentifier, "info_realized_vs_unrealized")
+        XCTAssertEqual(
+            term.definition,
+            "Realized gain or loss is what you actually made or lost on shares you sold. Unrealized is the gain or loss on shares you still own, and it changes as the price moves."
+        )
+        XCTAssertEqual(
+            term.example(context: .empty),
+            "Buy 10 shares at $100.00, then sell 4 at $110.00. You've realized a $40.00 gain. If the price stays at $110.00, the 6 shares you still own show a $60.00 unrealized gain, which keeps changing with the price until you sell."
+        )
+        let tail = " in total. That's realized, so it won't change as prices move. Shares you still own have an unrealized gain or loss that keeps changing."
+        XCTAssertEqual(
+            term.example(context: GlossaryExampleContext(realizedTotal: Decimal(string: "-5.1")!)),
+            "From the shares you've sold in this practice account, you lost $5.10" + tail
+        )
+        XCTAssertEqual(
+            term.example(context: GlossaryExampleContext(realizedTotal: .zero)),
+            "From the shares you've sold in this practice account, you broke even" + tail
+        )
+    }
+
     // MARK: - Component
 
     func testInfoButtonMeetsMinimumHitTargetAndAccessibility() {

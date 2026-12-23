@@ -20,10 +20,11 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
     var priceAlerts: Observable<[PriceAlertRecord]> { priceAlertsRelay.asObservable() }
     var account: Observable<AccountSummary> { accountRelay.asObservable() }
 
-    init(startingCash: Decimal = Decimal(10_000)) {
+    /// `orders` seeds the order history (newest first, like the Core Data repository emits it).
+    init(startingCash: Decimal = Decimal(10_000), orders: [OrderRecord] = []) {
         self.watchlistRelay = BehaviorRelay(value: [])
         self.positionsRelay = BehaviorRelay(value: [])
-        self.ordersRelay = BehaviorRelay(value: [])
+        self.ordersRelay = BehaviorRelay(value: orders)
         self.limitOrdersRelay = BehaviorRelay(value: [])
         self.priceAlertsRelay = BehaviorRelay(value: [])
         self.accountRelay = BehaviorRelay(value: AccountSummary(

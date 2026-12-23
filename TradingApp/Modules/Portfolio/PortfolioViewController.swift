@@ -391,6 +391,11 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         alerts: [PortfolioAlertViewModel],
         orders: [PortfolioOrderViewModel]
     ) {
+        // The realized line only changes when an order fills or the account resets (never on a
+        // price tick). The header is then reconfigured, not just updated, because the new text can
+        // wrap to a new height. Checked on its own because `combineLatest` can deliver the new
+        // summary one emission before the new order list.
+        let realizedChanged = latestSummary.map { $0.realizedText != summary.realizedText } ?? false
         latestSummary = summary
         positionsBySymbol = Dictionary(uniqueKeysWithValues: positions.map { ($0.symbol, $0) })
         pendingOrdersById = Dictionary(uniqueKeysWithValues: pendingOrders.map { ($0.id, $0) })
@@ -452,6 +457,12 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
                     break
                 }
             }
+        }
+
+        if realizedChanged {
+            var snapshot = dataSource.snapshot()
+            snapshot.reconfigureItems([.summary])
+            dataSource.apply(snapshot, animatingDifferences: false)
         }
     }
 }
