@@ -6,6 +6,8 @@ struct PortfolioSummaryViewModel: Equatable {
     let totalValueDecimal: Decimal
     let totalValueText: String
     let totalPnLText: String
+    /// e.g. "Total return, up $100.00, 1.00 percent".
+    let totalReturnAccessibilityLabel: String
     let isPositive: Bool
     let cashText: String
     let buyingPowerText: String
@@ -15,9 +17,17 @@ struct PortfolioSummaryViewModel: Equatable {
     let realizedText: String
     /// e.g. "Realized from sales, made $12.40". Words instead of a "+" or "-" sign.
     let realizedAccessibilityLabel: String
+    /// How the shares you hold moved today, e.g. "Up $12.34 (+0.52%)", "Down $3.10 (-0.13%)" or
+    /// "No change". `nil` (the line is hidden) when nothing is held, so it never shows "$0.00".
+    let todayText: String?
+    /// Picks the glyph and its color. The words in `todayText` carry the meaning on their own.
+    let todayTone: RealizedTone
+    /// e.g. "Today, up $12.34, 0.52 percent". `nil` when `todayText` is.
+    let todayAccessibilityLabel: String?
 }
 
-/// Whether a sale made money, lost money, or broke even (to the cent).
+/// Whether an amount is up, down or flat to the cent: what a sale made, lost or broke even on,
+/// and the direction of today's change.
 enum RealizedTone: Equatable {
     case gain
     case loss
@@ -53,8 +63,14 @@ struct PortfolioPositionViewModel: Equatable {
     let symbol: String
     let sharesAndCostText: String
     let marketValueText: String
+    /// Since-purchase gain or loss, shown under the "Since you bought" label.
     let pnlText: String
     let isPositive: Bool
+    /// Shown under the "Today" label, e.g. "Up $2.40 (+1.20%)". `nil` without a quote.
+    let todayText: String?
+    let todayTone: RealizedTone
+    /// The whole row in words, e.g. "AAPL, 10 shares, market value $1,100.00. Today, up $2.40,
+    /// 1.20 percent. Since you bought, up $100.00, 10.00 percent."
     let accessibilityLabel: String
 }
 
@@ -99,6 +115,9 @@ struct PortfolioSnapshotData: Equatable {
     let limitOrders: [LimitOrderRecord]
     let priceAlerts: [PriceAlertRecord]
     let quotesBySymbol: [String: Quote]
+    /// When the simulator's trading day began. Arrives with the quotes, so it always matches
+    /// their `openPrice`.
+    let dayStartedAt: Date
 }
 
 protocol PortfolioViewProtocol: AnyObject {}

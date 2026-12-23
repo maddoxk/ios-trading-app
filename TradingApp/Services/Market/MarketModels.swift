@@ -40,6 +40,13 @@ struct Quote: Equatable, Sendable {
     }
 }
 
+/// One market emission: every quote plus when the trading day they belong to started.
+/// `Quote.openPrice` is the open of the day that began at `startedAt`.
+struct MarketDay: Equatable, Sendable {
+    let startedAt: Date
+    let quotes: [Ticker: Quote]
+}
+
 struct Candle: Equatable, Sendable {
     let timestamp: Date
     var open: Decimal

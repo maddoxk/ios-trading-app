@@ -194,6 +194,7 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         switch section {
         case .summary: return 260
         case .allocation: return 160
+        case .positions: return 120
         default: return 72
         }
     }
@@ -391,11 +392,17 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         alerts: [PortfolioAlertViewModel],
         orders: [PortfolioOrderViewModel]
     ) {
-        // The realized line only changes when an order fills or the account resets (never on a
-        // price tick). The header is then reconfigured, not just updated, because the new text can
-        // wrap to a new height. Checked on its own because `combineLatest` can deliver the new
-        // summary one emission before the new order list.
-        let realizedChanged = latestSummary.map { $0.realizedText != summary.realizedText } ?? false
+        // Most ticks only change digits in place. When a line may wrap to a new height (the
+        // realized line after a fill or reset, the Today line appearing, disappearing or changing
+        // length), the item is reconfigured instead so self-sizing runs again. Checked on its own
+        // because `combineLatest` can deliver the new summary one emission before the new lists.
+        let summaryHeightMayChange = latestSummary.map {
+            $0.realizedText != summary.realizedText || $0.todayText?.count != summary.todayText?.count
+        } ?? false
+        let resizedPositions = positions.filter { vm in
+            guard let old = positionsBySymbol[vm.symbol] else { return false }
+            return old.todayText?.count != vm.todayText?.count || old.pnlText.count != vm.pnlText.count
+        }.map { PortfolioItem.position($0.symbol) }
         latestSummary = summary
         positionsBySymbol = Dictionary(uniqueKeysWithValues: positions.map { ($0.symbol, $0) })
         pendingOrdersById = Dictionary(uniqueKeysWithValues: pendingOrders.map { ($0.id, $0) })
@@ -459,9 +466,11 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
             }
         }
 
-        if realizedChanged {
+        // Also after a structural apply: items kept from the old snapshot aren't reloaded by it.
+        let resized = (summaryHeightMayChange ? [PortfolioItem.summary] : []) + resizedPositions
+        if !resized.isEmpty {
             var snapshot = dataSource.snapshot()
-            snapshot.reconfigureItems([.summary])
+            snapshot.reconfigureItems(resized)
             dataSource.apply(snapshot, animatingDifferences: false)
         }
     }

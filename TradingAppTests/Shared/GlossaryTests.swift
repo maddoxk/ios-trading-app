@@ -44,16 +44,16 @@ final class GlossaryTests: XCTestCase {
     private static let sampleContexts: [(name: String, context: GlossaryExampleContext)] = [
         ("gain", GlossaryExampleContext(
             symbol: "AAPL", side: .buy, cash: 2_340, equity: 10_500, startingCash: 10_000,
-            shares: 3, avgCost: Decimal(string: "182.10")!, lastPrice: 200, realizedTotal: 40, amount: 25
+            shares: 3, avgCost: Decimal(string: "182.10")!, lastPrice: 200, dayReferencePrice: 196, realizedTotal: 40, amount: 25
         )),
         ("loss", GlossaryExampleContext(
             symbol: "TSLA", side: .sell, cash: 1_000, equity: 9_400, startingCash: 10_000,
             shares: Decimal(string: "0.5")!, avgCost: 250, lastPrice: 210, limitPrice: 220,
-            realizedTotal: Decimal(string: "-12.50")!
+            dayReferencePrice: Decimal(string: "214.5")!, realizedTotal: Decimal(string: "-12.50")!
         )),
         ("zero", GlossaryExampleContext(
             symbol: "MSFT", side: .buy, cash: 10_000, equity: 10_000, startingCash: 10_000,
-            shares: 2, avgCost: 400, lastPrice: 400, limitPrice: 390, realizedTotal: 0
+            shares: 2, avgCost: 400, lastPrice: 400, limitPrice: 390, dayReferencePrice: 400, realizedTotal: 0
         ))
     ]
 
@@ -200,6 +200,46 @@ final class GlossaryTests: XCTestCase {
         XCTAssertEqual(
             term.example(context: GlossaryExampleContext(realizedTotal: .zero)),
             "From the shares you've sold in this practice account, you broke even" + tail
+        )
+    }
+
+    func testTodaysChangeCopyAndLiveExamples() {
+        let term = Glossary.term(.todaysChange)
+        XCTAssertEqual(term.title, "Today's change")
+        XCTAssertEqual(term.accessibilityLabel, "What is today's change?")
+        XCTAssertEqual(GlossaryKey.todaysChange.accessibilityIdentifier, "info_todays_change")
+        XCTAssertEqual(
+            term.definition,
+            "How much the shares you own have moved since today's simulated trading day began. Today starts when you open the app or refresh the Watchlist. Shares you bought today count from the price you paid. Cash isn't included. This is different from Total return, which counts everything since you started."
+        )
+        XCTAssertEqual(
+            term.example(context: .empty),
+            "You own 10 shares that were $100.00 each when today began. At $102.00 now, today's change is +$20.00 (+2.00%). If you buy 5 more at $102.00, those count from $102.00, so they don't add to today's change until the price moves."
+        )
+
+        let up = GlossaryExampleContext(symbol: "AAPL", shares: 3, lastPrice: 200, dayReferencePrice: 196)
+        XCTAssertEqual(
+            term.example(context: up),
+            "Today's change for your 3 shares of AAPL is measured from $196.00 a share. At $200.00 now, that's +$12.00 (+2.04%) today."
+        )
+        let down = GlossaryExampleContext(symbol: "TSLA", shares: Decimal(string: "0.5")!, lastPrice: 210, dayReferencePrice: Decimal(string: "214.5")!)
+        XCTAssertEqual(
+            term.example(context: down),
+            "Today's change for your 0.5 shares of TSLA is measured from $214.50 a share. At $210.00 now, that's -$2.25 (-2.10%) today."
+        )
+        let flat = GlossaryExampleContext(symbol: "MSFT", shares: 1, lastPrice: 400, dayReferencePrice: 400)
+        XCTAssertEqual(
+            term.example(context: flat),
+            "Today's change for your 1 share of MSFT is measured from $400.00 a share. At $400.00 now, that's no change so far today."
+        )
+        // Without a day reference (nothing held), the generic example is used.
+        let noReference = GlossaryExampleContext(symbol: "AAPL", shares: 3, lastPrice: 200)
+        XCTAssertEqual(term.example(context: noReference), term.fallbackExample)
+
+        // Total return points to the new entry, so the two are explicitly told apart.
+        XCTAssertEqual(
+            Glossary.term(.totalReturn).definition,
+            "How much your whole account is up or down since you started, in dollars and as a percent. For just today's move, see Today's change."
         )
     }
 

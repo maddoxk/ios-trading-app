@@ -21,11 +21,11 @@ final class PortfolioInteractor: PortfolioInteractorProtocol {
             repository.orders,
             repository.limitOrders,
             repository.priceAlerts,
-            marketSimulator.prices
+            marketSimulator.marketDay
         )
-        .map { account, positions, orders, limitOrders, priceAlerts, quotesMap in
+        .map { account, positions, orders, limitOrders, priceAlerts, market in
             var bySymbol: [String: Quote] = [:]
-            for (ticker, quote) in quotesMap {
+            for (ticker, quote) in market.quotes {
                 bySymbol[ticker.symbol] = quote
             }
             return PortfolioSnapshotData(
@@ -34,7 +34,8 @@ final class PortfolioInteractor: PortfolioInteractorProtocol {
                 orders: orders,
                 limitOrders: limitOrders,
                 priceAlerts: priceAlerts,
-                quotesBySymbol: bySymbol
+                quotesBySymbol: bySymbol,
+                dayStartedAt: market.startedAt
             )
         }
     }

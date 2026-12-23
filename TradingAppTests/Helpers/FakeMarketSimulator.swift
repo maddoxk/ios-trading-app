@@ -19,6 +19,16 @@ final class FakeMarketSimulator: MarketSimulatorProtocol {
         pricesRelay.asObservable()
     }
 
+    /// Read when each quote map is emitted. Change it with `startNewDay(at:)` so the new day and
+    /// its opens arrive in one emission, the way the real simulator sends them.
+    private(set) var dayStartedAt = Date(timeIntervalSince1970: 1_700_000_000)
+
+    var marketDay: Observable<MarketDay> {
+        pricesRelay.compactMap { [weak self] quotes in
+            self.map { MarketDay(startedAt: $0.dayStartedAt, quotes: quotes) }
+        }
+    }
+
     init(
         tickers: [Ticker] = [
             Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: Decimal(180), annualDrift: 0.1, annualVolatility: 0.2),
@@ -81,6 +91,18 @@ final class FakeMarketSimulator: MarketSimulatorProtocol {
     func start() { startCallCount += 1 }
     func stop() { stopCallCount += 1 }
     func resetDay() { resetDayCallCount += 1 }
+
+    /// Like a Watchlist pull-to-refresh: a new day starts at `date` and every open moves to the
+    /// current price, in one emission.
+    func startNewDay(at date: Date) {
+        dayStartedAt = date
+        pricesRelay.accept(pricesRelay.value.mapValues { quote in
+            Quote(
+                ticker: quote.ticker, price: quote.price, openPrice: quote.price,
+                highPrice: quote.price, lowPrice: quote.price, volume: quote.volume, timestamp: date
+            )
+        })
+    }
 
     func emitQuote(symbol: String, price: Decimal, openPrice: Decimal? = nil) {
         guard let t = ticker(for: symbol) else { return }

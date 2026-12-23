@@ -1,0 +1,184 @@
+import UIKit
+import XCTest
+@testable import TradingApp
+
+final class PortfolioTodayCellsTests: XCTestCase {
+
+    private func summary(todayText: String?, tone: RealizedTone = .gain) -> PortfolioSummaryViewModel {
+        PortfolioSummaryViewModel(
+            totalValueDecimal: 10_020,
+            totalValueText: "$10,020.00",
+            totalPnLText: "+$20.00 (+0.20%)",
+            totalReturnAccessibilityLabel: "Total return, up $20.00, 0.20 percent",
+            isPositive: true,
+            cashText: "$9,000.00",
+            buyingPowerText: "$9,000.00",
+            equitySeries: [10_000, 10_020],
+            accessibilitySummary: "Portfolio total value $10,020.00",
+            realizedText: "Realized from sales: $0.00",
+            realizedAccessibilityLabel: "Realized from sales, $0.00, no sales yet",
+            todayText: todayText,
+            todayTone: tone,
+            todayAccessibilityLabel: todayText.map { _ in "Today, up $12.34, 0.52 percent" }
+        )
+    }
+
+    private let position = PortfolioPositionViewModel(
+        symbol: "AAPL",
+        sharesAndCostText: "10.1234 shares · Avg $1,234.56",
+        marketValueText: "$12,345.67",
+        pnlText: "+$1,234.56 (+11.11%)",
+        isPositive: true,
+        todayText: "Down $1,234.56 (-10.00%)",
+        todayTone: .loss,
+        accessibilityLabel: "AAPL, 10.1234 shares, market value $12,345.67. Today, down $1,234.56, 10.00 percent. Since you bought, up $1,234.56, 11.11 percent."
+    )
+
+    private func hosted<Cell: UICollectionViewCell>(_ cell: Cell, size: UIContentSizeCategory) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 1_200))
+        window.traitOverrides.preferredContentSizeCategory = size
+        window.addSubview(cell)
+        window.isHidden = false
+        return window
+    }
+
+    /// Fits the cell to a phone-width column the way self-sizing does and lays it out.
+    private func fit(_ cell: UICollectionViewCell, width: CGFloat = 358) {
+        let height = cell.contentView.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        cell.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        cell.layoutIfNeeded()
+    }
+
+    /// Every label in `view` shows all of its text: nothing is cut off or pushed outside the cell.
+    private func assertNothingTruncated(in view: UIView, cell: UIView, file: StaticString = #filePath, line: UInt = #line) {
+        for label in allLabels(in: view) where !label.isHiddenInHierarchy && !(label.text ?? "").isEmpty {
+            let frame = label.convert(label.bounds, to: cell)
+            XCTAssertLessThanOrEqual(frame.maxX, cell.bounds.maxX + 0.5, "\(label.text ?? "") overflows", file: file, line: line)
+            let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertGreaterThanOrEqual(label.bounds.height + 0.5, needed, "\(label.text ?? "") is truncated", file: file, line: line)
+        }
+    }
+
+    private func allLabels(in view: UIView) -> [UILabel] {
+        view.subviews.flatMap { sub -> [UILabel] in
+            (sub as? UILabel).map { [$0] } ?? allLabels(in: sub)
+        }
+    }
+
+    // MARK: - Header
+
+    func testHeaderShowsTheTodayLineWithItsGlyphWordsAndInfoButton() throws {
+        let cell = PortfolioHeaderCell(frame: CGRect(x: 0, y: 0, width: 358, height: 400))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        cell.configure(with: summary(todayText: "Up $12.34 (+0.52%)"))
+
+        let line = try XCTUnwrap(cell.todayLabel.attributedText)
+        XCTAssertEqual(line.string, "Today \u{FFFC} Up $12.34 (+0.52%)", "Label, glyph, then the words")
+        XCTAssertNotNil(line.attribute(.attachment, at: "Today ".count, effectiveRange: nil) as? NSTextAttachment)
+        XCTAssertEqual(cell.todayLabel.accessibilityLabel, "Today, up $12.34, 0.52 percent")
+        XCTAssertEqual(cell.todayLabel.accessibilityIdentifier, "portfolio_today_change")
+        XCTAssertTrue(cell.todayLabel.accessibilityTraits.contains(.updatesFrequently))
+        XCTAssertFalse(cell.todayLabel.isHiddenInHierarchy)
+
+        let info = try XCTUnwrap(allButtons(in: cell).first { $0.key == .todaysChange })
+        XCTAssertEqual(info.accessibilityLabel, "What is today's change?")
+        var tapped: [GlossaryKey] = []
+        cell.onInfoTap = { tapped.append($0) }
+        info.sendActions(for: .touchUpInside)
+        XCTAssertEqual(tapped, [.todaysChange])
+    }
+
+    func testHeaderHidesTheTodayLineWithNoHoldingsAndShowsItAgainOnReuse() {
+        let cell = PortfolioHeaderCell(frame: CGRect(x: 0, y: 0, width: 358, height: 400))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        cell.configure(with: summary(todayText: nil))
+        XCTAssertTrue(cell.todayLabel.isHiddenInHierarchy, "No \"$0.00\" line for an all-cash account")
+        XCTAssertNil(cell.todayLabel.attributedText)
+        XCTAssertEqual(allButtons(in: cell).first { $0.key == .todaysChange }?.isHiddenInHierarchy, true, "Its info button hides too")
+
+        cell.configure(with: summary(todayText: "No change", tone: .even))
+        XCTAssertFalse(cell.todayLabel.isHiddenInHierarchy)
+        XCTAssertEqual(cell.todayLabel.attributedText?.string, "Today \u{FFFC} No change")
+    }
+
+    func testHeaderWrapsInsteadOfTruncatingAtTheLargestTextSize() {
+        let cell = PortfolioHeaderCell(frame: CGRect(x: 0, y: 0, width: 358, height: 400))
+        let window = hosted(cell, size: .accessibilityExtraExtraExtraLarge)
+        defer { window.isHidden = true }
+        cell.configure(with: summary(todayText: "Down $12,345.67 (-12.34%)", tone: .loss))
+        fit(cell)
+
+        XCTAssertGreaterThan(cell.todayLabel.bounds.height, cell.todayLabel.font.lineHeight * 1.5, "The line wraps")
+        assertNothingTruncated(in: cell.contentView, cell: cell)
+    }
+
+    // MARK: - Position row
+
+    func testPositionRowLabelsTodayAndSinceYouBoughtSeparately() throws {
+        let cell = PortfolioPositionCell(frame: CGRect(x: 0, y: 0, width: 358, height: 140))
+        let window = hosted(cell, size: .large)
+        defer { window.isHidden = true }
+        cell.configure(with: position)
+        fit(cell)
+
+        let texts = allLabels(in: cell.contentView).compactMap(\.text)
+        XCTAssertTrue(texts.contains("Today"))
+        XCTAssertTrue(texts.contains("Since you bought"))
+        XCTAssertTrue(texts.contains("+$1,234.56 (+11.11%)"))
+        XCTAssertEqual(cell.todayLabel.attributedText?.string, "\u{FFFC} Down $1,234.56 (-10.00%)")
+        XCTAssertTrue(cell.isAccessibilityElement, "One VoiceOver stop per row")
+        XCTAssertTrue(cell.accessibilityTraits.contains(.updatesFrequently))
+        XCTAssertEqual(cell.accessibilityLabel, position.accessibilityLabel)
+        assertNothingTruncated(in: cell.contentView, cell: cell)
+
+        // Before the first quote there's no today figure, and its label hides with it.
+        cell.configure(with: PortfolioPositionViewModel(
+            symbol: "MSFT", sharesAndCostText: "1 share · Avg $400.00", marketValueText: "$400.00",
+            pnlText: "$0.00 (0.00%)", isPositive: true, todayText: nil, todayTone: .even,
+            accessibilityLabel: "MSFT, 1 share, market value $400.00. Since you bought, no change."
+        ))
+        XCTAssertTrue(cell.todayLabel.isHiddenInHierarchy)
+        XCTAssertFalse(allLabels(in: cell.contentView).contains { $0.text == "Today" && !$0.isHiddenInHierarchy })
+    }
+
+    func testPositionRowStacksAndWrapsAtTheLargestTextSize() {
+        let regularCell = PortfolioPositionCell(frame: CGRect(x: 0, y: 0, width: 358, height: 140))
+        let regularWindow = hosted(regularCell, size: .large)
+        regularCell.configure(with: position)
+        fit(regularCell)
+        regularWindow.isHidden = true
+
+        let cell = PortfolioPositionCell(frame: CGRect(x: 0, y: 0, width: 358, height: 140))
+        let window = hosted(cell, size: .accessibilityExtraExtraExtraLarge)
+        defer { window.isHidden = true }
+        cell.configure(with: position)
+        fit(cell)
+
+        XCTAssertGreaterThan(cell.bounds.height, regularCell.bounds.height * 1.5, "The row grows instead of clipping")
+        assertNothingTruncated(in: cell.contentView, cell: cell)
+        // The caption sits above its figure instead of beside it.
+        let caption = allLabels(in: cell.contentView).first { $0.text == "Today" }!
+        let captionFrame = caption.convert(caption.bounds, to: cell)
+        let valueFrame = cell.todayLabel.convert(cell.todayLabel.bounds, to: cell)
+        XCTAssertLessThanOrEqual(captionFrame.maxY, valueFrame.minY + 0.5)
+    }
+
+    private func allButtons(in view: UIView) -> [AppInfoButton] {
+        view.subviews.flatMap { sub -> [AppInfoButton] in
+            (sub as? AppInfoButton).map { [$0] } ?? allButtons(in: sub)
+        }
+    }
+}
+
+private extension UIView {
+    /// Hidden itself or inside a hidden stack row.
+    var isHiddenInHierarchy: Bool {
+        sequence(first: self, next: \.superview).contains { $0.isHidden }
+    }
+}

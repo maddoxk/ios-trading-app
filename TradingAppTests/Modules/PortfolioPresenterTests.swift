@@ -76,7 +76,8 @@ final class PortfolioPresenterTests: XCTestCase {
                 orders: [order],
                 limitOrders: [],
                 priceAlerts: [],
-                quotesBySymbol: ["AAPL": quote]
+                quotesBySymbol: ["AAPL": quote],
+                dayStartedAt: .distantPast
             ))
         }
         scheduler.scheduleAt(20) {
@@ -87,7 +88,8 @@ final class PortfolioPresenterTests: XCTestCase {
                 orders: [order],
                 limitOrders: [],
                 priceAlerts: [],
-                quotesBySymbol: ["AAPL": quote]
+                quotesBySymbol: ["AAPL": quote],
+                dayStartedAt: .distantPast
             ))
         }
         scheduler.start()
@@ -140,7 +142,8 @@ final class PortfolioPresenterTests: XCTestCase {
                     orders: [],
                     limitOrders: [],
                     priceAlerts: [],
-                    quotesBySymbol: ["AAPL": quote]
+                    quotesBySymbol: ["AAPL": quote],
+                    dayStartedAt: .distantPast
                 ))
             }
             scheduler.scheduleAt(20) { presenter.didTapInfo(.totalReturn) }
@@ -179,7 +182,7 @@ final class PortfolioPresenterTests: XCTestCase {
             let account = AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: now)
             func snapshot(price: Decimal?, positions: [PositionRecord]) -> PortfolioSnapshotData {
                 let quotes = price.map { ["AAPL": Quote(ticker: apple, price: $0, openPrice: 100, highPrice: $0, lowPrice: 100, volume: 1, timestamp: now)] } ?? [:]
-                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: quotes)
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: quotes, dayStartedAt: .distantPast)
             }
             let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
 
@@ -263,7 +266,7 @@ final class PortfolioPresenterTests: XCTestCase {
             let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
             func snapshot(_ account: AccountSummary, _ positions: [PositionRecord], price: Decimal) -> PortfolioSnapshotData {
                 let quote = Quote(ticker: apple, price: price, openPrice: 100, highPrice: price, lowPrice: 100, volume: 1, timestamp: oldStart)
-                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: ["AAPL": quote])
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: ["AAPL": quote], dayStartedAt: .distantPast)
             }
 
             scheduler.scheduleAt(1_000) { interactor.snapshotSubject.onNext(snapshot(oldAccount, held, price: 110)) }
@@ -318,7 +321,8 @@ final class PortfolioPresenterTests: XCTestCase {
                         account: account,
                         positions: [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))],
                         orders: [], limitOrders: [], priceAlerts: [],
-                        quotesBySymbol: ["AAPL": quote]
+                        quotesBySymbol: ["AAPL": quote],
+                        dayStartedAt: .distantPast
                     ))
                 }
             }
@@ -346,7 +350,8 @@ final class PortfolioPresenterTests: XCTestCase {
         return PortfolioSnapshotData(
             account: AccountSummary(cash: Decimal(10_000), startingCash: Decimal(10_000), createdAt: ledgerStart),
             positions: [], orders: orders, limitOrders: [], priceAlerts: [],
-            quotesBySymbol: ["AAPL": quote]
+            quotesBySymbol: ["AAPL": quote],
+            dayStartedAt: .distantPast
         )
     }
 
@@ -613,6 +618,287 @@ final class PortfolioPresenterTests: XCTestCase {
             settle()
             XCTAssertEqual(latestRealized().summary, "Realized from sales: +\u{2060}$20.00")
             XCTAssertEqual(latestRealized().rows, ["Lost $20.00 (-5.56%)", "Made $40.00 (+5.56%)"], "Newest first")
+        }
+    }
+
+    // MARK: - Today's change
+
+    private let dayStart = Date(timeIntervalSince1970: 1_700_000_000)
+    /// The 10 AAPL held since before today. One record, so price-only snapshots share a ledger.
+    private let heldSinceYesterday = OrderRecord(
+        id: UUID(), symbol: "AAPL", side: .buy, shares: 10, price: 90,
+        filledAt: Date(timeIntervalSince1970: 1_700_000_000 - 3_600)
+    )
+
+    /// 10 AAPL bought before today at $90, $9,000 cash, and a quote at `price` with today's `open`.
+    private func todaySnapshot(
+        price: Decimal,
+        open: Decimal = 100,
+        dayStartedAt: Date? = nil,
+        positions: [PositionRecord]? = nil,
+        orders: [OrderRecord]? = nil
+    ) -> PortfolioSnapshotData {
+        let quote = Quote(ticker: apple, price: price, openPrice: open, highPrice: price, lowPrice: open, volume: 1, timestamp: dayStart)
+        return PortfolioSnapshotData(
+            account: AccountSummary(cash: 9_000, startingCash: 10_000, createdAt: dayStart.addingTimeInterval(-86_400)),
+            positions: positions ?? [PositionRecord(symbol: "AAPL", shares: 10, avgCost: 90)],
+            orders: orders ?? [heldSinceYesterday],
+            limitOrders: [], priceAlerts: [],
+            quotesBySymbol: ["AAPL": quote],
+            dayStartedAt: dayStartedAt ?? dayStart
+        )
+    }
+
+    func testTodayCopyForUpDownAndNoChangeIsInWords() {
+        XCTAssertEqual(PortfolioPresenter.todayChangeText(amount: Decimal(string: "12.34")!, percent: Decimal(string: "0.0052")!), "Up $12.34 (+0.52%)")
+        XCTAssertEqual(PortfolioPresenter.todayChangeText(amount: Decimal(string: "-3.1")!, percent: Decimal(string: "-0.0013")!), "Down $3.10 (-0.13%)")
+        XCTAssertEqual(PortfolioPresenter.todayChangeText(amount: 0, percent: 0), "No change")
+        XCTAssertEqual(PortfolioPresenter.todayChangeText(amount: Decimal(string: "0.004")!, percent: Decimal(string: "0.00001")!), "No change", "Judged on cents")
+
+        XCTAssertEqual(PortfolioPresenter.spokenChange(amount: Decimal(string: "2.4")!, percent: Decimal(string: "0.012")!), "up $2.40, 1.20 percent")
+        XCTAssertEqual(PortfolioPresenter.spokenChange(amount: Decimal(string: "-3.1")!, percent: Decimal(string: "-0.0013")!), "down $3.10, 0.13 percent")
+        XCTAssertEqual(PortfolioPresenter.spokenChange(amount: Decimal(string: "-0.001")!, percent: Decimal(string: "-0.00001")!), "no change")
+
+        let copy = ["Up $12.34 (+0.52%)", "Down $3.10 (-0.13%)", "No change", "Today", "Since you bought",
+                    "Today, up $2.40, 1.20 percent", "Today, no change", "Total return, down $3.10, 0.13 percent"]
+        for text in copy {
+            XCTAssertEqual(CopyGuard.violations(in: text), [], text)
+        }
+    }
+
+    func testTodayLineAndRowsUpdateLiveAndRebaseWhenANewDayStarts() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let positions = scheduler.createObserver([PortfolioPositionViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.positionsDriver.drive(positions).disposed(by: disposeBag)
+
+            let newDay = dayStart.addingTimeInterval(7_200)
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 102)) }
+            scheduler.scheduleAt(20) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 97)) }
+            scheduler.scheduleAt(30) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 100)) }
+            // Pull-to-refresh: the new day and its opens arrive together.
+            scheduler.scheduleAt(40) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 104, open: 104, dayStartedAt: newDay)) }
+            scheduler.scheduleAt(50) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 105, open: 104, dayStartedAt: newDay)) }
+            scheduler.start()
+
+            XCTAssertEqual(summaries.events.map(\.time), [11, 21, 31, 41, 51])
+            let header = summaries.events.compactMap { $0.value.element }
+            XCTAssertEqual(header.map(\.todayText), [
+                "Up $20.00 (+2.00%)", "Down $30.00 (-3.00%)", "No change", "No change", "Up $10.00 (+0.96%)"
+            ])
+            XCTAssertEqual(header.map(\.todayTone), [.gain, .loss, .even, .even, .gain])
+            XCTAssertEqual(header.map(\.todayAccessibilityLabel), [
+                "Today, up $20.00, 2.00 percent",
+                "Today, down $30.00, 3.00 percent",
+                "Today, no change",
+                "Today, no change",
+                "Today, up $10.00, 0.96 percent"
+            ])
+            XCTAssertEqual(header[0].totalPnLText, "+$20.00 (+0.20%)", "Total return is still measured from the start")
+            XCTAssertEqual(header[0].totalReturnAccessibilityLabel, "Total return, up $20.00, 0.20 percent")
+            XCTAssertEqual(header[1].totalReturnAccessibilityLabel, "Total return, down $30.00, 0.30 percent")
+
+            let rows = positions.events.compactMap { $0.value.element?.first }
+            XCTAssertEqual(rows.map(\.todayText), header.map(\.todayText), "One position: the row matches the header")
+            XCTAssertEqual(rows.map(\.todayTone), [.gain, .loss, .even, .even, .gain])
+            XCTAssertEqual(rows[0].pnlText, "+$120.00 (+13.33%)", "Since-purchase gain is unchanged")
+            XCTAssertEqual(rows.map(\.accessibilityLabel), [
+                "AAPL, 10 shares, market value $1,020.00. Today, up $20.00, 2.00 percent. Since you bought, up $120.00, 13.33 percent.",
+                "AAPL, 10 shares, market value $970.00. Today, down $30.00, 3.00 percent. Since you bought, up $70.00, 7.78 percent.",
+                "AAPL, 10 shares, market value $1,000.00. Today, no change. Since you bought, up $100.00, 11.11 percent.",
+                "AAPL, 10 shares, market value $1,040.00. Today, no change. Since you bought, up $140.00, 15.56 percent.",
+                "AAPL, 10 shares, market value $1,050.00. Today, up $10.00, 0.96 percent. Since you bought, up $150.00, 16.67 percent."
+            ])
+            for label in rows.map(\.accessibilityLabel) + header.compactMap(\.todayAccessibilityLabel) + header.map(\.totalReturnAccessibilityLabel) {
+                XCTAssertFalse(label.contains("+"), "VoiceOver reads words, not signs: \(label)")
+                XCTAssertFalse(label.contains("-"), "VoiceOver reads words, not signs: \(label)")
+            }
+        }
+    }
+
+    func testTodayLineIsHiddenWithNoHoldingsAndRowsWithoutAQuoteHaveNoTodayFigure() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let positions = scheduler.createObserver([PortfolioPositionViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.positionsDriver.drive(positions).disposed(by: disposeBag)
+
+            let msft = PositionRecord(symbol: "MSFT", shares: 1, avgCost: 400)
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 102, positions: [], orders: [])) }
+            scheduler.scheduleAt(20) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 102, positions: [msft], orders: [])) }
+            scheduler.start()
+
+            let header = summaries.events.compactMap { $0.value.element }
+            XCTAssertNil(header[0].todayText, "All cash: no \"$0.00\" line")
+            XCTAssertNil(header[0].todayAccessibilityLabel)
+            XCTAssertNil(header[1].todayText, "No quote for the only holding: nothing to measure")
+
+            let row = positions.events.compactMap { $0.value.element?.first }.last
+            XCTAssertNil(row?.todayText)
+            XCTAssertEqual(row?.accessibilityLabel, "MSFT, 1 share, market value $400.00. Since you bought, no change.")
+        }
+    }
+
+    func testDayReferencesReplayOnlyWhenTheLedgerHoldingsOrDayChange() {
+        let buyToday = OrderRecord(id: UUID(), symbol: "AAPL", side: .buy, shares: 10, price: 103, filledAt: dayStart.addingTimeInterval(60))
+        let yesterday = heldSinceYesterday
+        let twenty = [PositionRecord(symbol: "AAPL", shares: 20, avgCost: Decimal(string: "96.5")!)]
+        let newDay = dayStart.addingTimeInterval(7_200)
+        let sequence: [(time: TestTime, snapshot: PortfolioSnapshotData)] = [
+            (10, todaySnapshot(price: 102)),
+            (20, todaySnapshot(price: 101)),
+            (30, todaySnapshot(price: 103, positions: twenty, orders: [buyToday, yesterday])),
+            (40, todaySnapshot(price: 104, positions: twenty, orders: [buyToday, yesterday])),
+            (50, todaySnapshot(price: 104, open: 104, dayStartedAt: newDay, positions: twenty, orders: [buyToday, yesterday])),
+            (60, todaySnapshot(price: 106, open: 104, dayStartedAt: newDay, positions: twenty, orders: [buyToday, yesterday]))
+        ]
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            var replays: [TestTime] = []
+            let presenter = PortfolioPresenter(
+                interactor: interactor,
+                router: SpyPortfolioRouter(),
+                dayReferenceCalculator: { positions, orders, dayStartedAt, opens in
+                    replays.append(scheduler.clock)
+                    return DayChangeCalculator.referencePrices(positions: positions, orders: orders, dayStartedAt: dayStartedAt, openPrices: opens)
+                }
+            )
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let positions = scheduler.createObserver([PortfolioPositionViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.positionsDriver.drive(positions).disposed(by: disposeBag)
+
+            for (time, snapshot) in sequence {
+                scheduler.scheduleAt(time) { interactor.snapshotSubject.onNext(snapshot) }
+            }
+            scheduler.start()
+
+            // One replay shared by the header and the rows, and none on a plain price tick.
+            XCTAssertEqual(replays, [10, 30, 50])
+            XCTAssertEqual(summaries.events.compactMap { $0.value.element?.todayText }, [
+                "Up $20.00 (+2.00%)",
+                "Up $10.00 (+1.00%)",
+                // 10 from the $100 open and 10 from the $103 fill: a $101.50 reference.
+                "Up $30.00 (+1.48%)",
+                "Up $50.00 (+2.46%)",
+                "No change",
+                "Up $40.00 (+1.92%)"
+            ])
+            // Each snapshot gets the same numbers a fresh calculation would give.
+            let expected = sequence.map { item -> String? in
+                let snapshot = item.snapshot
+                let opens = snapshot.quotesBySymbol.mapValues(\.openPrice)
+                let change = DayChangeCalculator.change(
+                    positions: snapshot.positions,
+                    referencePrices: DayChangeCalculator.referencePrices(
+                        positions: snapshot.positions, orders: snapshot.orders,
+                        dayStartedAt: snapshot.dayStartedAt, openPrices: opens
+                    ),
+                    prices: snapshot.quotesBySymbol.mapValues(\.price)
+                )
+                return PortfolioPresenter.todayChangeText(amount: change.total, percent: change.percent)
+            }
+            XCTAssertEqual(positions.events.compactMap { $0.value.element?.first?.todayText }, expected)
+        }
+    }
+
+    func testTodaysChangeInfoTapUsesTheUsersOwnPosition() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let router = SpyPortfolioRouter()
+            let presenter = PortfolioPresenter(interactor: interactor, router: router)
+            presenter.summaryDriver.drive().disposed(by: disposeBag)
+
+            scheduler.scheduleAt(5) { presenter.didTapInfo(.todaysChange) }
+            scheduler.scheduleAt(10) { interactor.snapshotSubject.onNext(self.todaySnapshot(price: 102)) }
+            scheduler.scheduleAt(20) { presenter.didTapInfo(.todaysChange) }
+            scheduler.start()
+
+            let term = Glossary.term(.todaysChange)
+            XCTAssertEqual(router.glossaryRequests.map(\.0), [.todaysChange, .todaysChange])
+            XCTAssertEqual(term.example(context: router.glossaryRequests[0].1), term.fallbackExample)
+            let context = router.glossaryRequests[1].1
+            XCTAssertEqual(context.dayReferencePrice, 100)
+            XCTAssertEqual(
+                term.example(context: context),
+                "Today's change for your 10 shares of AAPL is measured from $100.00 a share. At $102.00 now, that's +$20.00 (+2.00%) today."
+            )
+        }
+    }
+
+    func testAfterAPracticeResetTheTodayLineHidesAndANewBuyCountsFromItsFillPrice() throws {
+        let repository = PortfolioRepository(persistenceController: PersistenceController(inMemory: true))
+        let simulator = FakeMarketSimulator()
+        let interactor = PortfolioInteractor(marketSimulator: simulator, repository: repository)
+        let scheduler = TestScheduler(initialClock: 0)
+        try SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaries = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let positions = scheduler.createObserver([PortfolioPositionViewModel].self)
+            presenter.summaryDriver.drive(summaries).disposed(by: disposeBag)
+            presenter.positionsDriver.drive(positions).disposed(by: disposeBag)
+
+            var clock = 0
+            func settle() {
+                clock += 10
+                scheduler.advanceTo(clock)
+            }
+            func latest() -> (header: String?, row: String?) {
+                (summaries.events.last?.value.element?.todayText,
+                 positions.events.last?.value.element?.first?.todayText)
+            }
+            func buy(_ shares: Decimal, at price: Decimal) throws {
+                _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .buy, shares: shares, price: price)).toBlocking().single()
+            }
+
+            // AAPL opened the day at $170 and is $180 now.
+            simulator.emitQuote(symbol: "AAPL", price: 180, openPrice: 170)
+            settle()
+            XCTAssertNil(latest().header, "Nothing held yet")
+
+            try buy(10, at: 180)
+            settle()
+            XCTAssertEqual(latest().header, "No change", "Counted from the $180 fill, not the $170 open")
+            XCTAssertEqual(latest().row, "No change")
+            simulator.emitQuote(symbol: "AAPL", price: 183)
+            settle()
+            XCTAssertEqual(latest().header, "Up $30.00 (+1.67%)")
+            XCTAssertEqual(latest().row, "Up $30.00 (+1.67%)")
+
+            _ = try repository.resetAccount(startingCash: 1_000).toBlocking().single()
+            settle()
+            XCTAssertNil(latest().header, "After a reset there's nothing held, so the line hides")
+            XCTAssertEqual(summaries.events.last?.value.element?.totalValueText, "$1,000.00")
+
+            try buy(2, at: 183)
+            settle()
+            XCTAssertEqual(latest().header, "No change", "The new buy counts from its fill price")
+            simulator.emitQuote(symbol: "AAPL", price: 185)
+            settle()
+            XCTAssertEqual(latest().header, "Up $4.00 (+1.09%)")
+
+            // Pull-to-refresh on the Watchlist re-bases right away, without a relaunch.
+            simulator.startNewDay(at: Date().addingTimeInterval(1))
+            settle()
+            XCTAssertEqual(latest().header, "No change")
+            XCTAssertEqual(latest().row, "No change")
+            simulator.emitQuote(symbol: "AAPL", price: 184)
+            settle()
+            XCTAssertEqual(latest().header, "Down $2.00 (-0.54%)")
         }
     }
 

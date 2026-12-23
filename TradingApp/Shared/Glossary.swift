@@ -11,6 +11,7 @@ enum GlossaryKey: String, CaseIterable {
     case portfolioValue = "portfolio_value"
     case cashAndBuyingPower = "cash_and_buying_power"
     case totalReturn = "total_return"
+    case todaysChange = "todays_change"
     case positionGainLoss = "position_gain_loss"
     case diversification
     case startingBalance = "starting_balance"
@@ -33,6 +34,9 @@ struct GlossaryExampleContext: Equatable {
     var avgCost: Decimal?
     var lastPrice: Decimal?
     var limitPrice: Decimal?
+    /// What today's change for the position is measured from: the day's open for shares held
+    /// when the day started, blended with the price paid for shares bought today.
+    var dayReferencePrice: Decimal?
     /// Total realized from sales. Leave it `nil` when nothing has been sold yet.
     var realizedTotal: Decimal?
     /// A dollar amount the user typed on the Trade sheet, if they're entering one.
@@ -172,9 +176,19 @@ enum Glossary {
                 key: key,
                 title: "Total return",
                 spokenName: "total return",
-                definition: "How much your whole account is up or down since you started, in dollars and as a percent.",
+                definition: "How much your whole account is up or down since you started, in dollars and as a percent. For just today's move, see Today's change.",
                 fallbackExample: "If you start with $10,000.00 and now have $10,500.00, your total return is +$500.00 (+5.00%).",
                 liveExample: totalReturnExample
+            )
+
+        case .todaysChange:
+            return GlossaryTerm(
+                key: key,
+                title: "Today's change",
+                spokenName: "today's change",
+                definition: "How much the shares you own have moved since today's simulated trading day began. Today starts when you open the app or refresh the Watchlist. Shares you bought today count from the price you paid. Cash isn't included. This is different from Total return, which counts everything since you started.",
+                fallbackExample: "You own 10 shares that were $100.00 each when today began. At $102.00 now, today's change is +$20.00 (+2.00%). If you buy 5 more at $102.00, those count from $102.00, so they don't add to today's change until the price moves.",
+                liveExample: todaysChangeExample
             )
 
         case .positionGainLoss:
@@ -274,6 +288,19 @@ enum Glossary {
         let delta = (equity - start).rounded(scale: 2)
         let change = Formatters.signedDeltaAndPercent(delta: delta, percentRatio: delta / start)
         return "You started with \(Formatters.currency(start)) and now have \(Formatters.currency(equity)). That's a total return of \(change)."
+    }
+
+    private static func todaysChangeExample(_ context: GlossaryExampleContext) -> String? {
+        guard let shares = context.shares, shares > .zero,
+              let reference = context.dayReferencePrice, reference > .zero,
+              let price = context.lastPrice else { return nil }
+        let change = PortfolioMath.positionUnrealizedPnL(shares: shares, avgCost: reference, currentPrice: price)
+        let ratio = PortfolioMath.positionUnrealizedPnLPercent(avgCost: reference, currentPrice: price)
+        let stock = context.symbol.map { " of \($0)" } ?? ""
+        let result = change == .zero
+            ? "no change so far today"
+            : "\(Formatters.signedDeltaAndPercent(delta: change, percentRatio: ratio)) today"
+        return "Today's change for your \(Formatters.sharesLabel(shares))\(stock) is measured from \(Formatters.currency(reference)) a share. At \(Formatters.currency(price)) now, that's \(result)."
     }
 
     private static func realizedExample(_ context: GlossaryExampleContext) -> String? {

@@ -37,20 +37,11 @@ enum RealizedGainsCalculator {
     /// Orders can come in any order (the repository emits newest first). They're replayed by
     /// `filledAt`, oldest first; orders filled at the same instant keep their input order.
     static func calculate(_ orders: [OrderRecord]) -> RealizedGains {
-        // Ties shouldn't happen in practice: each fill stamps its own `Date()` on the repository's
-        // serial writer. The offset tie-break makes this a stable sort anyway (Swift's `sorted`
-        // doesn't promise stability), so orders with equal `filledAt` keep their input order.
-        let fillOrder = orders.enumerated().sorted { lhs, rhs in
-            lhs.element.filledAt != rhs.element.filledAt
-                ? lhs.element.filledAt < rhs.element.filledAt
-                : lhs.offset < rhs.offset
-        }
-
         var held: [String: PositionRecord] = [:]
         var sales: [UUID: RealizedSale] = [:]
         var total = Decimal.zero
 
-        for (_, order) in fillOrder {
+        for order in inFillOrder(orders) {
             switch order.side {
             case .buy:
                 if let position = held[order.symbol] {
@@ -101,5 +92,18 @@ enum RealizedGainsCalculator {
         }
 
         return RealizedGains(salesByOrderId: sales, total: total, heldPositions: held)
+    }
+
+    /// `orders` sorted by `filledAt`, oldest first.
+    ///
+    /// Ties shouldn't happen in practice: each fill stamps its own `Date()` on the repository's
+    /// serial writer. The offset tie-break makes this a stable sort anyway (Swift's `sorted`
+    /// doesn't promise stability), so orders with equal `filledAt` keep their input order.
+    static func inFillOrder(_ orders: [OrderRecord]) -> [OrderRecord] {
+        orders.enumerated().sorted { lhs, rhs in
+            lhs.element.filledAt != rhs.element.filledAt
+                ? lhs.element.filledAt < rhs.element.filledAt
+                : lhs.offset < rhs.offset
+        }.map(\.element)
     }
 }
