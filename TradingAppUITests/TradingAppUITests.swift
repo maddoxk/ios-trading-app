@@ -451,7 +451,6 @@ final class TradingAppUITests: XCTestCase {
         let frame = element.frame
         let form = app.scrollViews["trade_form_scroll"].frame
         let window = app.windows.firstMatch.frame
-        print("CONFIRM_FRAME \(state): \(frame) form \(form) window \(window)")
         XCTAssertTrue(element.isHittable, "\(state): not hittable at \(frame)")
         XCTAssertTrue(form.contains(frame), "\(state): \(frame) is cut off by the form \(form)")
         XCTAssertTrue(window.contains(frame), "\(state): \(frame) is outside the window \(window)")

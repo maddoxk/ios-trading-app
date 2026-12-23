@@ -605,7 +605,7 @@ final class TradePresenterAmountTests: XCTestCase {
         XCTAssertTrue(interactor.submittedOrders.isEmpty)
     }
 
-        func testSellAllFillsTheExactSharesOwnedAndSwitchesToShares() {
+    func testSellAllFillsTheExactSharesOwnedAndSwitchesToShares() {
         let interactor = FakeTradeInteractor(price: 200, cash: 1_000, ownedShares: d("0.0547"))
         let result = run(interactor, side: .sell, [
             (10, { $0.selectEntryMode(.amount) }),

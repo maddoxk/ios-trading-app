@@ -11,7 +11,9 @@ final class PortfolioOrderCell: UICollectionViewCell {
     private let totalLabel = UILabel()
     private let timestampLabel = UILabel()
     /// Sells only: a direction glyph plus "Made $X (+Y%)" / "Lost $X (-Y%)" / "Broke even".
-    private let realizedLabel = UILabel()
+    let realizedLabel = UILabel()
+    /// Kept so the line can be rebuilt at a new text size without reconfiguring the cell.
+    private var realized: (text: String, tone: RealizedTone)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -78,6 +80,12 @@ final class PortfolioOrderCell: UICollectionViewCell {
 
         isAccessibilityElement = true
 
+        // The glyph is an image sized from the font when the line is built, so it doesn't follow a
+        // text size change by itself. Rebuild the line so the glyph rescales with the words.
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: PortfolioOrderCell, _) in
+            self.updateRealizedLine()
+        }
+
         panel.addSubview(content)
         content.pinEdges(
             to: panel,
@@ -97,8 +105,17 @@ final class PortfolioOrderCell: UICollectionViewCell {
         accessibilityLabel = vm.accessibilityLabel
         accessibilityIdentifier = "portfolio_order_\(vm.symbol)"
 
-        realizedLabel.isHidden = vm.realizedText == nil
-        realizedLabel.attributedText = vm.realizedText.map { Self.realizedLine($0, tone: vm.realizedTone ?? .even) }
+        realized = vm.realizedText.map { ($0, vm.realizedTone ?? .even) }
+        updateRealizedLine()
+    }
+
+    private func updateRealizedLine() {
+        realizedLabel.isHidden = realized == nil
+        // Before the cell joins the hierarchy its text size can be unspecified; the app's own size
+        // stands in until the trait change that follows rebuilds the line.
+        let traits = traitCollection.preferredContentSizeCategory == .unspecified ? nil : traitCollection
+        let font = Theme.Font.dataStrong(compatibleWith: traits)
+        realizedLabel.attributedText = realized.map { Self.realizedLine($0.text, tone: $0.tone, font: font) }
     }
 
     /// The glyph is a template SF Symbol inside the text, so it sits on the first line's baseline,
@@ -106,8 +123,7 @@ final class PortfolioOrderCell: UICollectionViewCell {
     /// `marketDownText` are at least 3:1 on the panel in both appearances, enough for a graphic).
     /// The words stay in primary text, because the loss color is under 4.5:1 for small text on the
     /// light panel. Dynamic colors resolve when the label draws, so appearance changes need no update.
-    private static func realizedLine(_ text: String, tone: RealizedTone) -> NSAttributedString {
-        let font = Theme.Font.dataStrong
+    private static func realizedLine(_ text: String, tone: RealizedTone, font: UIFont) -> NSAttributedString {
         let (symbol, color): (String, UIColor) = switch tone {
         case .gain: ("arrow.up.right", Theme.Color.marketUpText)
         case .loss: ("arrow.down.right", Theme.Color.marketDownText)

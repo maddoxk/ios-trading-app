@@ -40,11 +40,22 @@ enum CopyGuard {
         return result.trimmingCharacters(in: .whitespaces)
     }
 
-    /// The banned patterns found in `text`, in list order. Empty means the copy is clean.
-    static func violations(in text: String) -> [String] {
+    /// The banned patterns found in `text`, in list order, then any of a screen's own `extraPhrases`
+    /// it contains. Empty means the copy is clean.
+    ///
+    /// Extra phrases match anywhere in the normalized text, word boundaries or not, so a screen's
+    /// older substring checks keep their reach ("earn" still catches "earned"). `allowing` drops
+    /// a core pattern for copy where the word is plain description, never a claim.
+    static func violations(
+        in text: String,
+        alsoBanning extraPhrases: [String] = [],
+        allowing allowed: Set<String> = []
+    ) -> [String] {
         let normalized = normalize(text)
-        return bannedPatterns.filter { pattern in
-            normalized.range(of: "\\b(\(pattern))\\b", options: .regularExpression) != nil
+        let core = bannedPatterns.filter { pattern in
+            !allowed.contains(pattern)
+                && normalized.range(of: "\\b(\(pattern))\\b", options: .regularExpression) != nil
         }
+        return core + extraPhrases.filter { normalized.contains(normalize($0)) }
     }
 }

@@ -31,10 +31,29 @@ final class ThemeContrastTests: XCTestCase {
 
     func testLightModeLinkRatiosArePinned() {
         let link = Theme.Color.textLink.resolvedColor(with: light)
-        let ratios = linkSurfaces.map { Self.contrastRatio(link, $0.color.resolvedColor(with: light)) }
-        let expected = [6.05, 5.55, 5.17, 4.58]
-        for (ratio, (want, surface)) in zip(ratios, zip(expected, linkSurfaces)) {
-            XCTAssertEqual(ratio, want, accuracy: 0.01, surface.name)
+        assertPinnedRatios(of: link, on: linkSurfaces.map { ($0.name, $0.color.resolvedColor(with: light)) }, [
+            "surfaceGround": 6.05,
+            "surfacePanel": 5.55,
+            "surfaceRaised": 5.17,
+            "surfacePressed": 4.58
+        ])
+    }
+
+    /// Pins are keyed by surface name, so reordering surfaces can't shift a ratio onto the wrong
+    /// one, and a surface added or removed without updating its pin fails.
+    private func assertPinnedRatios(
+        of foreground: UIColor,
+        on surfaces: [(name: String, color: UIColor)],
+        _ expected: [String: Double],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let names = surfaces.map(\.name)
+        XCTAssertEqual(Set(names).count, names.count, "Surface names must be unique", file: file, line: line)
+        XCTAssertEqual(Set(names), Set(expected.keys), "Every surface needs a pin and every pin a surface", file: file, line: line)
+        for surface in surfaces {
+            guard let want = expected[surface.name] else { continue }
+            XCTAssertEqual(Self.contrastRatio(foreground, surface.color), want, accuracy: 0.01, surface.name, file: file, line: line)
         }
     }
 
@@ -93,11 +112,13 @@ final class ThemeContrastTests: XCTestCase {
 
     func testLightModeAccentRatiosArePinned() {
         let accent = Theme.Color.accent.resolvedColor(with: light)
-        let expected = [6.05, 5.55, 5.17, 4.58, 5.49]
-        XCTAssertEqual(expected.count, accentSurfaces.count)
-        for (want, surface) in zip(expected, accentSurfaces) {
-            XCTAssertEqual(Self.contrastRatio(accent, surface.color), want, accuracy: 0.01, surface.name)
-        }
+        assertPinnedRatios(of: accent, on: accentSurfaces, [
+            "surfaceGround": 6.05,
+            "surfacePanel": 5.55,
+            "surfaceRaised": 5.17,
+            "surfacePressed": 4.58,
+            "selectionBg on ground": 5.49
+        ])
     }
 
     func testLightModeFocusRingMeetsNonTextContrastAgainstSurfacesAndUnfocusedBorders() {
