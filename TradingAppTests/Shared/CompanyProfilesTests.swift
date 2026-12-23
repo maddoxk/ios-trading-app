@@ -131,8 +131,10 @@ final class CompanyProfilesTests: XCTestCase {
             ("A risk free bet.", ["risk free"]),
             ("A risk\u{2011}free bet.", ["risk free"]),
             ("You can\u{2019}t lose.", ["can't lose"]),
-            ("You  should buy.", ["you should"]),
-            ("You\nshould buy.", ["you should"]),
+            ("You  should buy.", ["you should\\w*"]),
+            ("You\nshould buy.", ["you should\\w*"]),
+            ("You shouldn't sell.", ["you should\\w*"]),
+            ("You shouldn\u{2019}t sell.", ["you should\\w*"]),
             ("It beats the market.", ["beat\\w* the market"]),
             ("The best time to buy.", ["best"])
         ]
@@ -142,6 +144,23 @@ final class CompanyProfilesTests: XCTestCase {
         XCTAssertEqual(CopyGuard.violations(in: "Bestow a safety net."), [])
         XCTAssertEqual(CopyGuard.violations(in: "Prices can rise or fall."), [])
         XCTAssertEqual(CopyGuard.normalize(" You\u{2019}re  RISK\u{2014}free\n"), "you're risk free")
+    }
+
+    func testCopyGuardScreenExtrasMatchAnywhereAndAllowingDropsOnlyThatPattern() {
+        XCTAssertEqual(CopyGuard.violations(in: "You earned it.", alsoBanning: ["earn"]), ["earn"])
+        XCTAssertEqual(CopyGuard.violations(in: "The largest, best pick.", allowing: ["largest"]), ["best"])
+        XCTAssertEqual(CopyGuard.violations(in: "The largest, best pick."), ["best", "largest"])
+        // Onboarding's extras keep the reach of its old substring checks.
+        XCTAssertEqual(CopyGuard.violations(in: "An unprofitable year.", alsoBanning: CopyGuard.onboardingExtras), ["profit"])
+        XCTAssertEqual(CopyGuard.violations(in: "Not an unsafe investment.", alsoBanning: CopyGuard.onboardingExtras), ["safe investment"])
+        XCTAssertEqual(CopyGuard.violations(in: "You shouldn't sell.", alsoBanning: CopyGuard.onboardingExtras), ["you should\\w*"])
+        XCTAssertEqual(CopyGuard.violations(in: "Learn at your pace.", alsoBanning: ["earn"]), ["earn"], "Extras match inside words")
+    }
+
+    func testCopyGuardAllowingSomethingThatIsNotACorePatternFails() {
+        XCTExpectFailure("\"larg\" names no core pattern") {
+            _ = CopyGuard.violations(in: "Your largest sector.", allowing: ["larg"])
+        }
     }
 
     /// Everything the About card shows or speaks, for every ticker, plus the band copy and every

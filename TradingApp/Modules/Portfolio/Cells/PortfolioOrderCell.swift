@@ -11,6 +11,7 @@ final class PortfolioOrderCell: UICollectionViewCell {
     private let totalLabel = UILabel()
     private let timestampLabel = UILabel()
     /// Sells only: a direction glyph plus "Made $X (+Y%)" / "Lost $X (-Y%)" / "Broke even".
+    /// Internal (not private) so tests can read the rebuilt line.
     let realizedLabel = UILabel()
     /// Kept so the line can be rebuilt at a new text size without reconfiguring the cell.
     private var realized: (text: String, tone: RealizedTone)?

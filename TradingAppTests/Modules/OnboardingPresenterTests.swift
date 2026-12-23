@@ -124,9 +124,7 @@ final class OnboardingPresenterTests: XCTestCase {
             + [OnboardingCopy.skipTitle, OnboardingCopy.nextTitle, OnboardingCopy.startTitle, OnboardingCopy.skipHint])
             .joined(separator: " ")
             .lowercased()
-        // The shared guard covers advice, promises and "best"/"safe" claims. "earn" is this
-        // screen's own extra, matched anywhere so "earned" and "earnings" are caught too.
-        XCTAssertEqual(CopyGuard.violations(in: text, alsoBanning: ["earn"]), [], text)
+        XCTAssertEqual(CopyGuard.violations(in: text, alsoBanning: CopyGuard.onboardingExtras), [], text)
         XCTAssertTrue(text.contains("practice cash"))
         XCTAssertTrue(text.contains("not real money"))
         XCTAssertTrue(text.contains("simulated, not live market data"))
