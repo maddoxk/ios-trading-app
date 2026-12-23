@@ -73,6 +73,19 @@ enum Formatters {
         return value == Decimal(1) ? "\(formatted) share" : "\(formatted) shares"
     }
 
+    /// A dollar amount as VoiceOver should say it: "50 dollars", "914 dollars and 22 cents",
+    /// "1 dollar", "75 cents". Rounded to cents; the sign is dropped.
+    static func spokenCurrency(_ value: Decimal) -> String {
+        let totalCents = NSDecimalNumber(decimal: abs(value.rounded(scale: 2)) * Decimal(100)).int64Value
+        let dollars = totalCents / 100
+        let cents = totalCents % 100
+        let dollarText = "\(dollars) \(dollars == 1 ? "dollar" : "dollars")"
+        let centText = "\(cents) \(cents == 1 ? "cent" : "cents")"
+        if cents == 0 { return dollarText }
+        if dollars == 0 { return centText }
+        return "\(dollarText) and \(centText)"
+    }
+
     static func time(_ date: Date) -> String {
         timeOnlyFormatter.string(from: date)
     }

@@ -8,14 +8,23 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     private let disposeBag = DisposeBag()
 
     @IBOutlet private var orderFormContainer: UIView!
+    @IBOutlet private var formStack: UIStackView!
     @IBOutlet private var headerLabel: UILabel!
     @IBOutlet private var orderTypeControl: UISegmentedControl!
+    @IBOutlet private var entryRow: UIStackView!
+    @IBOutlet private var entryModeControl: UISegmentedControl!
+    @IBOutlet private var entryModeNoteLabel: UILabel!
+    @IBOutlet private var sellAllButton: AppButton!
     @IBOutlet private var summaryPanel: AppPanelView!
     @IBOutlet private var priceLabel: UILabel!
 
     @IBOutlet private var qtyRowButton: UIControl!
     @IBOutlet private var qtyCaption: UILabel!
     @IBOutlet private var quantityLabel: UILabel!
+
+    @IBOutlet private var estimateStack: UIStackView!
+    @IBOutlet private var estimateLabel: UILabel!
+    @IBOutlet private var estimateNoteLabel: UILabel!
 
     @IBOutlet private var limitPriceRowButton: UIControl!
     @IBOutlet private var limitCaption: UILabel!
@@ -35,13 +44,24 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     @IBOutlet private var successTitleLabel: UILabel!
     @IBOutlet private var successDetailLabel: UILabel!
     @IBOutlet private var successTotalLabel: UILabel!
+    @IBOutlet private var successNoteLabel: UILabel!
     @IBOutlet private var doneButton: AppButton!
 
     private var didShowSuccess = false
+    /// Last view model drawn, so trait changes can re-resolve layer colors without a new emission.
+    private var lastViewModel: TradeViewModel?
+    /// Last height reported to the sheet detent, so layout passes only invalidate it on real changes.
+    private var lastFittingHeight: CGFloat = 0
+
+    /// Space above and below the form inside the scroll view (`Trade.storyboard` c-23 / c-26).
+    private static let formVerticalInsets: CGFloat = 4 + 8
+    /// Leading + trailing inset of the form inside the scroll view (c-24 / c-25).
+    private static let formHorizontalInsets: CGFloat = 16 + 16
 
     private let orderTypeInfoButton = AppInfoButton(key: .orderType)
     private let estimatedTotalInfoButton = AppInfoButton(key: .estimatedTotal)
     private let buyingPowerInfoButton = AppInfoButton(key: .buyingPower)
+    private let fractionalSharesInfoButton = AppInfoButton(key: .fractionalShares)
 
     init?(coder: NSCoder, presenter: TradePresenterProtocol) {
         self.presenter = presenter
@@ -58,8 +78,40 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         bind()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Re-fit the sheet when the form's height changes: Amount mode's estimate, an error,
+        // Sell All, the limit row, or Dynamic Type. Keeps the confirm button on screen.
+        let height = fittingSheetHeight()
+        guard abs(height - lastFittingHeight) > 0.5 else { return }
+        lastFittingHeight = height
+        guard let sheet = navigationController?.sheetPresentationController ?? sheetPresentationController else { return }
+        if UIAccessibility.isReduceMotionEnabled || viewIfLoaded?.window == nil {
+            sheet.invalidateDetents()
+        } else {
+            sheet.animateChanges { sheet.invalidateDetents() }
+        }
+    }
+
+    /// Height the whole order form needs, confirm button included, at the current width and text
+    /// size, plus the navigation bar. The sheet detent excludes the bottom safe area, so it isn't added.
+    func fittingSheetHeight() -> CGFloat {
+        loadViewIfNeeded()
+        let viewWidth = view.bounds.width > 0 ? view.bounds.width : (view.window?.bounds.width ?? 390)
+        let form = formStack.systemLayoutSizeFitting(
+            CGSize(width: max(viewWidth - Self.formHorizontalInsets, 1), height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        // Before the first layout the safe area is zero; the nav bar's own height stands in.
+        let navBarHeight = navigationController?.navigationBar.frame.height ?? 0
+        let topChrome = max(view.safeAreaInsets.top, navBarHeight, 44)
+        return ceil(form.height + Self.formVerticalInsets + topChrome)
+    }
+
     private func setupUI() {
         view.backgroundColor = Theme.Color.surfaceGround
+        orderFormContainer.superview?.accessibilityIdentifier = "trade_form_scroll"
         navigationItem.leftBarButtonItem?.accessibilityIdentifier = "trade_cancel_button"
 
         headerLabel.font = Theme.Font.heading
@@ -68,17 +120,35 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         headerLabel.accessibilityTraits.insert(.header)
         headerLabel.text = nil
 
-        orderTypeControl.backgroundColor = Theme.Color.surfaceRaised
-        orderTypeControl.selectedSegmentTintColor = Theme.Color.actionPrimary
-        orderTypeControl.setTitleTextAttributes([
-            .foregroundColor: Theme.Color.textSecondary,
-            .font: Theme.Font.dataStrong
-        ], for: .normal)
-        orderTypeControl.setTitleTextAttributes([
-            .foregroundColor: Theme.Color.textOnAction,
-            .font: Theme.Font.dataStrong
-        ], for: .selected)
+        style(segmentedControl: orderTypeControl)
         orderTypeControl.accessibilityIdentifier = "trade_order_type_picker"
+
+        style(segmentedControl: entryModeControl)
+        entryModeControl.accessibilityIdentifier = "trade_entry_mode_control"
+        entryModeControl.accessibilityLabel = "Enter shares or a dollar amount"
+        entryModeControl.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        style(caption: entryModeNoteLabel)
+        entryModeNoteLabel.numberOfLines = 0
+        entryModeNoteLabel.accessibilityIdentifier = "trade_entry_mode_note"
+
+        sellAllButton.variant = .secondary
+        sellAllButton.accessibilityIdentifier = "trade_sell_all_button"
+        sellAllButton.accessibilityLabel = "Sell All"
+        sellAllButton.setContentHuggingPriority(.required, for: .horizontal)
+        sellAllButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        estimateLabel.font = Theme.Font.dataStrong
+        estimateLabel.textColor = Theme.Color.textPrimary
+        estimateLabel.adjustsFontForContentSizeCategory = true
+        estimateLabel.numberOfLines = 0
+        estimateLabel.accessibilityIdentifier = "trade_amount_estimate_label"
+        style(caption: estimateNoteLabel)
+        estimateNoteLabel.numberOfLines = 0
+        estimateNoteLabel.accessibilityIdentifier = "trade_amount_estimate_note"
+        estimateStack.isLayoutMarginsRelativeArrangement = true
+        estimateStack.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 0, leading: Theme.Space.s2, bottom: Theme.Space.s1, trailing: Theme.Space.s2
+        )
 
         style(caption: qtyCaption)
         style(value: quantityLabel, font: Theme.Font.heading, identifier: "trade_quantity_label")
@@ -107,6 +177,13 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         updateSummaryRowAxes()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: TradeViewController, _) in
             self.updateSummaryRowAxes()
+            self.view.setNeedsLayout()
+        }
+        // Layer border colors are resolved CGColors: re-resolve them on light/dark changes, since
+        // the view model (deduplicated) may not emit again.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: TradeViewController, _) in
+            guard let vm = self.lastViewModel else { return }
+            self.updateFieldHighlight(isLimit: vm.orderType == .limit, activeField: vm.activeField)
         }
 
         keypadView.onKeyTap = { [weak self] input in
@@ -136,10 +213,11 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         estCaption.numberOfLines = 0
         wrap(caption: estCaption, in: estRow, with: estimatedTotalInfoButton)
         wrap(caption: balanceLabel, in: balanceRow, with: buyingPowerInfoButton)
+        wrap(caption: estimateLabel, in: estimateStack, with: fractionalSharesInfoButton)
         // The 44pt info targets already pad these rows, so drop the extra gap between them.
         (estRow.superview as? UIStackView)?.setCustomSpacing(0, after: estRow)
 
-        for button in [orderTypeInfoButton, estimatedTotalInfoButton, buyingPowerInfoButton] {
+        for button in [orderTypeInfoButton, estimatedTotalInfoButton, buyingPowerInfoButton, fractionalSharesInfoButton] {
             button.addTarget(self, action: #selector(didTapInfo(_:)), for: .touchUpInside)
         }
     }
@@ -152,6 +230,19 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
 
     @objc private func didTapInfo(_ sender: AppInfoButton) {
         presenter.didTapInfo(sender.key)
+    }
+
+    private func style(segmentedControl control: UISegmentedControl) {
+        control.backgroundColor = Theme.Color.surfaceRaised
+        control.selectedSegmentTintColor = Theme.Color.actionPrimary
+        control.setTitleTextAttributes([
+            .foregroundColor: Theme.Color.textSecondary,
+            .font: Theme.Font.dataStrong
+        ], for: .normal)
+        control.setTitleTextAttributes([
+            .foregroundColor: Theme.Color.textOnAction,
+            .font: Theme.Font.dataStrong
+        ], for: .selected)
     }
 
     private func style(caption: UILabel) {
@@ -183,6 +274,9 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             row.alignment = isAccessibilitySize ? .leading : .center
         }
         priceLabel.textAlignment = isAccessibilitySize ? .natural : .right
+        // The Shares / Amount toggle and Sell All stack so neither truncates at large sizes.
+        entryRow.axis = isAccessibilitySize ? .vertical : .horizontal
+        entryRow.alignment = isAccessibilitySize ? .fill : .center
     }
 
     private func setupSuccessPanel() {
@@ -196,7 +290,8 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         for (label, font, color) in [
             (successTitleLabel, Theme.Font.heading, Theme.Color.textPrimary),
             (successDetailLabel, Theme.Font.body, Theme.Color.textSecondary),
-            (successTotalLabel, Theme.Font.dataStrong, Theme.Color.textPrimary)
+            (successTotalLabel, Theme.Font.dataStrong, Theme.Color.textPrimary),
+            (successNoteLabel, Theme.Font.small, Theme.Color.textSecondary)
         ] {
             label?.font = font
             label?.textColor = color
@@ -212,6 +307,11 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
     @IBAction private func didTapSharesRow(_ sender: UIControl) {
         TactileFeedback.selection()
         presenter.selectInputField(.shares)
+    }
+
+    @IBAction private func didTapSellAll(_ sender: UIControl) {
+        TactileFeedback.selection()
+        presenter.sellAll()
     }
 
     @IBAction private func didTapLimitPriceRow(_ sender: UIControl) {
@@ -286,6 +386,22 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             })
             .disposed(by: disposeBag)
 
+        entryModeControl.rx.controlEvent(.touchDown)
+            .subscribe(onNext: {
+                TactileFeedback.prepareSelection()
+            })
+            .disposed(by: disposeBag)
+
+        entryModeControl.rx.selectedSegmentIndex
+            .skip(1)
+            .subscribe(onNext: { [weak self] idx in
+                let modes = TradeEntryMode.allCases
+                guard modes.indices.contains(idx) else { return }
+                TactileFeedback.selection()
+                self?.presenter.selectEntryMode(modes[idx])
+            })
+            .disposed(by: disposeBag)
+
         Driver.combineLatest(
             presenter.viewModelDriver,
             presenter.submissionErrorDriver,
@@ -297,7 +413,10 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             // The header names the action; repeating it as the nav title was redundant.
             self.headerLabel.text = "\(verb) \(vm.symbol)"
             self.priceLabel.text = "Mkt \(vm.livePriceText)"
+            self.qtyCaption.text = vm.quantityCaption
             self.quantityLabel.text = vm.quantityText
+            self.quantityLabel.accessibilityLabel = vm.quantityAccessibilityLabel
+            self.applyEntryMode(vm)
             self.limitPriceValueLabel.text = vm.limitPriceText
             self.estimatedTotalLabel.text = vm.estimatedTotalText
             self.balanceLabel.text = vm.balanceLabelText
@@ -307,6 +426,7 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             let isLimit = vm.orderType == .limit
             self.limitPriceRowButton.isHidden = !isLimit
             self.updateFieldHighlight(isLimit: isLimit, activeField: vm.activeField)
+            self.lastViewModel = vm
 
             let activeError = submissionError ?? vm.validationMessage
             if let activeError {
@@ -339,6 +459,27 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
             .disposed(by: disposeBag)
     }
 
+    /// Keeps the toggle, estimate and Sell All in step with the presenter. Setting
+    /// `selectedSegmentIndex` in code doesn't fire `.valueChanged`, so this never loops back.
+    private func applyEntryMode(_ vm: TradeViewModel) {
+        let index = TradeEntryMode.allCases.firstIndex(of: vm.entryMode) ?? 0
+        if entryModeControl.selectedSegmentIndex != index {
+            entryModeControl.selectedSegmentIndex = index
+        }
+        entryModeControl.isHidden = !vm.showsEntryModeControl
+        qtyRowButton.accessibilityIdentifier = vm.entryMode == .amount ? "trade_amount_field_row" : "trade_shares_field_row"
+        sellAllButton.isHidden = !vm.showsSellAll
+        sellAllButton.accessibilityHint = vm.sellAllAccessibilityHint
+        entryRow.isHidden = entryModeControl.isHidden && sellAllButton.isHidden
+        entryModeNoteLabel.text = vm.entryModeNote
+        entryModeNoteLabel.isHidden = vm.entryModeNote == nil
+
+        estimateStack.isHidden = vm.estimateText == nil
+        estimateLabel.text = vm.estimateText
+        estimateLabel.accessibilityLabel = vm.estimateAccessibilityLabel
+        estimateNoteLabel.text = vm.estimateNote
+    }
+
     private func updateFieldHighlight(isLimit: Bool, activeField: TradeInputField) {
         let activeBorder = Theme.Color.focusRing.resolvedColor(with: traitCollection).cgColor
         let subtleBorder = Theme.Color.borderSubtle.resolvedColor(with: traitCollection).cgColor
@@ -360,6 +501,10 @@ final class TradeViewController: UIViewController, TradeViewProtocol {
         successTitleLabel.text = summary.title
         successDetailLabel.text = summary.detail
         successTotalLabel.text = summary.totalText
+        successNoteLabel.text = summary.note
+        successNoteLabel.isHidden = summary.note == nil
+        successNoteLabel.accessibilityIdentifier = "trade_fill_note"
+        successTotalLabel.accessibilityIdentifier = "trade_fill_total"
         successPanel.isHidden = false
         navigationItem.leftBarButtonItem?.isEnabled = false
 

@@ -26,6 +26,23 @@
                                                             <segment title="Limit"/>
                                                         </segments>
                                                     </segmentedControl>
+                                                    <stackView id="entry-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="8" alignment="center">
+                                                        <subviews>
+                                                            <segmentedControl id="entry-mode" translatesAutoresizingMaskIntoConstraints="NO" selectedSegmentIndex="0" segmentControlStyle="plain">
+                                                                <segments>
+                                                                    <segment title="Shares"/>
+                                                                    <segment title="Amount"/>
+                                                                </segments>
+                                                            </segmentedControl>
+                                                            <button id="sell-all" translatesAutoresizingMaskIntoConstraints="NO" hidden="YES" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
+                                                                <state key="normal" title="Sell All"/>
+                                                                <connections>
+                                                                    <action selector="didTapSellAll:" destination="trade-vc" eventType="touchUpInside" id="a-70"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <label id="entry-note" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" text="Limit orders use shares." numberOfLines="0"/>
                                                     <view id="summary-panel" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" customClass="AppPanelView" customModule="TradingApp" customModuleProvider="target" placeholderIntrinsicWidth="160" placeholderIntrinsicHeight="44">
                                                         <subviews>
                                                             <stackView id="summary-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="vertical" spacing="4">
@@ -50,6 +67,12 @@
                                                                             <action selector="didTapSharesRow:" destination="trade-vc" eventType="touchUpInside" id="a-6"/>
                                                                         </connections>
                                                                     </view>
+                                                                    <stackView id="estimate-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" axis="vertical" spacing="0">
+                                                                        <subviews>
+                                                                            <label id="estimate-value" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="≈ 0 shares" numberOfLines="0"/>
+                                                                            <label id="estimate-note" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Rounded down" numberOfLines="0"/>
+                                                                        </subviews>
+                                                                    </stackView>
                                                                     <view id="limit-row" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" customClass="UIControl">
                                                                         <subviews>
                                                                             <stackView id="limit-stack" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" axis="horizontal" spacing="0" alignment="center" distribution="equalSpacing" userInteractionEnabled="NO">
@@ -135,6 +158,7 @@
                                             <label id="success-title" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Order Filled" textAlignment="center"/>
                                             <label id="success-detail" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Bought 1 share" textAlignment="center" numberOfLines="0"/>
                                             <label id="success-total" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" text="Total $0.00" textAlignment="center"/>
+                                            <label id="success-note" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" hidden="YES" text="Leftover" textAlignment="center" numberOfLines="0"/>
                                             <button id="done" translatesAutoresizingMaskIntoConstraints="NO" buttonType="custom" customClass="AppButton" customModule="TradingApp" customModuleProvider="target">
                                                 <state key="normal" title="Done"/>
                                                 <connections>
@@ -198,6 +222,15 @@
                         <outlet property="successDetailLabel" destination="success-detail" id="o-66"/>
                         <outlet property="successTotalLabel" destination="success-total" id="o-67"/>
                         <outlet property="doneButton" destination="done" id="o-68"/>
+                        <outlet property="entryModeControl" destination="entry-mode" id="o-71"/>
+                        <outlet property="entryRow" destination="entry-row" id="o-72"/>
+                        <outlet property="entryModeNoteLabel" destination="entry-note" id="o-73"/>
+                        <outlet property="sellAllButton" destination="sell-all" id="o-74"/>
+                        <outlet property="estimateStack" destination="estimate-stack" id="o-75"/>
+                        <outlet property="estimateLabel" destination="estimate-value" id="o-76"/>
+                        <outlet property="estimateNoteLabel" destination="estimate-note" id="o-77"/>
+                        <outlet property="successNoteLabel" destination="success-note" id="o-78"/>
+                        <outlet property="formStack" destination="form-stack" id="o-79"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="trade-vc-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>

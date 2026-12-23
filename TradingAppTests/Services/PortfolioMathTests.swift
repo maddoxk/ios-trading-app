@@ -70,3 +70,47 @@ final class PortfolioMathTests: XCTestCase {
         XCTAssertEqual(pnl, Decimal(string: "10.40")!)
     }
 }
+
+/// `sharesForAmount`: dollars to shares, rounded down to 4 decimal places, all in `Decimal`.
+final class SharesForAmountTests: XCTestCase {
+
+    private func d(_ string: String) -> Decimal { Decimal(string: string)! }
+
+    func testExactDivision() {
+        XCTAssertEqual(PortfolioMath.sharesForAmount(50, price: 200), d("0.25"))
+        XCTAssertEqual(PortfolioMath.sharesForAmount(100, price: 25), 4)
+        XCTAssertEqual(PortfolioMath.sharesForAmount(d("914.22"), price: d("914.22")), 1)
+    }
+
+    func testRepeatingDivisionRoundsDownAtFourPlaces() {
+        // Rounding to nearest would give 0.0547, 0.6667 and 0.0012.
+        XCTAssertEqual(PortfolioMath.sharesForAmount(50, price: d("914.22")), d("0.0546"))
+        XCTAssertEqual(PortfolioMath.sharesForAmount(2, price: 3), d("0.6666"))
+        XCTAssertEqual(PortfolioMath.sharesForAmount(d("1.00"), price: d("865.40")), d("0.0011"))
+        XCTAssertEqual(PortfolioMath.sharesForAmount(10, price: 3), d("3.3333"))
+    }
+
+    func testCostNeverExceedsTheAmount() {
+        let amounts = ["0.99", "1.00", "1.01", "9.99", "50.00", "123.45", "333.33", "999.99", "1000.00"].map(d)
+        // COST, NFLX and META ranges, plus cheap, odd and sub-dollar prices.
+        let prices = ["914.22", "914.20", "865.40", "586.10", "173.81", "99.99", "3.33", "1.00", "0.335", "0.01"].map(d)
+        for amount in amounts {
+            for price in prices {
+                let shares = PortfolioMath.sharesForAmount(amount, price: price)
+                let cost = PortfolioMath.estimatedOrderTotal(shares: shares, price: price)
+                XCTAssertLessThanOrEqual(cost, amount, "\(amount) at \(price)")
+                XCTAssertEqual(shares, shares.rounded(scale: 4), "at most 4 dp: \(amount) at \(price)")
+                // Rounding down only drops less than one ten-thousandth of a share (plus cents).
+                let nextShares = shares + d("0.0001")
+                XCTAssertGreaterThan(nextShares * price, amount, "not rounded down too far: \(amount) at \(price)")
+            }
+        }
+    }
+
+    func testZeroOrNegativeInputsGiveZeroShares() {
+        XCTAssertEqual(PortfolioMath.sharesForAmount(50, price: 0), 0)
+        XCTAssertEqual(PortfolioMath.sharesForAmount(50, price: -10), 0)
+        XCTAssertEqual(PortfolioMath.sharesForAmount(0, price: 100), 0)
+        XCTAssertEqual(PortfolioMath.sharesForAmount(-5, price: 100), 0)
+    }
+}

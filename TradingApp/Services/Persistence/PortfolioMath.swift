@@ -7,6 +7,16 @@ enum PortfolioMath {
         (shares * price).rounded(scale: 2)
     }
 
+    /// Shares a dollar amount buys (or sells) at `price`, rounded **down** to 4 decimal places.
+    ///
+    /// Rounding down keeps `shares × price ≤ amount`, so for an amount in whole cents the
+    /// cent-rounded `estimatedOrderTotal` can never go over what the user entered.
+    /// Returns zero for a non-positive amount or price.
+    static func sharesForAmount(_ amount: Decimal, price: Decimal) -> Decimal {
+        guard amount > .zero, price > .zero else { return .zero }
+        return (amount / price).rounded(scale: 4, mode: .down)
+    }
+
     static func weightedAverageCost(
         existingShares: Decimal,
         existingAvgCost: Decimal,
