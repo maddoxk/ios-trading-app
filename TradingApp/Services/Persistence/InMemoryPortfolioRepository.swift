@@ -82,6 +82,18 @@ final class InMemoryPortfolioRepository: PortfolioRepositoryProtocol {
         .error(TradeError.persistenceFailed("In-memory stub"))
     }
 
+    func resetAccount(startingCash: Decimal) -> Single<AccountSummary> {
+        guard startingCash > .zero else { return .error(TradeError.invalidStartingBalance) }
+        let amount = startingCash.rounded(scale: 2)
+        let summary = AccountSummary(cash: amount, startingCash: amount, createdAt: Date())
+        // Same order as the Core Data repository: emptied lists first, the new account last.
+        positionsRelay.accept([])
+        ordersRelay.accept([])
+        limitOrdersRelay.accept([])
+        accountRelay.accept(summary)
+        return .just(summary)
+    }
+
     func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord> {
         .error(TradeError.persistenceFailed("In-memory stub"))
     }

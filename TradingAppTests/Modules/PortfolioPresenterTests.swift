@@ -37,6 +37,11 @@ private final class SpyPortfolioRouter: PortfolioRouterProtocol {
     func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
         glossaryRequests.append((term, context))
     }
+
+    var practiceAccountPresentations = 0
+    func presentPracticeAccount() {
+        practiceAccountPresentations += 1
+    }
 }
 
 final class PortfolioPresenterTests: XCTestCase {
@@ -235,5 +240,101 @@ final class PortfolioPresenterTests: XCTestCase {
         XCTAssertEqual(Set(swatches).count, sectors.count, "Sectors must not share a color")
         XCTAssertFalse(swatches.contains(.viz5), "Grey is reserved for Cash")
         XCTAssertFalse(swatches.contains(.viz7), "Teal is reserved for Other")
+    }
+
+    func testResetRestartsEquityCurveAndRecomputesReturnAndMixAgainstNewStartingCash() {
+        // 1 virtual tick = 1 ms, so the allocation throttle (1 s) is 1,000 ticks.
+        let scheduler = TestScheduler(initialClock: 0, resolution: 0.001)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let summaryObserver = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            let allocationObserver = scheduler.createObserver(PortfolioAllocationViewModel.self)
+            presenter.summaryDriver.drive(summaryObserver).disposed(by: disposeBag)
+            presenter.allocationDriver.drive(allocationObserver).disposed(by: disposeBag)
+
+            let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 100, annualDrift: 0.1, annualVolatility: 0.2)
+            let oldStart = Date(timeIntervalSince1970: 1_700_000_000)
+            let newStart = oldStart.addingTimeInterval(86_400)
+            let oldAccount = AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: oldStart)
+            let newAccount = AccountSummary(cash: Decimal(1_000), startingCash: Decimal(1_000), createdAt: newStart)
+            let held = [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))]
+            func snapshot(_ account: AccountSummary, _ positions: [PositionRecord], price: Decimal) -> PortfolioSnapshotData {
+                let quote = Quote(ticker: apple, price: price, openPrice: 100, highPrice: price, lowPrice: 100, volume: 1, timestamp: oldStart)
+                return PortfolioSnapshotData(account: account, positions: positions, orders: [], limitOrders: [], priceAlerts: [], quotesBySymbol: ["AAPL": quote])
+            }
+
+            scheduler.scheduleAt(1_000) { interactor.snapshotSubject.onNext(snapshot(oldAccount, held, price: 110)) }
+            scheduler.scheduleAt(1_500) { interactor.snapshotSubject.onNext(snapshot(oldAccount, held, price: 120)) }
+            // The repository empties positions before it publishes the new account, so one
+            // snapshot still carries the old account with no positions.
+            scheduler.scheduleAt(3_000) { interactor.snapshotSubject.onNext(snapshot(oldAccount, [], price: 120)) }
+            scheduler.scheduleAt(3_001) { interactor.snapshotSubject.onNext(snapshot(newAccount, [], price: 120)) }
+            scheduler.scheduleAt(3_500) { interactor.snapshotSubject.onNext(snapshot(newAccount, [], price: 121)) }
+            scheduler.start()
+
+            let summaries = summaryObserver.events.compactMap { $0.value.element }
+            XCTAssertEqual(summaries.count, 5)
+            XCTAssertEqual(summaries[1].equitySeries, [10_000, 10_100, 10_200])
+            XCTAssertEqual(summaries[1].totalPnLText, "+$200.00 (+2.00%)")
+
+            let afterReset = summaries[3]
+            XCTAssertEqual(afterReset.equitySeries, [1_000, 1_000], "History restarts from the new starting cash, no cliff")
+            XCTAssertEqual(afterReset.totalValueText, "$1,000.00")
+            XCTAssertEqual(afterReset.totalPnLText, "$0.00 (0.00%)")
+            XCTAssertTrue(afterReset.isPositive)
+            XCTAssertEqual(afterReset.cashText, "$1,000.00")
+            XCTAssertEqual(summaries[4].equitySeries, [1_000, 1_000], "Unchanged equity adds no new points")
+            XCTAssertFalse(summaries[4].equitySeries.contains(10_200))
+
+            let mix = allocationObserver.events.compactMap { $0.value.element }
+            let latest = mix.last
+            XCTAssertEqual(latest?.slices.map(\.name), ["Cash"])
+            XCTAssertEqual(latest?.slices.map(\.percentText), ["100%"])
+            XCTAssertEqual(latest?.slices.map(\.valueText), ["$1,000.00"])
+            XCTAssertEqual(latest?.barAccessibilityValue, "Cash 100 percent")
+        }
+    }
+
+    func testEquityCurveIsCappedAndKeepsItsHistoryWithinOneAccount() {
+        let scheduler = TestScheduler(initialClock: 0)
+        SharingScheduler.mock(scheduler: scheduler) {
+            let disposeBag = DisposeBag()
+            let interactor = FakePortfolioInteractor()
+            let presenter = PortfolioPresenter(interactor: interactor, router: SpyPortfolioRouter())
+            let observer = scheduler.createObserver(PortfolioSummaryViewModel.self)
+            presenter.summaryDriver.drive(observer).disposed(by: disposeBag)
+
+            let apple = Ticker(symbol: "AAPL", name: "Apple Inc.", sector: "Technology", initialPrice: 100, annualDrift: 0.1, annualVolatility: 0.2)
+            let now = Date(timeIntervalSince1970: 1_700_000_000)
+            let account = AccountSummary(cash: Decimal(9_000), startingCash: Decimal(10_000), createdAt: now)
+            for tick in 1...120 {
+                scheduler.scheduleAt(tick * 10) {
+                    let price = Decimal(100 + tick)
+                    let quote = Quote(ticker: apple, price: price, openPrice: 100, highPrice: price, lowPrice: 100, volume: 1, timestamp: now)
+                    interactor.snapshotSubject.onNext(PortfolioSnapshotData(
+                        account: account,
+                        positions: [PositionRecord(symbol: "AAPL", shares: Decimal(10), avgCost: Decimal(100))],
+                        orders: [], limitOrders: [], priceAlerts: [],
+                        quotesBySymbol: ["AAPL": quote]
+                    ))
+                }
+            }
+            scheduler.start()
+
+            let last = observer.events.compactMap { $0.value.element }.last
+            XCTAssertEqual(last?.equitySeries.count, PortfolioPresenter.equityHistoryLimit)
+            // Tick 120: $9,000 cash + 10 shares at $220.
+            XCTAssertEqual(last?.equitySeries.last, 11_200)
+            XCTAssertEqual(last?.equitySeries.first, 10_310, "The oldest points drop off first")
+        }
+    }
+
+    func testPracticeAccountButtonRoutesToTheSheet() {
+        let router = SpyPortfolioRouter()
+        let presenter = PortfolioPresenter(interactor: FakePortfolioInteractor(), router: router)
+        presenter.didTapPracticeAccount()
+        XCTAssertEqual(router.practiceAccountPresentations, 1)
     }
 }

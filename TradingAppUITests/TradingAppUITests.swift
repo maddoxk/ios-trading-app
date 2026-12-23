@@ -149,6 +149,64 @@ final class TradingAppUITests: XCTestCase {
         app.buttons["glossary_done_button"].tap()
     }
 
+    func testStartOverResetsPortfolioToTheChosenBalance() {
+        let app = launchApp()
+
+        // Buy one share of AAPL so there's something to erase.
+        app.cells["watchlist_cell_AAPL"].tap()
+        let buyButton = app.buttons["stock_detail_buy_button"]
+        XCTAssertTrue(buyButton.waitForExistence(timeout: 5))
+        buyButton.tap()
+        let keyOne = app.buttons["keypad_key_1"]
+        XCTAssertTrue(keyOne.waitForExistence(timeout: 5))
+        keyOne.tap()
+        app.buttons["trade_hold_confirm_button"].press(forDuration: 0.85)
+        let doneButton = app.buttons["trade_done_button"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        doneButton.tap()
+
+        app.tabBars.buttons["Portfolio"].tap()
+        let position = app.cells["portfolio_position_AAPL"]
+        for _ in 0..<3 where !position.exists {
+            app.collectionViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(position.waitForExistence(timeout: 5))
+
+        let settings = app.buttons["portfolio_practice_account_button"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        XCTAssertEqual(settings.label, "Practice account settings")
+        settings.tap()
+
+        XCTAssertTrue(app.staticTexts["practice_account_title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["practice_account_current_balance"].label, "Starting balance, $10,000.00")
+        let tenThousand = app.buttons["practice_account_option_10000"]
+        XCTAssertTrue(tenThousand.isSelected, "The current starting balance is preselected")
+
+        let oneThousand = app.buttons["practice_account_option_1000"]
+        XCTAssertEqual(oneThousand.label, "1,000 dollars")
+        oneThousand.tap()
+        XCTAssertTrue(oneThousand.isSelected)
+        XCTAssertFalse(tenThousand.isSelected)
+
+        // An accidental tap must not reset: the sheet stays open and nothing changes.
+        let startOver = app.buttons["practice_account_start_over_button"]
+        startOver.tap()
+        XCTAssertTrue(app.staticTexts["practice_account_title"].exists)
+
+        startOver.press(forDuration: 1.0)
+        XCTAssertTrue(app.staticTexts["practice_account_title"].waitForNonExistence(timeout: 5))
+
+        let total = app.staticTexts["portfolio_total_value"]
+        XCTAssertTrue(total.waitForExistence(timeout: 5))
+        // The total's VoiceOver label is the whole summary line: $1,000.00 total, 0.00% return.
+        let freshSummary = "Portfolio total value $1,000.00, total return $0.00 (0.00%), cash $1,000.00"
+        let showsNewBalance = NSPredicate(format: "label == %@", freshSummary)
+        wait(for: [expectation(for: showsNewBalance, evaluatedWith: total)], timeout: 5)
+        XCTAssertFalse(app.cells["portfolio_position_AAPL"].exists, "The bought position is gone")
+        XCTAssertTrue(app.staticTexts["No open positions"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.images["portfolio_allocation_bar"].value as? String, "Cash 100 percent")
+    }
+
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-inMemoryPersistence"]

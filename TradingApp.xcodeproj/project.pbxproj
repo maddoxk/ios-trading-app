@@ -28,86 +28,95 @@
 		D08E18DF2DAA29D144A8C4A7 /* PortfolioProtocols.swift */ = {isa = PBXBuildFile; fileRef = 193FA4FF4B547523890D6008 /* PortfolioProtocols.swift */; };
 		CB067E34DF32A31B730A7D2F /* PortfolioRouter.swift */ = {isa = PBXBuildFile; fileRef = F37E716687972E7316AD5E71 /* PortfolioRouter.swift */; };
 		A099F8805610D88CAF8087A0 /* PortfolioViewController.swift */ = {isa = PBXBuildFile; fileRef = D243D6326D17D7212B4927DF /* PortfolioViewController.swift */; };
-		9D6C3804501B174A8004759D /* CandlestickChartView.swift */ = {isa = PBXBuildFile; fileRef = 3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */; };
-		013B0CF441D7221391CE25A8 /* PriceAlertSheetViewController.swift */ = {isa = PBXBuildFile; fileRef = BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */; };
-		36B6E5C916FA0A49D0E60AB8 /* RollingPriceLabel.swift */ = {isa = PBXBuildFile; fileRef = E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */; };
+		2F58F60E552F2CEB33905ED6 /* PracticeAccountBuilder.swift */ = {isa = PBXBuildFile; fileRef = 46154A68E4452CCE6E41A90C /* PracticeAccountBuilder.swift */; };
+		9FB84C8C073B1A828B338B1C /* PracticeAccountInteractor.swift */ = {isa = PBXBuildFile; fileRef = E98D4B3CE12BF0DD810CAFDD /* PracticeAccountInteractor.swift */; };
+		4919F75B2AF8B15B06C04072 /* PracticeAccountOptionButton.swift */ = {isa = PBXBuildFile; fileRef = 1F693D1512FC16CBDC33EABD /* PracticeAccountOptionButton.swift */; };
+		9A43B12A86673870DDAC763A /* PracticeAccountPresenter.swift */ = {isa = PBXBuildFile; fileRef = 6061E0A349B2B5E9E2E30743 /* PracticeAccountPresenter.swift */; };
+		C5D87357091FD8BBA82ABF34 /* PracticeAccountProtocols.swift */ = {isa = PBXBuildFile; fileRef = 274A3480D5349F7A58F9FD16 /* PracticeAccountProtocols.swift */; };
+		76208DAA96545046D9712C10 /* PracticeAccountRouter.swift */ = {isa = PBXBuildFile; fileRef = 64EC660FCF50D3AB0E273904 /* PracticeAccountRouter.swift */; };
+		5A74DB42DED06C3B9BCE7A66 /* PracticeAccountViewController.swift */ = {isa = PBXBuildFile; fileRef = BD933B2B4CE82856507CABC4 /* PracticeAccountViewController.swift */; };
+		15B77F5E481FCDFEF5AC8F31 /* CandlestickChartView.swift */ = {isa = PBXBuildFile; fileRef = 3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */; };
+		6B78E0A2543CBAF9D177EAB5 /* PriceAlertSheetViewController.swift */ = {isa = PBXBuildFile; fileRef = BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */; };
+		F22A37978D86C5E055B2AA22 /* RollingPriceLabel.swift */ = {isa = PBXBuildFile; fileRef = E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */; };
 		FD0AFB399E522BD239D49295 /* StockDetail.storyboard */ = {isa = PBXBuildFile; fileRef = 8460183C76E4D96CF06B4C50 /* StockDetail.storyboard */; };
-		849E483A2A94F4F248210671 /* StockDetailBuilder.swift */ = {isa = PBXBuildFile; fileRef = 2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */; };
-		F94666A8FEC6973C9454A41C /* StockDetailInteractor.swift */ = {isa = PBXBuildFile; fileRef = 5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */; };
-		60582E41C9BF2A5D9D0D0922 /* StockDetailPresenter.swift */ = {isa = PBXBuildFile; fileRef = 19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */; };
-		05900BC562AD1890BE36B298 /* StockDetailProtocols.swift */ = {isa = PBXBuildFile; fileRef = CE2973B403FC0355A4BF8793 /* StockDetailProtocols.swift */; };
-		ADB722EE5BCAA3DE6C86F229 /* StockDetailRouter.swift */ = {isa = PBXBuildFile; fileRef = 90A844726F73CE59BEB500A4 /* StockDetailRouter.swift */; };
-		1C534F1E5067F49DD8903F78 /* StockDetailViewController.swift */ = {isa = PBXBuildFile; fileRef = CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */; };
-		99446B919776646A01F47CD7 /* HoldConfirmButton.swift */ = {isa = PBXBuildFile; fileRef = 455C412F491F3E0302759A84 /* HoldConfirmButton.swift */; };
-		214EABFBDF8BEEF658B1485E /* KeypadView.swift */ = {isa = PBXBuildFile; fileRef = 13EBCEFBBF1654B82C56475E /* KeypadView.swift */; };
+		2C1BB4D0BB046C661F23F255 /* StockDetailBuilder.swift */ = {isa = PBXBuildFile; fileRef = 2A2DB0D313ADAC0DD128E52F /* StockDetailBuilder.swift */; };
+		292665E879A21810397C3045 /* StockDetailInteractor.swift */ = {isa = PBXBuildFile; fileRef = 5BF9FE1D3AACA0EDEA43239E /* StockDetailInteractor.swift */; };
+		B90AC87368243A16D8F4DB02 /* StockDetailPresenter.swift */ = {isa = PBXBuildFile; fileRef = 19FC43A74C7AF3D4C7CC057C /* StockDetailPresenter.swift */; };
+		CE350DE4227C3D305F70037C /* StockDetailProtocols.swift */ = {isa = PBXBuildFile; fileRef = CE2973B403FC0355A4BF8793 /* StockDetailProtocols.swift */; };
+		40421C93FEABF3F4099E2F91 /* StockDetailRouter.swift */ = {isa = PBXBuildFile; fileRef = 90A844726F73CE59BEB500A4 /* StockDetailRouter.swift */; };
+		8048C286724E1FD12C6748E6 /* StockDetailViewController.swift */ = {isa = PBXBuildFile; fileRef = CBE4A4FBEE2613E63C8752CA /* StockDetailViewController.swift */; };
+		2D989637F11712A5216815B7 /* HoldConfirmButton.swift */ = {isa = PBXBuildFile; fileRef = 455C412F491F3E0302759A84 /* HoldConfirmButton.swift */; };
+		D495CA29AA208F012F48E580 /* KeypadView.swift */ = {isa = PBXBuildFile; fileRef = 13EBCEFBBF1654B82C56475E /* KeypadView.swift */; };
 		EC76728E2488E6C869F7057F /* Trade.storyboard */ = {isa = PBXBuildFile; fileRef = 1C9124C2A15ABF53D2D48898 /* Trade.storyboard */; };
-		2CDFB24DD7ADCFE9A87CADB0 /* TradeBuilder.swift */ = {isa = PBXBuildFile; fileRef = BA8B22BA80A051919D78678C /* TradeBuilder.swift */; };
-		597C838DFA863943D6945645 /* TradeInteractor.swift */ = {isa = PBXBuildFile; fileRef = 4ACBF17F9060F288408CC508 /* TradeInteractor.swift */; };
-		C3E34EE95A26ABE5A90EDD93 /* TradePresenter.swift */ = {isa = PBXBuildFile; fileRef = A90BFCB5E6D399AA20652BA6 /* TradePresenter.swift */; };
-		F997C8365A9DAF97A6E8D08B /* TradeProtocols.swift */ = {isa = PBXBuildFile; fileRef = 59D59F499FFFA28861A37E7E /* TradeProtocols.swift */; };
-		E78BD103B3C2A9291AE66E2D /* TradeRouter.swift */ = {isa = PBXBuildFile; fileRef = D7F5233FE2B453223F63E2FF /* TradeRouter.swift */; };
-		218B596110230E752B6B648F /* TradeViewController.swift */ = {isa = PBXBuildFile; fileRef = 0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */; };
-		B9B97CABD7147223A1834953 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
-		600EA7A0447F5191A4DFF112 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
+		5B4C0DE148F0384608E98B94 /* TradeBuilder.swift */ = {isa = PBXBuildFile; fileRef = BA8B22BA80A051919D78678C /* TradeBuilder.swift */; };
+		54509312A5F46891BCB1E8D4 /* TradeInteractor.swift */ = {isa = PBXBuildFile; fileRef = 4ACBF17F9060F288408CC508 /* TradeInteractor.swift */; };
+		79F878E314BAA170851E31B0 /* TradePresenter.swift */ = {isa = PBXBuildFile; fileRef = A90BFCB5E6D399AA20652BA6 /* TradePresenter.swift */; };
+		330002536C9F2EE0E740B02B /* TradeProtocols.swift */ = {isa = PBXBuildFile; fileRef = 59D59F499FFFA28861A37E7E /* TradeProtocols.swift */; };
+		C506064823F096F022259740 /* TradeRouter.swift */ = {isa = PBXBuildFile; fileRef = D7F5233FE2B453223F63E2FF /* TradeRouter.swift */; };
+		27507ABE7BB700357BC7FD74 /* TradeViewController.swift */ = {isa = PBXBuildFile; fileRef = 0E5BADFFEA9B7E9863E3A051 /* TradeViewController.swift */; };
+		D9CA68924722D390A3BF6BC6 /* SparklineView.swift */ = {isa = PBXBuildFile; fileRef = 3CEFDE1B708EF8D6A7CF326A /* SparklineView.swift */; };
+		A83F45786866E3270F2B98C2 /* WatchlistCell.swift */ = {isa = PBXBuildFile; fileRef = 783189CD05113E4F5B340C9E /* WatchlistCell.swift */; };
 		6520208CF5DC0302CE9BDFA5 /* Watchlist.storyboard */ = {isa = PBXBuildFile; fileRef = 4F11FA4B6A41D2DE118FDB4E /* Watchlist.storyboard */; };
-		278F9610FB40966F92E331B1 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
-		C842214A2C0E046FD246ECBC /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
-		9956D2124EA38DBB1BDD9E51 /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
-		C1B95E596075BB79D9CFF647 /* WatchlistPresenter.swift */ = {isa = PBXBuildFile; fileRef = E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */; };
-		E0483466278B8CDFB0AE36DC /* WatchlistProtocols.swift */ = {isa = PBXBuildFile; fileRef = BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */; };
-		1508963A042C0C4E8FE7EB59 /* WatchlistRouter.swift */ = {isa = PBXBuildFile; fileRef = 2099A380E4925501B80F67AC /* WatchlistRouter.swift */; };
-		B9FC31196A1BEC41BE45152C /* WatchlistViewController.swift */ = {isa = PBXBuildFile; fileRef = 8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */; };
-		99B7684AA455B0D5AE029DA2 /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
-		68017F45E34A688A7D4C5651 /* LimitOrderMatcherService.swift */ = {isa = PBXBuildFile; fileRef = 6BA1858DA0FA5C2B6920F7C4 /* LimitOrderMatcherService.swift */; };
-		2C7D47942C9FB63E449806CA /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
-		6BE43E629F295BA4355E2188 /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
-		ABA933FD845FDD3B2A9CC3CC /* PriceAlertMonitorService.swift */ = {isa = PBXBuildFile; fileRef = C4CFF5E288C6BEE510B2A22A /* PriceAlertMonitorService.swift */; };
-		B7BB2C085531913648C94B77 /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
-		3BF45867EC4C246271F54431 /* Model.xcdatamodeld */ = {isa = PBXBuildFile; fileRef = 9570ACCDC65A97D150892062 /* Model.xcdatamodeld */; };
-		4AE71A3618F7A0F52FA937A1 /* AllocationCalculator.swift */ = {isa = PBXBuildFile; fileRef = A921DB1792D7428C70D25812 /* AllocationCalculator.swift */; };
-		AF559343497EE1B193913726 /* InMemoryPortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */; };
-		E08FE1D2741CE3BDF81FC5B0 /* ManagedObjects.swift */ = {isa = PBXBuildFile; fileRef = 438D7E0E2DF4DD665461DB82 /* ManagedObjects.swift */; };
-		6636236F3CFA171432FCB42B /* PersistenceController.swift */ = {isa = PBXBuildFile; fileRef = 6D53447017923DE73DDE466D /* PersistenceController.swift */; };
-		7873CBADB3BE4ECF6E81A6ED /* PortfolioMath.swift */ = {isa = PBXBuildFile; fileRef = 1E0DC0BE01382F68A50993D2 /* PortfolioMath.swift */; };
-		4410BE0C2ED41A0C020C1EAA /* PortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = 0E3480FA6494738236657DA1 /* PortfolioRepository.swift */; };
-		9DDCD5EE0550AFF687D9E365 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
-		36506F5D4711B90E91CCDCEC /* AppButton.swift */ = {isa = PBXBuildFile; fileRef = A89A24F9D144F3D06E2FE0D1 /* AppButton.swift */; };
-		AD9FE42C1B96E3B76811ED92 /* AppCalloutView.swift */ = {isa = PBXBuildFile; fileRef = A293C62845B946BCDE0B5DD5 /* AppCalloutView.swift */; };
-		01B4B6B75C45BAF2F6250586 /* AppEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = 349326F9EA339D36AFEE8D46 /* AppEmptyStateView.swift */; };
-		563074057884805E700112CA /* AppInfoButton.swift */ = {isa = PBXBuildFile; fileRef = A8F1BDC9F5BE838388DDD3B4 /* AppInfoButton.swift */; };
-		36CA91A9A0B3EE8D3DC2BD52 /* AppPanelView.swift */ = {isa = PBXBuildFile; fileRef = F2C2F1826A42F5A17334CEFE /* AppPanelView.swift */; };
-		3C8A49C8E31554D2C1DD9409 /* AppSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = 15A7299837B3292903055B92 /* AppSectionHeaderView.swift */; };
-		2422AAA6906BC1187853E7BA /* AppTagView.swift */ = {isa = PBXBuildFile; fileRef = 98C87513B116425DF358A17A /* AppTagView.swift */; };
-		0E08AEBF47C53D63F1B3AF43 /* AppToastBanner.swift */ = {isa = PBXBuildFile; fileRef = C7034B4B62391082431D1686 /* AppToastBanner.swift */; };
-		51F4E2ECCE469880CAC6C262 /* GlossarySheetViewController.swift */ = {isa = PBXBuildFile; fileRef = 925AB8897717CC200CBA7079 /* GlossarySheetViewController.swift */; };
-		D40A6E128EC0D9201EA973C0 /* TactileFeedback.swift */ = {isa = PBXBuildFile; fileRef = 4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */; };
-		983EAFE4ACFDDA6A1287BFA2 /* TactilePhysics.swift */ = {isa = PBXBuildFile; fileRef = F5AC621B88F44B95445600BD /* TactilePhysics.swift */; };
-		B87069EAE5D5E943F2732B60 /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
-		3BE692DEBF5126CA2E6A7641 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
-		1FCFBE20E3D204DFE579D33E /* Glossary.swift */ = {isa = PBXBuildFile; fileRef = BF5A978D75B11CF2D42B8A8C /* Glossary.swift */; };
-		F741C0CB1E8836815662BF53 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
+		565EA70B180776A938FDF9F9 /* WatchlistAddViewController.swift */ = {isa = PBXBuildFile; fileRef = AE8FB1DCAD805C7301FED27E /* WatchlistAddViewController.swift */; };
+		C6B22176AABBDDBEBE2F0E0D /* WatchlistBuilder.swift */ = {isa = PBXBuildFile; fileRef = 48DE907B3AFCCB5A34EAE643 /* WatchlistBuilder.swift */; };
+		54B9E02C3A531536309EF2C4 /* WatchlistInteractor.swift */ = {isa = PBXBuildFile; fileRef = C08BA4B18D8C5BBECDF833AF /* WatchlistInteractor.swift */; };
+		EDF7AD66CB98F6B936D95D02 /* WatchlistPresenter.swift */ = {isa = PBXBuildFile; fileRef = E7B767E7544E36E0F80228F3 /* WatchlistPresenter.swift */; };
+		137F202A97A8C31C88724540 /* WatchlistProtocols.swift */ = {isa = PBXBuildFile; fileRef = BE68AAEC21F028B423A5E4A7 /* WatchlistProtocols.swift */; };
+		41AD182CA03296C6B663E7EA /* WatchlistRouter.swift */ = {isa = PBXBuildFile; fileRef = 2099A380E4925501B80F67AC /* WatchlistRouter.swift */; };
+		E8425C0556B2C0C6BE069CA3 /* WatchlistViewController.swift */ = {isa = PBXBuildFile; fileRef = 8BAD25434F5C7277B992A4C2 /* WatchlistViewController.swift */; };
+		A898B538FFC9818689EDE942 /* CandleAggregator.swift */ = {isa = PBXBuildFile; fileRef = 75E6602491EC52156AAD8F5C /* CandleAggregator.swift */; };
+		8BD2B6809087675B119B873B /* LimitOrderMatcherService.swift */ = {isa = PBXBuildFile; fileRef = 6BA1858DA0FA5C2B6920F7C4 /* LimitOrderMatcherService.swift */; };
+		B43F3DBC9C9209CFBDB8469F /* MarketModels.swift */ = {isa = PBXBuildFile; fileRef = E537BE02F56BE2DBF4851A27 /* MarketModels.swift */; };
+		066D494B1569003B249E4068 /* MarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = C6A6D4AC38F5369D0EB4818D /* MarketSimulator.swift */; };
+		9DF426930D515AB6D4C0D1FD /* PriceAlertMonitorService.swift */ = {isa = PBXBuildFile; fileRef = C4CFF5E288C6BEE510B2A22A /* PriceAlertMonitorService.swift */; };
+		9CAC00F23A69575E7869CA35 /* SeededGenerator.swift */ = {isa = PBXBuildFile; fileRef = 881BBCD86D52D2608EF73257 /* SeededGenerator.swift */; };
+		2643B63FA1532006EDF15643 /* Model.xcdatamodeld */ = {isa = PBXBuildFile; fileRef = 9570ACCDC65A97D150892062 /* Model.xcdatamodeld */; };
+		57A2D2F7C5F6B5B6F3E34F87 /* AllocationCalculator.swift */ = {isa = PBXBuildFile; fileRef = A921DB1792D7428C70D25812 /* AllocationCalculator.swift */; };
+		C9EE0F5170EFE1718715E808 /* InMemoryPortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = D506FE932EFF89256B6FC375 /* InMemoryPortfolioRepository.swift */; };
+		533C95BE4B99B6BB27CB13B2 /* ManagedObjects.swift */ = {isa = PBXBuildFile; fileRef = 438D7E0E2DF4DD665461DB82 /* ManagedObjects.swift */; };
+		DB285BE4E6C50D3784BFE0C8 /* PersistenceController.swift */ = {isa = PBXBuildFile; fileRef = 6D53447017923DE73DDE466D /* PersistenceController.swift */; };
+		78AB4C81278E9044B89B4AEB /* PortfolioMath.swift */ = {isa = PBXBuildFile; fileRef = 1E0DC0BE01382F68A50993D2 /* PortfolioMath.swift */; };
+		FEA45CC7F4C68EFA29F462D5 /* PortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = 0E3480FA6494738236657DA1 /* PortfolioRepository.swift */; };
+		3C8EAA2A9E8AA254D1A83A78 /* PortfolioRepositoryProtocol.swift */ = {isa = PBXBuildFile; fileRef = E9B65D028F24FA1B010AD6F9 /* PortfolioRepositoryProtocol.swift */; };
+		4D24CF0096655BC991DC3D15 /* AppButton.swift */ = {isa = PBXBuildFile; fileRef = A89A24F9D144F3D06E2FE0D1 /* AppButton.swift */; };
+		554F0F6829B6B298B7F8D20A /* AppCalloutView.swift */ = {isa = PBXBuildFile; fileRef = A293C62845B946BCDE0B5DD5 /* AppCalloutView.swift */; };
+		5360D86CFF7CE35675FC0AD1 /* AppEmptyStateView.swift */ = {isa = PBXBuildFile; fileRef = 349326F9EA339D36AFEE8D46 /* AppEmptyStateView.swift */; };
+		C0A65154AB091313DC3BDFD5 /* AppInfoButton.swift */ = {isa = PBXBuildFile; fileRef = A8F1BDC9F5BE838388DDD3B4 /* AppInfoButton.swift */; };
+		34D0F959E9AECC2A746E88B8 /* AppPanelView.swift */ = {isa = PBXBuildFile; fileRef = F2C2F1826A42F5A17334CEFE /* AppPanelView.swift */; };
+		60DA01D04D872956F6B57888 /* AppSectionHeaderView.swift */ = {isa = PBXBuildFile; fileRef = 15A7299837B3292903055B92 /* AppSectionHeaderView.swift */; };
+		546B2C8740DE28A35105C1CB /* AppTagView.swift */ = {isa = PBXBuildFile; fileRef = 98C87513B116425DF358A17A /* AppTagView.swift */; };
+		126EBA8862F55112798EE87C /* AppToastBanner.swift */ = {isa = PBXBuildFile; fileRef = C7034B4B62391082431D1686 /* AppToastBanner.swift */; };
+		1C5443A15F82A3FEF5F5C2AB /* GlossarySheetViewController.swift */ = {isa = PBXBuildFile; fileRef = 925AB8897717CC200CBA7079 /* GlossarySheetViewController.swift */; };
+		4203864C6825D593A629E4FE /* TactileFeedback.swift */ = {isa = PBXBuildFile; fileRef = 4D1BE3D6A4789C08DE4C1034 /* TactileFeedback.swift */; };
+		C39A54C6955837D750447B94 /* TactilePhysics.swift */ = {isa = PBXBuildFile; fileRef = F5AC621B88F44B95445600BD /* TactilePhysics.swift */; };
+		27DD76166E8048D74EE5FCAF /* Decimal+Helpers.swift */ = {isa = PBXBuildFile; fileRef = 192C6C82713F4DD052D45DBE /* Decimal+Helpers.swift */; };
+		8D337DE8500E79A2D1768330 /* Formatters.swift */ = {isa = PBXBuildFile; fileRef = 13CE9B1E5C3ADAD763CDD8E4 /* Formatters.swift */; };
+		A05F42EDEA8304840825184C /* Glossary.swift */ = {isa = PBXBuildFile; fileRef = BF5A978D75B11CF2D42B8A8C /* Glossary.swift */; };
+		F75D9D2E6E5CA58592960070 /* UIView+Layout.swift */ = {isa = PBXBuildFile; fileRef = 3D8262E26524AD8EBB365708 /* UIView+Layout.swift */; };
 		17B644C5DFA5FBB3B616FB8C /* FakeMarketSimulator.swift */ = {isa = PBXBuildFile; fileRef = 9081F5AF56F167500CB5FF26 /* FakeMarketSimulator.swift */; };
 		CA565D9D0999E3647E4B52A4 /* FakePortfolioRepository.swift */ = {isa = PBXBuildFile; fileRef = DA24AAB1277004D7762DDA35 /* FakePortfolioRepository.swift */; };
 		D7637FB435A2222D9E43D4A7 /* PortfolioAllocationViewTests.swift */ = {isa = PBXBuildFile; fileRef = 8AB39B9340F2D316C22C3E73 /* PortfolioAllocationViewTests.swift */; };
 		671152D69481CF12E57DDEBF /* PortfolioInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = ACDDDEB9DE817EA73E4C217C /* PortfolioInteractorTests.swift */; };
 		773BCB73FE4420256901FDBB /* PortfolioPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 39A45F8AD57054C7093CD870 /* PortfolioPresenterTests.swift */; };
-		F68BFAC662704AD16225C1EF /* StockDetailInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */; };
-		F7ABEADF12CEAFE371C67C58 /* StockDetailPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = D94654709F960F437844C866 /* StockDetailPresenterTests.swift */; };
-		21789AA4C6FA3CD172F7A3B2 /* TradeInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 35CEA37A73E6F71BF63F7DC9 /* TradeInteractorTests.swift */; };
-		CC405D68862F253C25A1E62F /* TradePresenterTests.swift */ = {isa = PBXBuildFile; fileRef = AE24EC42FE31DA763116B7CA /* TradePresenterTests.swift */; };
-		E4024F24C56350FCA1FA8CB0 /* WatchlistInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */; };
-		B60AF1F14617E6F0AAEF919A /* WatchlistPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */; };
-		5C19400F2EB7C9283031CD12 /* AllocationCalculatorTests.swift */ = {isa = PBXBuildFile; fileRef = AE345D2E1183BB33BE0B8E89 /* AllocationCalculatorTests.swift */; };
-		DE473FFB312B3451FCE8BBFD /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
-		A01521CA1CD934A261DB7321 /* LimitOrderMatcherServiceTests.swift */ = {isa = PBXBuildFile; fileRef = 53DDD26A29E289B89B1AB306 /* LimitOrderMatcherServiceTests.swift */; };
-		4FBC7A4C19F5C0DC8133B19C /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
-		F190EA55C25C5F1479498A39 /* PortfolioMathTests.swift */ = {isa = PBXBuildFile; fileRef = 02E3A191C4F6CB9695F9109F /* PortfolioMathTests.swift */; };
-		62167BFAF91080CCEBDA95A6 /* PortfolioRepositoryTests.swift */ = {isa = PBXBuildFile; fileRef = 8BC3483B806842654413DA61 /* PortfolioRepositoryTests.swift */; };
-		F5039E2573C4BDA75D88720F /* PriceAlertMonitorServiceTests.swift */ = {isa = PBXBuildFile; fileRef = D9BF2C721B1DA589AE033D38 /* PriceAlertMonitorServiceTests.swift */; };
-		56FA7A95FF1E3A88E03304C6 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
-		5F5CB763F324B6C92AAAE924 /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
-		BF9C540EDE0FD6E11DBCD4D3 /* GlossaryTests.swift */ = {isa = PBXBuildFile; fileRef = 557D9292FB9095866BFD3567 /* GlossaryTests.swift */; };
-		D7FE11F19D1C8F74C908884A /* TactilePhysicsAndFeedbackTests.swift */ = {isa = PBXBuildFile; fileRef = BAE8F6F9047D3AA05BFCBE34 /* TactilePhysicsAndFeedbackTests.swift */; };
+		112DF7A8F1214C6A59FF9806 /* PracticeAccountInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 2A77DD260D65279D58A7A12F /* PracticeAccountInteractorTests.swift */; };
+		00E39CACD5A3A96F58FA679C /* PracticeAccountPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 3448AFB80F992E4453205D09 /* PracticeAccountPresenterTests.swift */; };
+		6D1E402C342A7EF8BB263144 /* StockDetailInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */; };
+		41EF1E347B5D922020745923 /* StockDetailPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = D94654709F960F437844C866 /* StockDetailPresenterTests.swift */; };
+		FCAFF61ECAE68C523CDF8B4B /* TradeInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = 35CEA37A73E6F71BF63F7DC9 /* TradeInteractorTests.swift */; };
+		6F05B284ACF565F298C5A897 /* TradePresenterTests.swift */ = {isa = PBXBuildFile; fileRef = AE24EC42FE31DA763116B7CA /* TradePresenterTests.swift */; };
+		66ED737A7DAA0C1A607B1013 /* WatchlistInteractorTests.swift */ = {isa = PBXBuildFile; fileRef = A31D09C1B6A68B5062CF5091 /* WatchlistInteractorTests.swift */; };
+		2C8C8CA5304B0C2C5A1352A8 /* WatchlistPresenterTests.swift */ = {isa = PBXBuildFile; fileRef = 1B3829B96B97ABFF8B2E1D04 /* WatchlistPresenterTests.swift */; };
+		55F417551E538691245E090E /* AllocationCalculatorTests.swift */ = {isa = PBXBuildFile; fileRef = AE345D2E1183BB33BE0B8E89 /* AllocationCalculatorTests.swift */; };
+		F105FD8D34853809CA18691C /* CandleAggregatorTests.swift */ = {isa = PBXBuildFile; fileRef = 7E199DB159B2344270548CCC /* CandleAggregatorTests.swift */; };
+		39148C689C4384A8BE5056E2 /* LimitOrderMatcherServiceTests.swift */ = {isa = PBXBuildFile; fileRef = 53DDD26A29E289B89B1AB306 /* LimitOrderMatcherServiceTests.swift */; };
+		E497D5CB72A72556852F1072 /* MarketSimulatorTests.swift */ = {isa = PBXBuildFile; fileRef = 75986052D35AD23D5E195DD6 /* MarketSimulatorTests.swift */; };
+		1845226F4F5A49D98B197D72 /* PortfolioMathTests.swift */ = {isa = PBXBuildFile; fileRef = 02E3A191C4F6CB9695F9109F /* PortfolioMathTests.swift */; };
+		B6075F6F6FAC894FF095AD73 /* PortfolioRepositoryTests.swift */ = {isa = PBXBuildFile; fileRef = 8BC3483B806842654413DA61 /* PortfolioRepositoryTests.swift */; };
+		8A502B17F77780D6497DB654 /* PriceAlertMonitorServiceTests.swift */ = {isa = PBXBuildFile; fileRef = D9BF2C721B1DA589AE033D38 /* PriceAlertMonitorServiceTests.swift */; };
+		FFEC0DF2F4EFFC26385D7A84 /* SeededGeneratorTests.swift */ = {isa = PBXBuildFile; fileRef = 20CDB0C361307D5D12CCE18D /* SeededGeneratorTests.swift */; };
+		487CDF4AAD4551EBDF0A3F6F /* FormattersAndDecimalTests.swift */ = {isa = PBXBuildFile; fileRef = 8D6DD24A4C672A5F358650D4 /* FormattersAndDecimalTests.swift */; };
+		34A7B413F79B8931A0C9DAE6 /* GlossaryTests.swift */ = {isa = PBXBuildFile; fileRef = 557D9292FB9095866BFD3567 /* GlossaryTests.swift */; };
+		0EEE97B7563AA92A0955ED57 /* TactilePhysicsAndFeedbackTests.swift */ = {isa = PBXBuildFile; fileRef = BAE8F6F9047D3AA05BFCBE34 /* TactilePhysicsAndFeedbackTests.swift */; };
 		F2065C0932E8B09D846F679F /* TradingAppUITests.swift */ = {isa = PBXBuildFile; fileRef = 3DFB393BB08CD3FEB8CB7B4F /* TradingAppUITests.swift */; };
 		B270AE11129183DC3EAF3441 /* RxSwift */ = {isa = PBXBuildFile; productRef = 5E9481E1593B4B45CA912C89 /* RxSwift */; };
 		C23E9E14CF4DAC65A833B60C /* RxCocoa */ = {isa = PBXBuildFile; productRef = FD454B7ED5AD41622CE532F6 /* RxCocoa */; };
@@ -159,6 +168,13 @@
 		193FA4FF4B547523890D6008 /* PortfolioProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioProtocols.swift; sourceTree = "<group>"; };
 		F37E716687972E7316AD5E71 /* PortfolioRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioRouter.swift; sourceTree = "<group>"; };
 		D243D6326D17D7212B4927DF /* PortfolioViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioViewController.swift; sourceTree = "<group>"; };
+		46154A68E4452CCE6E41A90C /* PracticeAccountBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountBuilder.swift; sourceTree = "<group>"; };
+		E98D4B3CE12BF0DD810CAFDD /* PracticeAccountInteractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountInteractor.swift; sourceTree = "<group>"; };
+		1F693D1512FC16CBDC33EABD /* PracticeAccountOptionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountOptionButton.swift; sourceTree = "<group>"; };
+		6061E0A349B2B5E9E2E30743 /* PracticeAccountPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountPresenter.swift; sourceTree = "<group>"; };
+		274A3480D5349F7A58F9FD16 /* PracticeAccountProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountProtocols.swift; sourceTree = "<group>"; };
+		64EC660FCF50D3AB0E273904 /* PracticeAccountRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountRouter.swift; sourceTree = "<group>"; };
+		BD933B2B4CE82856507CABC4 /* PracticeAccountViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountViewController.swift; sourceTree = "<group>"; };
 		3ED8DF923DA9F9DB8C571307 /* CandlestickChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandlestickChartView.swift; sourceTree = "<group>"; };
 		BB1A739655876313F4D723AA /* PriceAlertSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceAlertSheetViewController.swift; sourceTree = "<group>"; };
 		E7E1D25C887919B4B6927323 /* RollingPriceLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RollingPriceLabel.swift; sourceTree = "<group>"; };
@@ -222,6 +238,8 @@
 		8AB39B9340F2D316C22C3E73 /* PortfolioAllocationViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioAllocationViewTests.swift; sourceTree = "<group>"; };
 		ACDDDEB9DE817EA73E4C217C /* PortfolioInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioInteractorTests.swift; sourceTree = "<group>"; };
 		39A45F8AD57054C7093CD870 /* PortfolioPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioPresenterTests.swift; sourceTree = "<group>"; };
+		2A77DD260D65279D58A7A12F /* PracticeAccountInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountInteractorTests.swift; sourceTree = "<group>"; };
+		3448AFB80F992E4453205D09 /* PracticeAccountPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAccountPresenterTests.swift; sourceTree = "<group>"; };
 		5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailInteractorTests.swift; sourceTree = "<group>"; };
 		D94654709F960F437844C866 /* StockDetailPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StockDetailPresenterTests.swift; sourceTree = "<group>"; };
 		35CEA37A73E6F71BF63F7DC9 /* TradeInteractorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeInteractorTests.swift; sourceTree = "<group>"; };
@@ -322,6 +340,20 @@
 			path = Portfolio;
 			sourceTree = "<group>";
 		};
+		BF69746EFA484EBCC8B15420 /* PracticeAccount */ = {
+			isa = PBXGroup;
+			children = (
+				46154A68E4452CCE6E41A90C /* PracticeAccountBuilder.swift */,
+				E98D4B3CE12BF0DD810CAFDD /* PracticeAccountInteractor.swift */,
+				1F693D1512FC16CBDC33EABD /* PracticeAccountOptionButton.swift */,
+				6061E0A349B2B5E9E2E30743 /* PracticeAccountPresenter.swift */,
+				274A3480D5349F7A58F9FD16 /* PracticeAccountProtocols.swift */,
+				64EC660FCF50D3AB0E273904 /* PracticeAccountRouter.swift */,
+				BD933B2B4CE82856507CABC4 /* PracticeAccountViewController.swift */,
+			);
+			path = PracticeAccount;
+			sourceTree = "<group>";
+		};
 		870F2052469958A52FE5359A /* StockDetail */ = {
 			isa = PBXGroup;
 			children = (
@@ -384,6 +416,7 @@
 			isa = PBXGroup;
 			children = (
 				4C68988FB510FE922232F458 /* Portfolio */,
+				BF69746EFA484EBCC8B15420 /* PracticeAccount */,
 				870F2052469958A52FE5359A /* StockDetail */,
 				5E38AFAB6690B220A5C21456 /* Trade */,
 				8AC52EA182CD511658DCC6A9 /* Watchlist */,
@@ -481,6 +514,8 @@
 				8AB39B9340F2D316C22C3E73 /* PortfolioAllocationViewTests.swift */,
 				ACDDDEB9DE817EA73E4C217C /* PortfolioInteractorTests.swift */,
 				39A45F8AD57054C7093CD870 /* PortfolioPresenterTests.swift */,
+				2A77DD260D65279D58A7A12F /* PracticeAccountInteractorTests.swift */,
+				3448AFB80F992E4453205D09 /* PracticeAccountPresenterTests.swift */,
 				5BF637D9EFAA8847C8AFBC93 /* StockDetailInteractorTests.swift */,
 				D94654709F960F437844C866 /* StockDetailPresenterTests.swift */,
 				35CEA37A73E6F71BF63F7DC9 /* TradeInteractorTests.swift */,
@@ -733,61 +768,68 @@
 				D08E18DF2DAA29D144A8C4A7 /* PortfolioProtocols.swift */,
 				CB067E34DF32A31B730A7D2F /* PortfolioRouter.swift */,
 				A099F8805610D88CAF8087A0 /* PortfolioViewController.swift */,
-				9D6C3804501B174A8004759D /* CandlestickChartView.swift */,
-				013B0CF441D7221391CE25A8 /* PriceAlertSheetViewController.swift */,
-				36B6E5C916FA0A49D0E60AB8 /* RollingPriceLabel.swift */,
-				849E483A2A94F4F248210671 /* StockDetailBuilder.swift */,
-				F94666A8FEC6973C9454A41C /* StockDetailInteractor.swift */,
-				60582E41C9BF2A5D9D0D0922 /* StockDetailPresenter.swift */,
-				05900BC562AD1890BE36B298 /* StockDetailProtocols.swift */,
-				ADB722EE5BCAA3DE6C86F229 /* StockDetailRouter.swift */,
-				1C534F1E5067F49DD8903F78 /* StockDetailViewController.swift */,
-				99446B919776646A01F47CD7 /* HoldConfirmButton.swift */,
-				214EABFBDF8BEEF658B1485E /* KeypadView.swift */,
-				2CDFB24DD7ADCFE9A87CADB0 /* TradeBuilder.swift */,
-				597C838DFA863943D6945645 /* TradeInteractor.swift */,
-				C3E34EE95A26ABE5A90EDD93 /* TradePresenter.swift */,
-				F997C8365A9DAF97A6E8D08B /* TradeProtocols.swift */,
-				E78BD103B3C2A9291AE66E2D /* TradeRouter.swift */,
-				218B596110230E752B6B648F /* TradeViewController.swift */,
-				B9B97CABD7147223A1834953 /* SparklineView.swift */,
-				600EA7A0447F5191A4DFF112 /* WatchlistCell.swift */,
-				278F9610FB40966F92E331B1 /* WatchlistAddViewController.swift */,
-				C842214A2C0E046FD246ECBC /* WatchlistBuilder.swift */,
-				9956D2124EA38DBB1BDD9E51 /* WatchlistInteractor.swift */,
-				C1B95E596075BB79D9CFF647 /* WatchlistPresenter.swift */,
-				E0483466278B8CDFB0AE36DC /* WatchlistProtocols.swift */,
-				1508963A042C0C4E8FE7EB59 /* WatchlistRouter.swift */,
-				B9FC31196A1BEC41BE45152C /* WatchlistViewController.swift */,
-				99B7684AA455B0D5AE029DA2 /* CandleAggregator.swift */,
-				68017F45E34A688A7D4C5651 /* LimitOrderMatcherService.swift */,
-				2C7D47942C9FB63E449806CA /* MarketModels.swift */,
-				6BE43E629F295BA4355E2188 /* MarketSimulator.swift */,
-				ABA933FD845FDD3B2A9CC3CC /* PriceAlertMonitorService.swift */,
-				B7BB2C085531913648C94B77 /* SeededGenerator.swift */,
-				3BF45867EC4C246271F54431 /* Model.xcdatamodeld */,
-				4AE71A3618F7A0F52FA937A1 /* AllocationCalculator.swift */,
-				AF559343497EE1B193913726 /* InMemoryPortfolioRepository.swift */,
-				E08FE1D2741CE3BDF81FC5B0 /* ManagedObjects.swift */,
-				6636236F3CFA171432FCB42B /* PersistenceController.swift */,
-				7873CBADB3BE4ECF6E81A6ED /* PortfolioMath.swift */,
-				4410BE0C2ED41A0C020C1EAA /* PortfolioRepository.swift */,
-				9DDCD5EE0550AFF687D9E365 /* PortfolioRepositoryProtocol.swift */,
-				36506F5D4711B90E91CCDCEC /* AppButton.swift */,
-				AD9FE42C1B96E3B76811ED92 /* AppCalloutView.swift */,
-				01B4B6B75C45BAF2F6250586 /* AppEmptyStateView.swift */,
-				563074057884805E700112CA /* AppInfoButton.swift */,
-				36CA91A9A0B3EE8D3DC2BD52 /* AppPanelView.swift */,
-				3C8A49C8E31554D2C1DD9409 /* AppSectionHeaderView.swift */,
-				2422AAA6906BC1187853E7BA /* AppTagView.swift */,
-				0E08AEBF47C53D63F1B3AF43 /* AppToastBanner.swift */,
-				51F4E2ECCE469880CAC6C262 /* GlossarySheetViewController.swift */,
-				D40A6E128EC0D9201EA973C0 /* TactileFeedback.swift */,
-				983EAFE4ACFDDA6A1287BFA2 /* TactilePhysics.swift */,
-				B87069EAE5D5E943F2732B60 /* Decimal+Helpers.swift */,
-				3BE692DEBF5126CA2E6A7641 /* Formatters.swift */,
-				1FCFBE20E3D204DFE579D33E /* Glossary.swift */,
-				F741C0CB1E8836815662BF53 /* UIView+Layout.swift */,
+				2F58F60E552F2CEB33905ED6 /* PracticeAccountBuilder.swift */,
+				9FB84C8C073B1A828B338B1C /* PracticeAccountInteractor.swift */,
+				4919F75B2AF8B15B06C04072 /* PracticeAccountOptionButton.swift */,
+				9A43B12A86673870DDAC763A /* PracticeAccountPresenter.swift */,
+				C5D87357091FD8BBA82ABF34 /* PracticeAccountProtocols.swift */,
+				76208DAA96545046D9712C10 /* PracticeAccountRouter.swift */,
+				5A74DB42DED06C3B9BCE7A66 /* PracticeAccountViewController.swift */,
+				15B77F5E481FCDFEF5AC8F31 /* CandlestickChartView.swift */,
+				6B78E0A2543CBAF9D177EAB5 /* PriceAlertSheetViewController.swift */,
+				F22A37978D86C5E055B2AA22 /* RollingPriceLabel.swift */,
+				2C1BB4D0BB046C661F23F255 /* StockDetailBuilder.swift */,
+				292665E879A21810397C3045 /* StockDetailInteractor.swift */,
+				B90AC87368243A16D8F4DB02 /* StockDetailPresenter.swift */,
+				CE350DE4227C3D305F70037C /* StockDetailProtocols.swift */,
+				40421C93FEABF3F4099E2F91 /* StockDetailRouter.swift */,
+				8048C286724E1FD12C6748E6 /* StockDetailViewController.swift */,
+				2D989637F11712A5216815B7 /* HoldConfirmButton.swift */,
+				D495CA29AA208F012F48E580 /* KeypadView.swift */,
+				5B4C0DE148F0384608E98B94 /* TradeBuilder.swift */,
+				54509312A5F46891BCB1E8D4 /* TradeInteractor.swift */,
+				79F878E314BAA170851E31B0 /* TradePresenter.swift */,
+				330002536C9F2EE0E740B02B /* TradeProtocols.swift */,
+				C506064823F096F022259740 /* TradeRouter.swift */,
+				27507ABE7BB700357BC7FD74 /* TradeViewController.swift */,
+				D9CA68924722D390A3BF6BC6 /* SparklineView.swift */,
+				A83F45786866E3270F2B98C2 /* WatchlistCell.swift */,
+				565EA70B180776A938FDF9F9 /* WatchlistAddViewController.swift */,
+				C6B22176AABBDDBEBE2F0E0D /* WatchlistBuilder.swift */,
+				54B9E02C3A531536309EF2C4 /* WatchlistInteractor.swift */,
+				EDF7AD66CB98F6B936D95D02 /* WatchlistPresenter.swift */,
+				137F202A97A8C31C88724540 /* WatchlistProtocols.swift */,
+				41AD182CA03296C6B663E7EA /* WatchlistRouter.swift */,
+				E8425C0556B2C0C6BE069CA3 /* WatchlistViewController.swift */,
+				A898B538FFC9818689EDE942 /* CandleAggregator.swift */,
+				8BD2B6809087675B119B873B /* LimitOrderMatcherService.swift */,
+				B43F3DBC9C9209CFBDB8469F /* MarketModels.swift */,
+				066D494B1569003B249E4068 /* MarketSimulator.swift */,
+				9DF426930D515AB6D4C0D1FD /* PriceAlertMonitorService.swift */,
+				9CAC00F23A69575E7869CA35 /* SeededGenerator.swift */,
+				2643B63FA1532006EDF15643 /* Model.xcdatamodeld */,
+				57A2D2F7C5F6B5B6F3E34F87 /* AllocationCalculator.swift */,
+				C9EE0F5170EFE1718715E808 /* InMemoryPortfolioRepository.swift */,
+				533C95BE4B99B6BB27CB13B2 /* ManagedObjects.swift */,
+				DB285BE4E6C50D3784BFE0C8 /* PersistenceController.swift */,
+				78AB4C81278E9044B89B4AEB /* PortfolioMath.swift */,
+				FEA45CC7F4C68EFA29F462D5 /* PortfolioRepository.swift */,
+				3C8EAA2A9E8AA254D1A83A78 /* PortfolioRepositoryProtocol.swift */,
+				4D24CF0096655BC991DC3D15 /* AppButton.swift */,
+				554F0F6829B6B298B7F8D20A /* AppCalloutView.swift */,
+				5360D86CFF7CE35675FC0AD1 /* AppEmptyStateView.swift */,
+				C0A65154AB091313DC3BDFD5 /* AppInfoButton.swift */,
+				34D0F959E9AECC2A746E88B8 /* AppPanelView.swift */,
+				60DA01D04D872956F6B57888 /* AppSectionHeaderView.swift */,
+				546B2C8740DE28A35105C1CB /* AppTagView.swift */,
+				126EBA8862F55112798EE87C /* AppToastBanner.swift */,
+				1C5443A15F82A3FEF5F5C2AB /* GlossarySheetViewController.swift */,
+				4203864C6825D593A629E4FE /* TactileFeedback.swift */,
+				C39A54C6955837D750447B94 /* TactilePhysics.swift */,
+				27DD76166E8048D74EE5FCAF /* Decimal+Helpers.swift */,
+				8D337DE8500E79A2D1768330 /* Formatters.swift */,
+				A05F42EDEA8304840825184C /* Glossary.swift */,
+				F75D9D2E6E5CA58592960070 /* UIView+Layout.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -800,23 +842,25 @@
 				D7637FB435A2222D9E43D4A7 /* PortfolioAllocationViewTests.swift */,
 				671152D69481CF12E57DDEBF /* PortfolioInteractorTests.swift */,
 				773BCB73FE4420256901FDBB /* PortfolioPresenterTests.swift */,
-				F68BFAC662704AD16225C1EF /* StockDetailInteractorTests.swift */,
-				F7ABEADF12CEAFE371C67C58 /* StockDetailPresenterTests.swift */,
-				21789AA4C6FA3CD172F7A3B2 /* TradeInteractorTests.swift */,
-				CC405D68862F253C25A1E62F /* TradePresenterTests.swift */,
-				E4024F24C56350FCA1FA8CB0 /* WatchlistInteractorTests.swift */,
-				B60AF1F14617E6F0AAEF919A /* WatchlistPresenterTests.swift */,
-				5C19400F2EB7C9283031CD12 /* AllocationCalculatorTests.swift */,
-				DE473FFB312B3451FCE8BBFD /* CandleAggregatorTests.swift */,
-				A01521CA1CD934A261DB7321 /* LimitOrderMatcherServiceTests.swift */,
-				4FBC7A4C19F5C0DC8133B19C /* MarketSimulatorTests.swift */,
-				F190EA55C25C5F1479498A39 /* PortfolioMathTests.swift */,
-				62167BFAF91080CCEBDA95A6 /* PortfolioRepositoryTests.swift */,
-				F5039E2573C4BDA75D88720F /* PriceAlertMonitorServiceTests.swift */,
-				56FA7A95FF1E3A88E03304C6 /* SeededGeneratorTests.swift */,
-				5F5CB763F324B6C92AAAE924 /* FormattersAndDecimalTests.swift */,
-				BF9C540EDE0FD6E11DBCD4D3 /* GlossaryTests.swift */,
-				D7FE11F19D1C8F74C908884A /* TactilePhysicsAndFeedbackTests.swift */,
+				112DF7A8F1214C6A59FF9806 /* PracticeAccountInteractorTests.swift */,
+				00E39CACD5A3A96F58FA679C /* PracticeAccountPresenterTests.swift */,
+				6D1E402C342A7EF8BB263144 /* StockDetailInteractorTests.swift */,
+				41EF1E347B5D922020745923 /* StockDetailPresenterTests.swift */,
+				FCAFF61ECAE68C523CDF8B4B /* TradeInteractorTests.swift */,
+				6F05B284ACF565F298C5A897 /* TradePresenterTests.swift */,
+				66ED737A7DAA0C1A607B1013 /* WatchlistInteractorTests.swift */,
+				2C8C8CA5304B0C2C5A1352A8 /* WatchlistPresenterTests.swift */,
+				55F417551E538691245E090E /* AllocationCalculatorTests.swift */,
+				F105FD8D34853809CA18691C /* CandleAggregatorTests.swift */,
+				39148C689C4384A8BE5056E2 /* LimitOrderMatcherServiceTests.swift */,
+				E497D5CB72A72556852F1072 /* MarketSimulatorTests.swift */,
+				1845226F4F5A49D98B197D72 /* PortfolioMathTests.swift */,
+				B6075F6F6FAC894FF095AD73 /* PortfolioRepositoryTests.swift */,
+				8A502B17F77780D6497DB654 /* PriceAlertMonitorServiceTests.swift */,
+				FFEC0DF2F4EFFC26385D7A84 /* SeededGeneratorTests.swift */,
+				487CDF4AAD4551EBDF0A3F6F /* FormattersAndDecimalTests.swift */,
+				34A7B413F79B8931A0C9DAE6 /* GlossaryTests.swift */,
+				0EEE97B7563AA92A0955ED57 /* TactilePhysicsAndFeedbackTests.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

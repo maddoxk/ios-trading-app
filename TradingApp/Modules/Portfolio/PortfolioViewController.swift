@@ -115,6 +115,18 @@ final class PortfolioViewController: UIViewController, PortfolioViewProtocol {
         title = "Portfolio"
         view.backgroundColor = Theme.Color.surfaceGround
 
+        let practiceAccountItem = UIBarButtonItem(
+            image: UIImage(systemName: "gearshape"),
+            primaryAction: UIAction { [weak self] _ in
+                TactileFeedback.selection()
+                self?.presenter.didTapPracticeAccount()
+            }
+        )
+        practiceAccountItem.accessibilityLabel = "Practice account settings"
+        practiceAccountItem.accessibilityIdentifier = "portfolio_practice_account_button"
+        practiceAccountItem.largeContentSizeImage = UIImage(systemName: "gearshape")
+        navigationItem.rightBarButtonItem = practiceAccountItem
+
         collectionView.collectionViewLayout = makeLayout()
         collectionView.backgroundColor = Theme.Color.surfaceGround
         collectionView.alwaysBounceVertical = true

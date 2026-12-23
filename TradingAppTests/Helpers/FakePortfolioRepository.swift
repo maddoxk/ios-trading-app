@@ -26,6 +26,9 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
     var nextTradeResult: Single<OrderRecord>?
     var nextLimitOrderResult: Single<LimitOrderRecord>?
     var nextFillLimitResult: Single<OrderRecord>?
+    var resetRequests: [Decimal] = []
+    /// When set, `resetAccount` returns this instead of resetting the relays.
+    var nextResetResult: Single<AccountSummary>?
 
     var watchlist: Observable<[WatchlistEntry]> { watchlistRelay.asObservable() }
     var positions: Observable<[PositionRecord]> { positionsRelay.asObservable() }
@@ -174,6 +177,19 @@ final class FakePortfolioRepository: PortfolioRepositoryProtocol {
             price: fillPrice,
             filledAt: now
         ))
+    }
+
+    func resetAccount(startingCash: Decimal) -> Single<AccountSummary> {
+        resetRequests.append(startingCash)
+        if let nextResetResult {
+            return nextResetResult
+        }
+        let summary = AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date())
+        positionsRelay.accept([])
+        ordersRelay.accept([])
+        limitOrdersRelay.accept([])
+        accountRelay.accept(summary)
+        return .just(summary)
     }
 
     func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord> {

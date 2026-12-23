@@ -106,10 +106,12 @@ protocol PortfolioPresenterProtocol: AnyObject {
     func cancelLimitOrder(id: UUID)
     func deletePriceAlert(id: UUID)
     func didTapInfo(_ key: GlossaryKey)
+    func didTapPracticeAccount()
 }
 
 protocol PortfolioRouterProtocol: AnyObject {
     func showStockDetail(for symbol: String)
     func switchToWatchlistTab()
     func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext)
+    func presentPracticeAccount()
 }

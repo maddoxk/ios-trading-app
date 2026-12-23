@@ -13,6 +13,7 @@ enum GlossaryKey: String, CaseIterable {
     case totalReturn = "total_return"
     case positionGainLoss = "position_gain_loss"
     case diversification
+    case startingBalance = "starting_balance"
 
     var accessibilityIdentifier: String { "info_\(rawValue)" }
 }
@@ -186,6 +187,19 @@ enum Glossary {
                 spokenName: "diversification",
                 definition: "Spreading your money across different kinds of businesses, called sectors. Companies in the same sector often move together, so a spread-out portfolio depends less on any one industry.",
                 fallbackExample: "If all your money in stocks is in Technology and tech stocks fall 10%, your stocks fall about 10%. If a third is in Technology and the rest is in other sectors that hold steady, the same drop moves your stocks about 3%."
+            )
+
+        case .startingBalance:
+            return GlossaryTerm(
+                key: key,
+                title: "Starting balance",
+                spokenName: "the starting balance",
+                definition: "The practice money your account began with. Your total return is measured from this amount. Starting over lets you pick a new one.",
+                fallbackExample: "If you start with $1,000.00 and your portfolio grows to $1,100.00, your total return is +$100.00 (+10.00%).",
+                liveExample: { context in
+                    guard let start = context.startingCash, start > .zero else { return nil }
+                    return "Your account started with \(Formatters.currency(start)). Every gain or loss in your total return is measured from that amount."
+                }
             )
         }
     }
