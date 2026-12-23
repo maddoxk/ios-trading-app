@@ -21,4 +21,9 @@ final class PortfolioRouter: PortfolioRouterProtocol {
     func presentGlossary(_ term: GlossaryKey, context: GlossaryExampleContext) {
         GlossaryRouting.present(term, context: context, from: viewController)
     }
+
+    func presentPracticeAccount() {
+        guard let viewController, viewController.presentedViewController == nil else { return }
+        viewController.present(PracticeAccountBuilder.build(dependencies: dependencies), animated: true)
+    }
 }

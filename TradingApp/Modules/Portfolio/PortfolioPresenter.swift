@@ -39,11 +39,26 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
             .do(onNext: { [weak self] in self?.latestSnapshot = $0 })
     }()
 
+    /// Points kept in the in-memory equity curve.
+    static let equityHistoryLimit = 90
+
     lazy var summaryDriver: Driver<PortfolioSummaryViewModel> = {
+        // Only touched inside this Driver's `map`, which runs on main.
         var equityHistory: [Double] = []
+        // The account the history belongs to. A reset gives the account a new `createdAt`
+        // (and usually a new starting cash), so the old curve is dropped instead of drawing
+        // a cliff from the old total to the new one.
+        var historyAccount: (createdAt: Date, startingCash: Decimal)?
 
         return cachingSnapshotDriver
             .map { snapshot in
+                let account = snapshot.account
+                if let historyAccount,
+                   historyAccount.createdAt != account.createdAt || historyAccount.startingCash != account.startingCash {
+                    equityHistory.removeAll()
+                }
+                historyAccount = (account.createdAt, account.startingCash)
+
                 let totalEquity = PortfolioMath.totalEquity(
                     cash: snapshot.account.cash,
                     positions: snapshot.positions,
@@ -61,8 +76,8 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
                 if equityHistory.last != latestValue || equityHistory.count < 2 {
                     equityHistory.append(latestValue)
                 }
-                if equityHistory.count > 90 {
-                    equityHistory.removeFirst(equityHistory.count - 90)
+                if equityHistory.count > Self.equityHistoryLimit {
+                    equityHistory.removeFirst(equityHistory.count - Self.equityHistoryLimit)
                 }
 
                 let totalText = Formatters.currency(totalEquity)
@@ -256,6 +271,10 @@ final class PortfolioPresenter: PortfolioPresenterProtocol {
 
     func didTapInfo(_ key: GlossaryKey) {
         router.presentGlossary(key, context: glossaryContext())
+    }
+
+    func didTapPracticeAccount() {
+        router.presentPracticeAccount()
     }
 
     /// Account-level numbers plus the first position (for the positions header example).

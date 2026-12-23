@@ -111,6 +111,25 @@ final class GlossaryTests: XCTestCase {
         XCTAssertEqual(Glossary.term(.estimatedTotal).example(context: noShares), Glossary.term(.estimatedTotal).fallbackExample)
     }
 
+    func testStartingBalanceUsesTheAccountsOwnStartingCash() {
+        let term = Glossary.term(.startingBalance)
+        XCTAssertEqual(term.title, "Starting balance")
+        XCTAssertEqual(term.accessibilityLabel, "What is the starting balance?")
+        XCTAssertEqual(GlossaryKey.startingBalance.accessibilityIdentifier, "info_starting_balance")
+        XCTAssertEqual(
+            term.definition,
+            "The practice money your account began with. Your total return is measured from this amount. Starting over lets you pick a new one."
+        )
+        XCTAssertEqual(
+            term.example(context: GlossaryExampleContext(startingCash: Decimal(1_000))),
+            "Your account started with $1,000.00. Every gain or loss in your total return is measured from that amount."
+        )
+        XCTAssertEqual(
+            term.example(context: .empty),
+            "If you start with $1,000.00 and your portfolio grows to $1,100.00, your total return is +$100.00 (+10.00%)."
+        )
+    }
+
     func testPortfolioValueAndTotalReturnLossCase() {
         let context = GlossaryExampleContext(cash: Decimal(2_000), equity: Decimal(9_500), startingCash: Decimal(10_000))
         XCTAssertEqual(

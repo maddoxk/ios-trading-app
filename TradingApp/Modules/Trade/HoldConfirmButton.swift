@@ -4,14 +4,34 @@ import UIKit
 /// and haptic confirmation feedback. Supports VoiceOver double-tap via `accessibilityActivate()`.
 final class HoldConfirmButton: UIView {
 
+    enum Tone {
+        /// Yellow, for buys and other positive actions.
+        case primary
+        /// Orange-red, for sells and actions that erase data.
+        case destructive
+    }
+
     var onConfirmed: (() -> Void)?
+
+    /// Played when the hold completes. Defaults to a success notification (trades); an action
+    /// whose outcome isn't known yet can swap in a neutral impact and report success later.
+    var confirmationFeedback: () -> Void = { TactileFeedback.notify(.success) }
+
+    /// When set, VoiceOver and Switch Control users get this instead of the hold: it's called on
+    /// `accessibilityActivate()` and on a touch while either is running (a hold is hard with
+    /// assistive tech). Use it to show a confirmation alert. When nil, activation confirms directly.
+    var onAccessibleConfirmationRequested: (() -> Void)?
 
     var isEnabled: Bool = true {
         didSet { updateAppearance() }
     }
 
-    var side: TradeSide = .buy {
+    var tone: Tone = .primary {
         didSet { updateAppearance() }
+    }
+
+    var side: TradeSide = .buy {
+        didSet { tone = side == .buy ? .primary : .destructive }
     }
 
     private let container = UIView()
@@ -131,9 +151,18 @@ final class HoldConfirmButton: UIView {
         accessibilityLabel = title
     }
 
+    /// Clears a completed hold so the button can be held again, e.g. after the action failed.
+    func resetHold() {
+        cancelHold()
+    }
+
     override func accessibilityActivate() -> Bool {
         guard isEnabled else { return false }
-        completeHold()
+        if let onAccessibleConfirmationRequested {
+            onAccessibleConfirmationRequested()
+        } else {
+            completeHold()
+        }
         return true
     }
 
@@ -145,6 +174,14 @@ final class HoldConfirmButton: UIView {
 
         switch gesture.state {
         case .began:
+            if let onAccessibleConfirmationRequested,
+               UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning {
+                // Cancel the touch so no hold starts (toggling isEnabled cancels a recognizer).
+                gesture.isEnabled = false
+                gesture.isEnabled = true
+                onAccessibleConfirmationRequested()
+                return
+            }
             startHold()
         case .ended, .cancelled, .failed:
             if !didFireConfirmation {
@@ -191,7 +228,7 @@ final class HoldConfirmButton: UIView {
         displayLink = nil
         applyProgress(1.0)
         animateTactilePress(isPressed: false)
-        TactileFeedback.notify(.success)
+        confirmationFeedback()
         onConfirmed?()
     }
 
@@ -228,8 +265,8 @@ final class HoldConfirmButton: UIView {
         }
 
         container.layer.borderWidth = 0
-        let baseColor = side == .buy ? Theme.Color.actionPrimary : Theme.Color.actionDanger
-        let fillColor = side == .buy ? Theme.Color.actionPrimaryActive : Theme.Color.actionDangerHover
+        let baseColor = tone == .primary ? Theme.Color.actionPrimary : Theme.Color.actionDanger
+        let fillColor = tone == .primary ? Theme.Color.actionPrimaryActive : Theme.Color.actionDangerHover
         container.backgroundColor = baseColor
         fillView.backgroundColor = fillColor
         titleLabel.textColor = Theme.Color.textOnAction

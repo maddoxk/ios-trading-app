@@ -97,6 +97,7 @@ enum TradeError: LocalizedError, Equatable {
     case insufficientBuyingPower(required: Decimal, available: Decimal)
     case insufficientShares(requested: Decimal, available: Decimal)
     case orderNotFound
+    case invalidStartingBalance
     case persistenceFailed(String)
 
     var errorDescription: String? {
@@ -111,6 +112,8 @@ enum TradeError: LocalizedError, Equatable {
             return "Cannot sell \(Formatters.shares(requested)) shares with only \(Formatters.shares(available)) owned."
         case .orderNotFound:
             return "The order is no longer active."
+        case .invalidStartingBalance:
+            return "Choose a starting balance greater than zero."
         case .persistenceFailed(let reason):
             return "Order could not be saved: \(reason)"
         }
@@ -134,6 +137,12 @@ protocol PortfolioRepositoryProtocol: AnyObject {
     func placeLimitOrder(_ request: LimitOrderRequest) -> Single<LimitOrderRecord>
     func cancelLimitOrder(id: UUID) -> Single<Void>
     func fillLimitOrder(id: UUID, fillPrice: Decimal) -> Single<OrderRecord>
+
+    /// Starts the practice account over: cash and starting cash become `startingCash`,
+    /// `createdAt` becomes now, and every position, order and limit order is deleted.
+    /// The watchlist and price alerts are kept. Atomic: on failure nothing changes.
+    /// Fails with `TradeError.invalidStartingBalance` unless `startingCash > 0`.
+    func resetAccount(startingCash: Decimal) -> Single<AccountSummary>
 
     func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord>
     func deletePriceAlert(id: UUID)

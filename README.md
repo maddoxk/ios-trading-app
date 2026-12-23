@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/iOS-17%2B%20Portrait-660033?style=flat-square&labelColor=151a21" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Swift-5.9%2B%20UIKit-3a7a0d?style=flat-square&labelColor=151a21" alt="Swift 5.9+ UIKit" />
   <img src="https://img.shields.io/badge/Architecture-VIPER%20%2B%20RxSwift%206-151a21?style=flat-square&labelColor=0e1116" alt="VIPER + RxSwift 6" />
-  <img src="https://img.shields.io/badge/Tests-98%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="98 Passing Tests" />
+  <img src="https://img.shields.io/badge/Tests-121%20Passing-2aa58a?style=flat-square&labelColor=151a21" alt="121 Passing Tests" />
 </p>
 
 <p align="center">
@@ -24,8 +24,9 @@
 | **Watchlist** | Live prices for 9 default tickers (`AAPL`–`AMD`), Core Graphics sparklines, `%` change pills | `UITableViewDiffableDataSource` updates visible cells without row reloads; `CABasicAnimation` 0.6 s price flash; swipe to remove; `+` `UISearchController` modal across 14 tickers; pull-to-refresh day reset | [`Modules/Watchlist`](./TradingApp/Modules/Watchlist) |
 | **Stock Detail** | Hero price with rolling digits, `$` / `%` delta, candlestick chart, `1D / 1W / 1M` range picker, position card | `RollingPriceLabel` (`CATransition` push per digit); Core Graphics `CandlestickChartView` with cached geometry & 100 ms RxSwift throttling; long-press crosshair scrubbing + `UISelectionFeedbackGenerator` | [`Modules/StockDetail`](./TradingApp/Modules/StockDetail) |
 | **Trade Sheet** | Market order ticket, share quantity, estimated total, buying power or owned shares, inline error callout | `UISheetPresentationController` (`.medium()` / `.large()`); custom 4×3 `KeypadView`; `HoldConfirmButton` (`CAShapeLayer` progress ring + VoiceOver activation); `UIViewPropertyAnimator` spring fill confirmation | [`Modules/Trade`](./TradingApp/Modules/Trade) |
-| **"What's this?" explainers** | An `info.circle` button beside trading terms (market vs. limit, buying power, estimated total, candlesticks, average cost, portfolio value, cash vs. buying power, total return, position gain/loss) opens a plain-language sheet with an example built from the user's own numbers | `Glossary` catalog in [`Shared/Glossary.swift`](./TradingApp/Shared/Glossary.swift); `AppInfoButton` (true 44×44 pt target, "What is …?" VoiceOver label); `GlossarySheetViewController` with a content-sized custom detent that grows with Dynamic Type and stacks over the Trade sheet without touching its keypad state | [`Shared/Components`](./TradingApp/Shared/Components) |
-| **Portfolio** | Total value hero, equity curve, cash, buying power, sector diversification breakdown with a plain-language insight, live positions, append-only order history | `UICollectionViewCompositionalLayout`; `PortfolioLineChartView` (`strokeEnd` 0 → 1 draw-in animation); Core Graphics `PortfolioAllocationBarView` (throttled to 1 update/s, updated in place); tap position to inspect detail; empty-state callouts | [`Modules/Portfolio`](./TradingApp/Modules/Portfolio) |
+| **"What's this?" explainers** | An `info.circle` button beside trading terms (market vs. limit, buying power, estimated total, candlesticks, average cost, portfolio value, cash vs. buying power, total return, position gain/loss, starting balance) opens a plain-language sheet with an example built from the user's own numbers | `Glossary` catalog in [`Shared/Glossary.swift`](./TradingApp/Shared/Glossary.swift); `AppInfoButton` (true 44×44 pt target, "What is …?" VoiceOver label); `GlossarySheetViewController` with a content-sized custom detent that grows with Dynamic Type and stacks over the Trade sheet without touching its keypad state | [`Shared/Components`](./TradingApp/Shared/Components) |
+| **Portfolio** | Total value hero, equity curve, cash, buying power, sector diversification breakdown with a plain-language insight, live positions, append-only order history | `UICollectionViewCompositionalLayout`; `PortfolioLineChartView` (`strokeEnd` 0 → 1 draw-in animation); Core Graphics `PortfolioAllocationBarView` (throttled to 1 update/s, updated in place); tap position to inspect detail; empty-state callouts; equity curve restarts when the account is reset | [`Modules/Portfolio`](./TradingApp/Modules/Portfolio) |
+| **Practice Account** | Gear button on Portfolio opens a sheet with the current starting balance and start date; pick $500, $1,000, $10,000 or $100,000 and start over. Positions, order history, open limit orders and the portfolio chart are erased; the watchlist and price alerts stay | Content-sized sheet detent (scrolls at accessibility sizes); option tiles that read "1,000 dollars, selected"; destructive `HoldConfirmButton` so a tap never resets, with a standard alert (Cancel default) for VoiceOver and Switch Control; inline error if the save fails; success toast, haptic and VoiceOver announcement | [`Modules/PracticeAccount`](./TradingApp/Modules/PracticeAccount) |
 
 ---
 
@@ -83,7 +84,7 @@ All monetary calculations, average cost updates, and balance checks use Swift `D
 
 | Entity | Attributes | Behavior |
 | --- | --- | --- |
-| `Account` | `cash`, `startingCash`, `createdAt` | Single row seeded at `$10,000.00` on first launch. |
+| `Account` | `cash`, `startingCash`, `createdAt` | Single row seeded at `$10,000.00` on first launch. "Start over" updates it in place with the chosen balance and a new `createdAt`. |
 | `WatchlistItem` | `symbol` (unique), `sortIndex`, `addedAt` | Persists added, removed, and default tickers across launches. |
 | `Position` | `symbol` (unique), `shares`, `avgCost`, `orders` | Weighted average cost updated on buys; deleted when shares reach `0`. |
 | `Order` | `id`, `symbol`, `side`, `shares`, `price`, `filledAt` | Append-only ledger (`Nullify` delete rule retains history after full exit). |
@@ -102,13 +103,14 @@ ios-trading-app/
 │   │   ├── Watchlist/                    # Protocols, Builder, Interactor, Presenter, Router, VC, AddVC, Cells/
 │   │   ├── StockDetail/                  # Protocols, Builder, Interactor, Presenter, Router, VC, Chart, RollingPriceLabel
 │   │   ├── Trade/                        # Protocols, Builder, Interactor, Presenter, Router, VC, Keypad, HoldConfirmButton
-│   │   └── Portfolio/                    # Protocols, Builder, Interactor, Presenter, Router, VC, LineChart, Cells/
+│   │   ├── Portfolio/                    # Protocols, Builder, Interactor, Presenter, Router, VC, LineChart, Cells/
+│   │   └── PracticeAccount/              # Protocols, Builder, Interactor, Presenter, Router, VC (code), OptionButton
 │   ├── Services/
 │   │   ├── Market/                       # MarketModels, SeededGenerator, CandleAggregator, MarketSimulator
 │   │   └── Persistence/                  # Model.xcdatamodeld, ManagedObjects, PersistenceController, PortfolioMath, AllocationCalculator, Repository
 │   └── Shared/                           # Formatters, Decimal+Helpers, UIView+Layout, Components/
-├── TradingAppTests/                      # 94 XCTest + RxTest + in-memory Core Data unit tests
-└── TradingAppUITests/                    # 4 end-to-end XCUITest flows
+├── TradingAppTests/                      # 116 XCTest + RxTest + in-memory Core Data unit tests
+└── TradingAppUITests/                    # 5 end-to-end XCUITest flows
 ```
 
 ---
@@ -132,8 +134,8 @@ GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds
 | Target | Suite | Coverage |
 | --- | --- | --- |
 | `TradingAppTests` | `SeededGeneratorTests`, `MarketSimulatorTests`, `CandleAggregatorTests` | Same-seed determinism, positive GBM bounds, OHLC bucket rollups and invariants (`12 tests`) |
-| `TradingAppTests` | `PortfolioMathTests`, `PortfolioRepositoryTests`, `FormattersAndDecimalTests` | `Decimal` weighted avg cost, equity/P&L, atomic Core Data trades & rollbacks on `/dev/null` store (`11 tests`) |
-| `TradingAppTests` | `Watchlist*Tests`, `StockDetail*Tests`, `Trade*Tests`, `Portfolio*Tests` | VIPER interactors & RxTest `TestScheduler` presenters with fake services, including the throttled diversification driver and bar geometry / VoiceOver checks (`20 tests`) |
+| `TradingAppTests` | `PortfolioMathTests`, `PortfolioRepositoryTests`, `FormattersAndDecimalTests` | `Decimal` weighted avg cost, equity/P&L, atomic Core Data trades & rollbacks on `/dev/null` store, account reset (kept watchlist and alerts, injected save failure rollback, limit fills racing a reset on the serial writer), in-memory repository parity (`19 tests`) |
+| `TradingAppTests` | `Watchlist*Tests`, `StockDetail*Tests`, `Trade*Tests`, `Portfolio*Tests` | VIPER interactors & RxTest `TestScheduler` presenters with fake services, including the throttled diversification driver and bar geometry / VoiceOver checks, the equity curve restarting after a reset, and the `PracticeAccount*Tests` presenter and interactor with every string pinned (`33 tests`) |
 | `TradingAppTests` | `AllocationCalculatorTests` | Sector aggregation, sorting with Cash last, avg-cost fallback, "Other" bucket, largest-remainder percents that always sum to 100, and every insight threshold (`18 tests`) |
-| `TradingAppTests` | `GlossaryTests` | Every `GlossaryKey` has a complete entry, live-number vs. fallback examples, descriptive-only copy, 44 pt info button, sheet content (`12 tests`) |
-| `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence`: buys 1 share via keypad + hold-to-confirm and verifies it in `Portfolio` and its diversification card; opens every storyboard screen; checks a price alert shows the typed price; opens each "What's this?" explainer (including over the Trade sheet) and verifies the keypad state survives (`4 tests`) |
+| `TradingAppTests` | `GlossaryTests` | Every `GlossaryKey` has a complete entry, live-number vs. fallback examples, descriptive-only copy, 44 pt info button, sheet content (`13 tests`) |
+| `TradingAppUITests` | `TradingAppUITests` | Launches with `-inMemoryPersistence`: buys 1 share via keypad + hold-to-confirm and verifies it in `Portfolio` and its diversification card; opens every storyboard screen; checks a price alert shows the typed price; opens each "What's this?" explainer (including over the Trade sheet) and verifies the keypad state survives; buys a share, starts over with $1,000 and checks the total and that the position is gone (`5 tests`) |

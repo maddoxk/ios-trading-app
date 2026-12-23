@@ -1,3 +1,4 @@
+import CoreData
 import XCTest
 import RxBlocking
 import RxSwift
@@ -149,5 +150,300 @@ final class PortfolioRepositoryTests: XCTestCase {
 
         let alerts = try repository.priceAlerts.toBlocking().first() ?? []
         XCTAssertEqual(alerts.first?.isActive, false)
+    }
+
+    // MARK: - Reset
+
+    func testResetAccountUsesChosenBalanceClearsAccountDataAndKeepsWatchlistAndAlerts() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+        repository.seedInitialWatchlistIfNeeded(defaultSymbols: ["NVDA", "AAPL", "MSFT"])
+        let watchlistBefore = try repository.watchlist.toBlocking().first() ?? []
+        let createdBefore = try XCTUnwrap(repository.account.toBlocking().first()).createdAt
+
+        try seedTradingActivity(in: repository)
+        let alert = try repository.createPriceAlert(symbol: "AAPL", targetPrice: Decimal(250), direction: .above)
+            .toBlocking().single()
+
+        let summary = try repository.resetAccount(startingCash: Decimal(1_000)).toBlocking().single()
+        XCTAssertEqual(summary.cash, Decimal(1_000))
+        XCTAssertEqual(summary.startingCash, Decimal(1_000))
+        XCTAssertGreaterThan(summary.createdAt, createdBefore)
+
+        let account = try XCTUnwrap(repository.account.toBlocking().first())
+        XCTAssertEqual(account, summary)
+        XCTAssertEqual(try repository.positions.toBlocking().first(), [])
+        XCTAssertEqual(try repository.orders.toBlocking().first(), [])
+        XCTAssertEqual(try repository.limitOrders.toBlocking().first(), [])
+        XCTAssertEqual(try repository.watchlist.toBlocking().first(), watchlistBefore, "Watchlist and its order are kept")
+        XCTAssertEqual(watchlistBefore.map(\.symbol), ["NVDA", "AAPL", "MSFT"])
+        XCTAssertEqual(try repository.priceAlerts.toBlocking().first(), [alert], "Price alerts are kept")
+
+        let counts = storeCounts(persistence)
+        XCTAssertEqual(counts.positions, 0)
+        XCTAssertEqual(counts.orders, 0)
+        XCTAssertEqual(counts.limitOrders, 0)
+        XCTAssertEqual(counts.accounts, 1, "The single account is updated, not duplicated")
+        XCTAssertEqual(counts.watchlist, 3)
+        XCTAssertEqual(counts.alerts, 1)
+
+        // The serial writer keeps working normally after a reset.
+        _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .buy, shares: Decimal(2), price: Decimal(100)))
+            .toBlocking().single()
+        XCTAssertEqual(try repository.account.toBlocking().first()?.cash, Decimal(800))
+        XCTAssertEqual(try repository.account.toBlocking().first()?.startingCash, Decimal(1_000))
+    }
+
+    func testResetAccountSurvivesRelaunch() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+        _ = try repository.resetAccount(startingCash: Decimal(500)).toBlocking().single()
+
+        // A new repository on the same store must not reseed $10,000 over the reset account.
+        let relaunched = PortfolioRepository(persistenceController: persistence)
+        let account = try relaunched.account.toBlocking().first()
+        XCTAssertEqual(account?.cash, Decimal(500))
+        XCTAssertEqual(account?.startingCash, Decimal(500))
+    }
+
+    func testResetAccountRejectsNonPositiveAmountsWithoutChangingAnything() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+        try seedTradingActivity(in: repository)
+        let accountBefore = try repository.account.toBlocking().first()
+
+        for amount in [Decimal(0), Decimal(-500)] {
+            XCTAssertThrowsError(try repository.resetAccount(startingCash: amount).toBlocking().single()) { error in
+                XCTAssertEqual(error as? TradeError, .invalidStartingBalance)
+            }
+        }
+        XCTAssertEqual(TradeError.invalidStartingBalance.errorDescription, "Choose a starting balance greater than zero.")
+        XCTAssertEqual(try repository.account.toBlocking().first(), accountBefore)
+        XCTAssertEqual(storeCounts(persistence).positions, 1)
+    }
+
+    func testResetAccountRollsBackEverythingWhenTheSaveFails() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let saveFailure = SaveFailureSwitch()
+        let repository = PortfolioRepository(persistenceController: persistence, saveWriter: saveFailure.save)
+        try seedTradingActivity(in: repository)
+
+        let accountBefore = try repository.account.toBlocking().first()
+        let positionsBefore = try repository.positions.toBlocking().first()
+        let ordersBefore = try repository.orders.toBlocking().first()
+        let limitOrdersBefore = try repository.limitOrders.toBlocking().first()
+        let countsBefore = storeCounts(persistence)
+
+        saveFailure.isFailing = true
+        XCTAssertThrowsError(try repository.resetAccount(startingCash: Decimal(1_000)).toBlocking().single()) { error in
+            guard case TradeError.persistenceFailed = error else {
+                return XCTFail("Expected persistenceFailed, got \(error)")
+            }
+        }
+
+        XCTAssertEqual(try repository.account.toBlocking().first(), accountBefore)
+        XCTAssertEqual(try repository.positions.toBlocking().first(), positionsBefore)
+        XCTAssertEqual(try repository.orders.toBlocking().first(), ordersBefore)
+        XCTAssertEqual(try repository.limitOrders.toBlocking().first(), limitOrdersBefore)
+        XCTAssertEqual(storeCounts(persistence), countsBefore, "Nothing in the store was erased")
+
+        // The rollback leaves the writer clean: the next write sees the untouched data, not
+        // half-deleted objects, and a retried reset succeeds.
+        saveFailure.isFailing = false
+        let sell = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .sell, shares: Decimal(1), price: Decimal(100)))
+            .toBlocking().single()
+        XCTAssertEqual(sell.side, .sell)
+        XCTAssertEqual(try repository.positions.toBlocking().first()?.first?.shares, Decimal(3))
+
+        _ = try repository.resetAccount(startingCash: Decimal(1_000)).toBlocking().single()
+        XCTAssertEqual(storeCounts(persistence).positions, 0)
+        XCTAssertEqual(try repository.account.toBlocking().first()?.cash, Decimal(1_000))
+    }
+
+    func testLimitFillQueuedBeforeAResetIsWipedByIt() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+        let pending = try repository.placeLimitOrder(
+            LimitOrderRequest(symbol: "AAPL", side: .buy, shares: Decimal(2), limitPrice: Decimal(180))
+        ).toBlocking().single()
+
+        // Subscribing enqueues the work on the serial writer, so the fill runs first.
+        let fill = expectation(description: "fill finished")
+        let reset = expectation(description: "reset finished")
+        var fillResult: Result<OrderRecord, Error>?
+        let bag = DisposeBag()
+        repository.fillLimitOrder(id: pending.id, fillPrice: Decimal(175))
+            .subscribe(onSuccess: { fillResult = .success($0); fill.fulfill() },
+                       onFailure: { fillResult = .failure($0); fill.fulfill() })
+            .disposed(by: bag)
+        repository.resetAccount(startingCash: Decimal(500))
+            .subscribe(onSuccess: { _ in reset.fulfill() }, onFailure: { XCTFail("\($0)") })
+            .disposed(by: bag)
+        wait(for: [fill, reset], timeout: 5, enforceOrder: true)
+
+        if case .failure(let error) = fillResult { XCTFail("Fill should land before the reset: \(error)") }
+        try assertFreshAccount(repository, persistence: persistence, cash: Decimal(500))
+    }
+
+    func testLimitFillQueuedAfterAResetFindsNoOrder() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = PortfolioRepository(persistenceController: persistence)
+        let pending = try repository.placeLimitOrder(
+            LimitOrderRequest(symbol: "AAPL", side: .buy, shares: Decimal(2), limitPrice: Decimal(180))
+        ).toBlocking().single()
+
+        let reset = expectation(description: "reset finished")
+        let fill = expectation(description: "fill finished")
+        var fillError: Error?
+        let bag = DisposeBag()
+        repository.resetAccount(startingCash: Decimal(500))
+            .subscribe(onSuccess: { _ in reset.fulfill() }, onFailure: { XCTFail("\($0)") })
+            .disposed(by: bag)
+        // The matcher saw the order as pending a moment ago and fires anyway.
+        repository.fillLimitOrder(id: pending.id, fillPrice: Decimal(175))
+            .subscribe(onSuccess: { _ in XCTFail("Fill must not succeed after a reset"); fill.fulfill() },
+                       onFailure: { fillError = $0; fill.fulfill() })
+            .disposed(by: bag)
+        wait(for: [reset, fill], timeout: 5)
+
+        XCTAssertEqual(fillError as? TradeError, .orderNotFound, "The matcher already ignores orderNotFound")
+        try assertFreshAccount(repository, persistence: persistence, cash: Decimal(500))
+    }
+
+    func testFillsRacingAResetFromOtherThreadsNeverLeaveStaleData() throws {
+        // Fire fills and a reset from different queues at the same moment, many times over.
+        // Whatever the interleaving, the end state must be the fresh account.
+        for iteration in 0..<15 {
+            let persistence = PersistenceController(inMemory: true)
+            let repository = PortfolioRepository(persistenceController: persistence)
+            var pendingIds: [UUID] = []
+            for symbol in ["AAPL", "MSFT", "NVDA"] {
+                pendingIds.append(try repository.placeLimitOrder(
+                    LimitOrderRequest(symbol: symbol, side: .buy, shares: Decimal(1), limitPrice: Decimal(100))
+                ).toBlocking().single().id)
+            }
+
+            let done = expectation(description: "all writes finished \(iteration)")
+            done.expectedFulfillmentCount = pendingIds.count + 1
+            let bag = DisposeBag()
+            let start = DispatchGroup()
+            start.enter()
+            for id in pendingIds {
+                DispatchQueue.global(qos: .userInitiated).async {
+                    start.wait()
+                    repository.fillLimitOrder(id: id, fillPrice: Decimal(99))
+                        .subscribe(onSuccess: { _ in done.fulfill() }, onFailure: { error in
+                            XCTAssertEqual(error as? TradeError, .orderNotFound)
+                            done.fulfill()
+                        })
+                        .disposed(by: bag)
+                }
+            }
+            DispatchQueue.global(qos: .userInitiated).async {
+                start.wait()
+                repository.resetAccount(startingCash: Decimal(1_000))
+                    .subscribe(onSuccess: { _ in done.fulfill() }, onFailure: { XCTFail("\($0)"); done.fulfill() })
+                    .disposed(by: bag)
+            }
+            start.leave()
+            wait(for: [done], timeout: 5)
+
+            try assertFreshAccount(repository, persistence: persistence, cash: Decimal(1_000))
+        }
+    }
+
+    func testInMemoryRepositoryResetMatchesCoreDataSemantics() throws {
+        let repository = InMemoryPortfolioRepository()
+        repository.seedInitialWatchlistIfNeeded(defaultSymbols: ["AAPL", "MSFT"])
+
+        let summary = try repository.resetAccount(startingCash: Decimal(100_000)).toBlocking().single()
+        XCTAssertEqual(summary.cash, Decimal(100_000))
+        XCTAssertEqual(summary.startingCash, Decimal(100_000))
+        XCTAssertEqual(try repository.account.toBlocking().first(), summary)
+        XCTAssertEqual(try repository.positions.toBlocking().first(), [])
+        XCTAssertEqual(try repository.orders.toBlocking().first(), [])
+        XCTAssertEqual(try repository.limitOrders.toBlocking().first(), [])
+        XCTAssertEqual(try repository.watchlist.toBlocking().first()?.map(\.symbol), ["AAPL", "MSFT"])
+
+        XCTAssertThrowsError(try repository.resetAccount(startingCash: .zero).toBlocking().single()) { error in
+            XCTAssertEqual(error as? TradeError, .invalidStartingBalance)
+        }
+        XCTAssertEqual(try repository.account.toBlocking().first(), summary)
+    }
+
+    // MARK: - Helpers
+
+    /// A buy that leaves a position, an order in history, and one pending limit order.
+    private func seedTradingActivity(in repository: PortfolioRepository) throws {
+        _ = try repository.executeTrade(TradeRequest(symbol: "AAPL", side: .buy, shares: Decimal(4), price: Decimal(100)))
+            .toBlocking().single()
+        _ = try repository.placeLimitOrder(
+            LimitOrderRequest(symbol: "MSFT", side: .buy, shares: Decimal(1), limitPrice: Decimal(300))
+        ).toBlocking().single()
+    }
+
+    private func assertFreshAccount(
+        _ repository: PortfolioRepository,
+        persistence: PersistenceController,
+        cash: Decimal,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
+        let account = try XCTUnwrap(repository.account.toBlocking().first(), file: file, line: line)
+        XCTAssertEqual(account.cash, cash, "No stale cash change", file: file, line: line)
+        XCTAssertEqual(account.startingCash, cash, file: file, line: line)
+        XCTAssertEqual(try repository.positions.toBlocking().first(), [], "No stale position", file: file, line: line)
+        XCTAssertEqual(try repository.orders.toBlocking().first(), [], "No stale order", file: file, line: line)
+        XCTAssertEqual(try repository.limitOrders.toBlocking().first(), [], file: file, line: line)
+        let counts = storeCounts(persistence)
+        XCTAssertEqual(counts.positions + counts.orders + counts.limitOrders, 0, "Store has stale rows", file: file, line: line)
+        XCTAssertEqual(counts.accounts, 1, file: file, line: line)
+    }
+
+    private struct StoreCounts: Equatable {
+        let accounts: Int
+        let positions: Int
+        let orders: Int
+        let limitOrders: Int
+        let watchlist: Int
+        let alerts: Int
+    }
+
+    /// Counts straight from the store (a fresh context), independent of the repository's relays.
+    private func storeCounts(_ persistence: PersistenceController) -> StoreCounts {
+        let context = persistence.newBackgroundContext()
+        var counts: StoreCounts!
+        context.performAndWait {
+            func count(_ entity: String) -> Int {
+                (try? context.count(for: NSFetchRequest<NSManagedObject>(entityName: entity))) ?? -1
+            }
+            counts = StoreCounts(
+                accounts: count("Account"),
+                positions: count("Position"),
+                orders: count("Order"),
+                limitOrders: count("LimitOrder"),
+                watchlist: count("WatchlistItem"),
+                alerts: count("PriceAlert")
+            )
+        }
+        return counts
+    }
+}
+
+/// Test-only save hook: saves normally until `isFailing` is set, then throws without saving.
+private final class SaveFailureSwitch {
+    private let lock = NSLock()
+    private var failing = false
+
+    var isFailing: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return failing }
+        set { lock.lock(); failing = newValue; lock.unlock() }
+    }
+
+    struct InjectedFailure: Error {}
+
+    func save(_ context: NSManagedObjectContext) throws {
+        if isFailing { throw InjectedFailure() }
+        try context.save()
     }
 }

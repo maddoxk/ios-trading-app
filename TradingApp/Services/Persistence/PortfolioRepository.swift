@@ -5,10 +5,21 @@ import RxSwift
 
 /// Core Data-backed implementation of `PortfolioRepositoryProtocol`.
 /// Reads on `viewContext` and executes writes atomically on background contexts.
+///
+/// Every write that touches the account (trades, limit orders, fills and resets) runs on one
+/// serial writer context. Its private queue runs `perform` blocks one at a time, in the order
+/// they were enqueued, so a limit order fill can never interleave with a reset: it either lands
+/// before the reset (and is wiped by it) or after it (and finds no pending order).
 final class PortfolioRepository: PortfolioRepositoryProtocol {
+
+    /// Saves a context. Injectable only so tests can force a save failure; production uses `save()`.
+    typealias SaveHandler = (NSManagedObjectContext) throws -> Void
 
     private let persistence: PersistenceController
     private let startingCash: Decimal
+    /// Serial context for all account-mutating writes (see the type comment).
+    private let writer: NSManagedObjectContext
+    private let saveWriter: SaveHandler
 
     private let watchlistRelay = BehaviorRelay<[WatchlistEntry]>(value: [])
     private let positionsRelay = BehaviorRelay<[PositionRecord]>(value: [])
@@ -26,10 +37,14 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
 
     init(
         persistenceController: PersistenceController,
-        startingCash: Decimal = Decimal(10_000)
+        startingCash: Decimal = Decimal(10_000),
+        saveWriter: @escaping SaveHandler = { try $0.save() }
     ) {
         self.persistence = persistenceController
         self.startingCash = startingCash
+        self.writer = persistenceController.newBackgroundContext()
+        self.writer.name = "PortfolioRepository.writer"
+        self.saveWriter = saveWriter
         self.accountRelay = BehaviorRelay(value: AccountSummary(
             cash: startingCash,
             startingCash: startingCash,
@@ -146,11 +161,11 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 return Disposables.create()
             }
 
-            let bg = self.persistence.newBackgroundContext()
+            let bg = self.writer
             bg.perform {
                 do {
                     let record = try self.applyTrade(request, in: bg)
-                    try bg.save()
+                    try self.saveWriter(bg)
                     self.reloadOnMain {
                         single(.success(record))
                     }
@@ -173,7 +188,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 return Disposables.create()
             }
 
-            let bg = self.persistence.newBackgroundContext()
+            let bg = self.writer
             bg.perform {
                 do {
                     let accountEntity = try self.fetchOrCreateAccount(in: bg)
@@ -211,7 +226,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                     entity.filledAt = nil
 
                     let record = entity.toRecord()
-                    try bg.save()
+                    try self.saveWriter(bg)
                     self.reloadOnMain {
                         single(.success(record))
                     }
@@ -231,7 +246,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 return Disposables.create()
             }
 
-            let bg = self.persistence.newBackgroundContext()
+            let bg = self.writer
             bg.perform {
                 let fetch = NSFetchRequest<LimitOrderEntity>(entityName: "LimitOrder")
                 fetch.predicate = NSPredicate(format: "id == %@", id as CVarArg)
@@ -241,7 +256,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 }
                 entity.status = LimitOrderStatus.cancelled.rawValue
                 do {
-                    try bg.save()
+                    try self.saveWriter(bg)
                     self.reloadOnMain {
                         single(.success(()))
                     }
@@ -261,7 +276,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                 return Disposables.create()
             }
 
-            let bg = self.persistence.newBackgroundContext()
+            let bg = self.writer
             bg.perform {
                 do {
                     let fetch = NSFetchRequest<LimitOrderEntity>(entityName: "LimitOrder")
@@ -281,7 +296,7 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
                     limitEntity.status = LimitOrderStatus.filled.rawValue
                     limitEntity.filledAt = orderRecord.filledAt
 
-                    try bg.save()
+                    try self.saveWriter(bg)
                     self.reloadOnMain {
                         single(.success(orderRecord))
                     }
@@ -296,6 +311,51 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
             return Disposables.create()
         }
     }
+
+    func resetAccount(startingCash: Decimal) -> Single<AccountSummary> {
+        Single.create { [weak self] single in
+            guard let self else {
+                single(.failure(TradeError.persistenceFailed("Repository deallocated")))
+                return Disposables.create()
+            }
+            guard startingCash > .zero else {
+                single(.failure(TradeError.invalidStartingBalance))
+                return Disposables.create()
+            }
+
+            let bg = self.writer
+            bg.perform {
+                do {
+                    // Object deletes (not NSBatchDeleteRequest) so the change merges into
+                    // viewContext like any other save. Watchlist items and price alerts are kept.
+                    for entityName in Self.accountScopedEntityNames {
+                        let fetch = NSFetchRequest<NSManagedObject>(entityName: entityName)
+                        fetch.includesPropertyValues = false
+                        try bg.fetch(fetch).forEach(bg.delete)
+                    }
+
+                    let account = try self.fetchOrCreateAccount(in: bg)
+                    let amount = NSDecimalNumber(decimal: startingCash.rounded(scale: 2))
+                    account.cash = amount
+                    account.startingCash = amount
+                    account.createdAt = Date()
+                    let summary = account.toRecord()
+
+                    try self.saveWriter(bg)
+                    self.reloadOnMain {
+                        single(.success(summary))
+                    }
+                } catch {
+                    bg.rollback()
+                    single(.failure(TradeError.persistenceFailed(error.localizedDescription)))
+                }
+            }
+            return Disposables.create()
+        }
+    }
+
+    /// Entities a reset erases. `Account` is updated in place; watchlist and alerts are kept.
+    private static let accountScopedEntityNames = ["Order", "Position", "LimitOrder"]
 
     func createPriceAlert(symbol: String, targetPrice: Decimal, direction: AlertDirection) -> Single<PriceAlertRecord> {
         Single.create { [weak self] single in
@@ -522,6 +582,9 @@ final class PortfolioRepository: PortfolioRepositoryProtocol {
             let accountRecord = (try? ctx.fetch(accFetch))?.first?.toRecord()
                 ?? AccountSummary(cash: startingCash, startingCash: startingCash, createdAt: Date())
 
+            // The account goes last on purpose. After a reset, subscribers see the emptied
+            // positions before the new account, so the first snapshot carrying the new
+            // `createdAt` already has no positions and the equity curve restarts cleanly.
             watchlistRelay.accept(watchItems)
             positionsRelay.accept(posItems)
             ordersRelay.accept(orderItems)
